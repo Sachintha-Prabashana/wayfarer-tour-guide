@@ -1,0 +1,73 @@
+# Compiled & Build Outputs
+/dist
+/build
+/.nest
+*.tsbuildinfo
+
+# Dependency Directories
+/node_modules
+/.pnpm-store
+
+# Logs & Debugging
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Environment Variables
+.env
+.env.*
+!.env.example
+!.env.template
+
+# Prisma & Generated Code
+/src/core/database/prisma/generated
+/src/generated
+**/generated
+
+# AI Agents & Assistant Workspaces
+.agents/
+.claude/
+.windsurf/
+.cursor/
+.copilot/
+
+# Testing & Coverage
+/coverage
+/.nyc_output
+
+# IDEs & Editors
+/.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Operating System Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Temporary & Runtime Data
+.temp
+.tmp
+pids
+*.pid
+*.seed
+*.pid.lock
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+

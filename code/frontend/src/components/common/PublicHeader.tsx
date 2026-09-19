@@ -1,0 +1,175 @@
+import React, { useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, X, Compass, User } from 'lucide-react';
+import { PUBLIC_ROUTES } from '@/routes/routePaths';
+import { CountryCurrencyPicker } from './CountryCurrencyPicker';
+import { AuthDrawer } from '@/components/auth/AuthDrawer';
+
+export const PublicHeader: React.FC = () => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isAuthDrawerOpen, setIsAuthDrawerOpen] = useState(false);
+  const [authDefaultTab, setAuthDefaultTab] = useState<'login' | 'register'>('login');
+
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // Navbar section links mapping exclusively to home page sections
+  const navLinks = [
+    { label: 'Tours', sectionId: 'tours' },
+    { label: 'Destinations', sectionId: 'destinations' },
+    { label: 'Fleet', sectionId: 'fleet' },
+    { label: 'Reviews', sectionId: 'reviews' },
+    { label: 'About', sectionId: 'about' },
+  ];
+
+  const handleNavClick = (sectionId: string, e: React.MouseEvent) => {
+    setMobileMenuOpen(false);
+    e.preventDefault();
+
+    if (location.pathname !== PUBLIC_ROUTES.HOME) {
+      navigate(PUBLIC_ROUTES.HOME);
+      setTimeout(() => {
+        const el = document.getElementById(sectionId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 150);
+    } else {
+      const el = document.getElementById(sectionId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  };
+
+  const openAuthDrawer = (tab: 'login' | 'register') => {
+    setAuthDefaultTab(tab);
+    setIsAuthDrawerOpen(true);
+    setMobileMenuOpen(false);
+  };
+
+  return (
+    <>
+      <header className="sticky top-0 z-50 bg-[#F4F3F7]/95 backdrop-blur-md border-b border-[#7C7296]/20 transition-all shadow-xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+          {/* Brand Logo */}
+          <Link
+            to={PUBLIC_ROUTES.HOME}
+            className="flex items-center gap-1.5 group focus:outline-none"
+          >
+            <div className="relative flex items-center">
+              <span className="font-serif text-2xl font-bold tracking-tight text-[#1F1B26] relative pb-0.5 group-hover:opacity-90 transition-opacity">
+                Wayfarer
+                <span className="absolute bottom-0 left-0 w-full h-[2.5px] bg-[#C9A74D] rounded-full" />
+              </span>
+              <span className="w-2 h-2 rounded-full bg-[#C9A74D] inline-block ml-1.5 mb-1.5 shadow-xs" />
+            </div>
+          </Link>
+
+          {/* Desktop Navigation Links (Section Scroll Links Only) */}
+          <nav className="hidden md:flex items-center gap-8">
+            {navLinks.map((link) => (
+              <a
+                key={link.sectionId}
+                href={`#${link.sectionId}`}
+                onClick={(e) => handleNavClick(link.sectionId, e)}
+                className="text-xs font-bold text-[#79767D] hover:text-[#8069BF] transition-colors duration-200 uppercase tracking-wider"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          {/* Right CTA Actions */}
+          <div className="hidden sm:flex items-center gap-2.5">
+            {/* Account / Sign In Expandable Icon Button */}
+            <button
+              type="button"
+              onClick={() => openAuthDrawer('login')}
+              className="group relative flex items-center h-10 px-3 rounded-full bg-white/80 hover:bg-white border border-stone-300/80 hover:border-stone-400 text-[#1F1B26] shadow-2xs transition-all duration-300 overflow-hidden cursor-pointer"
+              title="Account / Sign In"
+            >
+              <User className="w-4 h-4 text-[#1F1B26] shrink-0 group-hover:scale-110 transition-transform duration-300" />
+              <span className="max-w-0 overflow-hidden group-hover:max-w-xs whitespace-nowrap text-xs font-bold uppercase tracking-wider text-[#1F1B26] transition-all duration-300 ease-in-out opacity-0 group-hover:opacity-100 group-hover:ml-2">
+                Account
+              </span>
+            </button>
+
+            {/* Plan a Tour Expandable Compass Icon Button */}
+            <Link
+              to={PUBLIC_ROUTES.CUSTOM_TOUR}
+              className="group relative flex items-center h-10 px-3 rounded-full bg-[#C9A74D] hover:bg-[#b8973e] text-[#1F1B26] shadow-xs transition-all duration-300 overflow-hidden cursor-pointer"
+              title="Plan a Tour"
+            >
+              <Compass className="w-4 h-4 text-[#1F1B26] shrink-0 group-hover:rotate-45 transition-transform duration-300" />
+              <span className="max-w-0 overflow-hidden group-hover:max-w-xs whitespace-nowrap text-xs font-extrabold uppercase tracking-wider transition-all duration-300 ease-in-out opacity-0 group-hover:opacity-100 group-hover:ml-2">
+                Plan a Tour
+              </span>
+            </Link>
+
+            <div className="h-4 w-px bg-stone-300 mx-0.5" />
+
+            {/* Global Currency Switcher */}
+            <CountryCurrencyPicker />
+          </div>
+
+          {/* Mobile Menu Toggle */}
+          <div className="flex items-center gap-2 md:hidden">
+            <CountryCurrencyPicker />
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="p-2 rounded-xl bg-white border border-stone-200 text-[#1F1B26] focus:outline-none shadow-xs cursor-pointer"
+              aria-label="Toggle Navigation Menu"
+            >
+              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Menu Drawer */}
+        {mobileMenuOpen && (
+          <div className="md:hidden border-b border-[#7C7296]/20 bg-[#F4F3F7]/98 backdrop-blur-xl px-4 pt-3 pb-6 space-y-3">
+            <nav className="flex flex-col space-y-1">
+              {navLinks.map((link) => (
+                <a
+                  key={link.sectionId}
+                  href={`#${link.sectionId}`}
+                  onClick={(e) => handleNavClick(link.sectionId, e)}
+                  className="px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-[#1F1B26] hover:bg-white transition"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </nav>
+            <div className="pt-4 border-t border-stone-200 flex flex-col gap-2.5">
+              <Link
+                to={PUBLIC_ROUTES.CUSTOM_TOUR}
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-center gap-2 py-3 rounded-2xl bg-[#C9A74D] hover:bg-[#b8973e] text-[#1F1B26] text-xs font-extrabold uppercase tracking-wider shadow-md"
+              >
+                <Compass className="w-4 h-4" />
+                <span>Plan a Tour</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => openAuthDrawer('login')}
+                className="flex items-center justify-center gap-2 py-2.5 rounded-xl bg-white border border-stone-300 text-[#1F1B26] text-xs font-bold shadow-xs transition uppercase tracking-wider cursor-pointer"
+              >
+                <User className="w-4 h-4" />
+                <span>Sign In / Account</span>
+              </button>
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* Interactive Auth Side Drawer */}
+      <AuthDrawer
+        isOpen={isAuthDrawerOpen}
+        onClose={() => setIsAuthDrawerOpen(false)}
+        defaultTab={authDefaultTab}
+      />
+    </>
+  );
+};

@@ -1,0 +1,94 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+:root {
+  --color-wayfarer-primary: #8069BF;
+  --color-wayfarer-primary-dark: #6752A5;
+  --color-wayfarer-secondary: #7C7296;
+  --color-wayfarer-tertiary: #C9A74D;
+  --color-wayfarer-neutral: #79767D;
+  --color-wayfarer-bg: #F4F3F7;
+  --color-wayfarer-card: #FFFFFF;
+  --color-wayfarer-dark: #1F1B26;
+}
+
+@layer base {
+  body {
+    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
+    background-color: #F4F3F7;
+    color: #1F1B26;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Inter', 'Outfit', system-ui, sans-serif;
+  }
+}
+
+.font-serif {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+/* Wayfarer Brand Custom Utility Classes */
+.bg-wayfarer-primary { background-color: #8069BF; }
+.text-wayfarer-primary { color: #8069BF; }
+.border-wayfarer-primary { border-color: #8069BF; }
+
+.bg-wayfarer-secondary { background-color: #7C7296; }
+.text-wayfarer-secondary { color: #7C7296; }
+.border-wayfarer-secondary { border-color: #7C7296; }
+
+.bg-wayfarer-tertiary { background-color: #C9A74D; }
+.text-wayfarer-tertiary { color: #C9A74D; }
+.border-wayfarer-tertiary { border-color: #C9A74D; }
+
+.bg-wayfarer-neutral { background-color: #79767D; }
+.text-wayfarer-neutral { color: #79767D; }
+.border-wayfarer-neutral { border-color: #79767D; }
+
+.bg-wayfarer-bg { background-color: #F4F3F7; }
+
+/* Custom Glassmorphism & Card Styles */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(124, 114, 150, 0.15);
+}
+
+.glass-panel-hover {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-panel-hover:hover {
+  background: rgba(255, 255, 255, 0.98);
+  border-color: rgba(128, 105, 191, 0.35);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px -10px rgba(128, 105, 191, 0.15);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #F4F3F7;
+}
+::-webkit-scrollbar-thumb {
+  background: #7C7296;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8069BF;
+}
+
+/* Cinematic Ken Burns Effect */
+@keyframes kenburns {
+  0% {
+    transform: scale(1.05) translate(0%, 0%);
+  }
+  50% {
+    transform: scale(1.18) translate(-1.5%, -1%);
+  }
+  100% {
+    transform: scale(1.08) translate(1%, 0.5%);
+  }
+}
