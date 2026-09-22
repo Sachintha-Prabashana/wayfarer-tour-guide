@@ -6,6 +6,7 @@ import { PublicLayout } from '@/layouts/PublicLayout'
 // Page Components
 import { HomePage } from '@/pages/public/HomePage'
 import { ToursPage } from '@/pages/public/ToursPage'
+import { TourDetailsPage } from '@/pages/public/TourDetailsPage'
 import { QuoteRequestPage } from '@/pages/public/QuoteRequestPage'
 import { VehicleDetailsPage } from '@/pages/public/VehicleDetailsPage'
 
@@ -33,7 +34,7 @@ export const AppRouter: React.FC = () => {
         <Route element={<PublicLayout />}>
           <Route path={PUBLIC_ROUTES.HOME} element={<HomePage />} />
           <Route path={PUBLIC_ROUTES.TOURS} element={<ToursPage />} />
-          <Route path={PUBLIC_ROUTES.TOUR_DETAILS} element={<HomePage />} />
+          <Route path={PUBLIC_ROUTES.TOUR_DETAILS} element={<TourDetailsPage />} />
           <Route path={PUBLIC_ROUTES.FLEET_DETAILS} element={<VehicleDetailsPage />} />
           <Route path={PUBLIC_ROUTES.DESTINATIONS} element={<HomePage />} />
           <Route path={PUBLIC_ROUTES.DESTINATION_DETAILS} element={<HomePage />} />

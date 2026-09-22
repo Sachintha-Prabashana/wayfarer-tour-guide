@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Clock, Star, MapPin, Check, Eye, ArrowRight } from 'lucide-react'
 import type { TourPackage } from '@/data/toursData'
 import { useCurrency } from '@/hooks/useCurrency'
-import { PUBLIC_ROUTES } from '@/routes/routePaths'
+import { buildTourDetailPath } from '@/routes/routePaths'
 
 interface TourCardProps {
   tour: TourPackage
@@ -34,7 +34,7 @@ export const TourCard: React.FC<TourCardProps> = ({ tour, imageSrc, onQuickView 
   return (
     <div className="group rounded-3xl bg-white border border-[#e5dfeb]/80 overflow-hidden shadow-sm hover:shadow-xl hover:shadow-slate-950/8 transition-all duration-300 flex flex-col justify-between hover:-translate-y-1">
       {/* Top Image Section */}
-      <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
+      <Link to={buildTourDetailPath(tour.id)} className="relative aspect-[16/10] overflow-hidden bg-slate-100 block">
         <img
           src={imageSrc}
           alt={tour.title}
@@ -68,14 +68,16 @@ export const TourCard: React.FC<TourCardProps> = ({ tour, imageSrc, onQuickView 
             <span className="text-slate-300 font-normal">({tour.reviewsCount})</span>
           </div>
         </div>
-      </div>
+      </Link>
 
       {/* Content Section */}
       <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
         <div className="space-y-2">
-          <h3 className="font-bold text-lg sm:text-xl text-slate-900 group-hover:text-[#1b3829] transition-colors line-clamp-1">
-            {tour.title}
-          </h3>
+          <Link to={buildTourDetailPath(tour.id)} className="block">
+            <h3 className="font-bold text-lg sm:text-xl text-slate-900 group-hover:text-[#1b3829] transition-colors line-clamp-1">
+              {tour.title}
+            </h3>
+          </Link>
           <p className="text-xs sm:text-sm text-slate-500 line-clamp-2 leading-relaxed font-light">
             {tour.subtitle}
           </p>
@@ -122,10 +124,10 @@ export const TourCard: React.FC<TourCardProps> = ({ tour, imageSrc, onQuickView 
             </button>
 
             <Link
-              to={PUBLIC_ROUTES.QUOTE_REQUEST}
+              to={buildTourDetailPath(tour.id)}
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#ca9e48] hover:bg-[#b88f3a] text-[#1b3829] text-xs font-semibold shadow-xs hover:shadow transition-all"
             >
-              <span>Book</span>
+              <span>Explore</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>

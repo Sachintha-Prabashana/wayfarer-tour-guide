@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
-import { PUBLIC_ROUTES } from '@/routes/routePaths'
+import { ArrowRight, Eye } from 'lucide-react'
+import { PUBLIC_ROUTES, buildTourDetailPath } from '@/routes/routePaths'
 import { TOURS_DATA, type TourPackage } from '@/data/toursData'
 import { TourQuickViewModal } from '../tours/TourQuickViewModal'
 import { useCurrency } from '@/hooks/useCurrency'
@@ -16,7 +16,8 @@ export const FeaturedTours: React.FC = () => {
 
   const curatedTours = [
     {
-      id: 'tour-1',
+      id: 'cultural-triangle-sigiriya-kandy',
+      aliasId: 'tour-1',
       title: 'The Ceylon Tea Mist & Cultural Highlands',
       duration: '7 Days / 6 Nights',
       badge: 'Signature',
@@ -29,7 +30,8 @@ export const FeaturedTours: React.FC = () => {
       rawTour: TOURS_DATA[0]
     },
     {
-      id: 'tour-2',
+      id: 'ella-hill-country-scenic',
+      aliasId: 'tour-2',
       title: 'The Royal Cultural Triangle Odyssey',
       duration: '5 Days / 4 Nights',
       badge: null,
@@ -42,7 +44,8 @@ export const FeaturedTours: React.FC = () => {
       rawTour: TOURS_DATA[1]
     },
     {
-      id: 'tour-3',
+      id: 'southern-beach-whale-watching',
+      aliasId: 'tour-3',
       title: 'Wild Yala Leopards & South Coast Breezes',
       duration: '8 Days / 7 Nights',
       badge: 'Wildlife & Coast',
@@ -92,7 +95,7 @@ export const FeaturedTours: React.FC = () => {
               className="group flex flex-col rounded-2xl bg-white border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
             >
               {/* Image Container */}
-              <div className="relative h-64 w-full overflow-hidden bg-slate-100">
+              <Link to={buildTourDetailPath(tour.id)} className="relative h-64 w-full overflow-hidden bg-slate-100 block">
                 <img
                   src={tour.image}
                   alt={tour.title}
@@ -106,7 +109,7 @@ export const FeaturedTours: React.FC = () => {
                   </span>
                 </div>
 
-                {/* Optional Right Badge (Signature / Wildlife & Coast) */}
+                {/* Optional Right Badge */}
                 {tour.badge && (
                   <div className="absolute top-4 right-4">
                     <span className={`px-3 py-1 rounded-md text-xs backdrop-blur-md shadow-xs ${tour.badgeStyle}`}>
@@ -114,7 +117,7 @@ export const FeaturedTours: React.FC = () => {
                     </span>
                   </div>
                 )}
-              </div>
+              </Link>
 
               {/* Card Body */}
               <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
@@ -122,9 +125,11 @@ export const FeaturedTours: React.FC = () => {
                   <span className="text-xs font-medium text-[#8069bf] block">
                     {tour.category}
                   </span>
-                  <h3 className="text-xl font-bold text-slate-900 group-hover:text-[#8069bf] transition-colors leading-snug">
-                    {tour.title}
-                  </h3>
+                  <Link to={buildTourDetailPath(tour.id)} className="block">
+                    <h3 className="text-xl font-bold text-slate-900 group-hover:text-[#8069bf] transition-colors leading-snug">
+                      {tour.title}
+                    </h3>
+                  </Link>
                   <p className="text-xs text-slate-400 font-medium">
                     {tour.routes}
                   </p>
@@ -142,13 +147,23 @@ export const FeaturedTours: React.FC = () => {
                     </div>
                   </div>
 
-                  <button
-                    onClick={() => setActiveQuickViewTour(tour.rawTour || null)}
-                    className="inline-flex items-center gap-1 text-[#8069bf] hover:text-[#6b46c1] text-xs font-bold transition-colors cursor-pointer"
-                  >
-                    <span>View Tour</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setActiveQuickViewTour(tour.rawTour || null)}
+                      className="p-2 rounded-lg text-slate-400 hover:text-[#8069bf] hover:bg-slate-100 transition cursor-pointer"
+                      title="Quick Preview"
+                    >
+                      <Eye className="w-4 h-4" />
+                    </button>
+
+                    <Link
+                      to={buildTourDetailPath(tour.id)}
+                      className="inline-flex items-center gap-1 text-[#8069bf] hover:text-[#6b46c1] text-xs font-bold transition-colors cursor-pointer"
+                    >
+                      <span>View Tour</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
                 </div>
               </div>
             </div>
