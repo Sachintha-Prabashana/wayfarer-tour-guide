@@ -1,313 +1,226 @@
 import React, { useState, useMemo } from 'react'
-import { Search, ArrowUpDown, X, Compass } from 'lucide-react'
-import { TOURS_DATA, type TourPackage } from '@/data/toursData'
+import { TOURS_DATA } from '@/data/toursData'
+import { TourHeaderStats } from '@/components/tours/TourHeaderStats'
+import { TourFilterConsole, type FilterState } from '@/components/tours/TourFilterConsole'
 import { TourCard } from '@/components/tours/TourCard'
-import { TourQuickViewModal } from '@/components/tours/TourQuickViewModal'
-import { useCurrency } from '@/hooks/useCurrency'
+import { TourPagination } from '@/components/tours/TourPagination'
+import { TourEmptyState } from '@/components/tours/TourEmptyState'
+import { TourCustomBanner } from '@/components/tours/TourCustomBanner'
 
 import teaImg from '@/assets/images/ceylon_tea_highlands.jpg'
 import sigiriyaImg from '@/assets/images/sigiriya_hero_bg.jpg'
+import sigiriyaSquareImg from '@/assets/images/sigiriya.jpg'
 import yalaImg from '@/assets/images/yala_leopards_safari.jpg'
-import ellaImg from '@/assets/images/ella_nine_arch_bridge.jpg'
-import galleImg from '@/assets/images/galle_fort_ramparts.jpg'
+import yalaAltImg from '@/assets/images/yala.jpg'
+import nineArchImg from '@/assets/images/nine_arch.jpg'
+import nineArchBridgeImg from '@/assets/images/ella_nine_arch_bridge.jpg'
 import kandyImg from '@/assets/images/kandy_temple_lake.jpg'
+import galleImg from '@/assets/images/galle_fort_ramparts.jpg'
+import mirissaImg from '@/assets/images/mirissa.jpg'
+import vanImg from '@/assets/images/van.jpg'
 
 const TOUR_IMAGES: Record<string, string> = {
-  'cultural-triangle-sigiriya-kandy': sigiriyaImg,
-  'ella-hill-country-scenic': ellaImg,
-  'yala-wildlife-coastal-safari': yalaImg,
-  'tea-trails-ceylon-heritage': teaImg,
-  'southern-coast-whale-watching': galleImg,
-  'ultimate-sri-lanka-round-island': kandyImg,
+  'cultural-triangle-sigiriya-kandy': teaImg,
+  'ella-hill-country-scenic': sigiriyaImg,
+  'southern-beach-whale-watching': yalaImg,
+  'yala-wildlife-safari-expedition': yalaAltImg,
+  'colombo-kandy-galle-day-tour': kandyImg,
+  'honeymoon-coastal-luxury-escape': mirissaImg,
+  'sigiriya-rock-dambulla-day-tour': sigiriyaSquareImg,
+  'ceylon-tea-country-railway-journey': nineArchBridgeImg,
+  'family-island-explorer-tour': vanImg,
+  'knuckles-range-trekking-adventure': nineArchImg,
+  'sinharaja-rainforest-eco-expedition': yalaAltImg,
+  'galle-fort-mirissa-coast-day-tour': galleImg,
+  'royal-kingdoms-heritage-grand-tour': sigiriyaImg,
+  'bentota-water-sports-beach-break': mirissaImg,
 }
 
+const ITEMS_PER_PAGE = 6
+
 export const ToursPage: React.FC = () => {
-  const { formatPrice } = useCurrency()
-  const [activeQuickViewTour, setActiveQuickViewTour] = useState<TourPackage | null>(null)
+  const [currentPage, setCurrentPage] = useState<number>(1)
 
-  // Filters State
-  const [searchQuery, setSearchQuery] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState<string>('all')
-  const [selectedDuration, setSelectedDuration] = useState<string>('all')
-  const [maxPriceUSD, setMaxPriceUSD] = useState<number>(2000)
-  const [sortBy, setSortBy] = useState<'recommended' | 'price-asc' | 'price-desc' | 'duration-asc' | 'duration-desc'>('recommended')
+  // Filter State
+  const [filters, setFilters] = useState<FilterState>({
+    searchQuery: '',
+    selectedDestination: 'all',
+    selectedDuration: 'all',
+    selectedVehicles: [],
+    selectedCategory: 'all',
+    maxPriceUSD: 2000,
+    sortBy: 'recommended',
+  })
 
-  // Categories list
-  const categories = [
-    { id: 'all', label: 'All Styles' },
-    { id: 'cultural', label: 'Cultural Heritage' },
-    { id: 'adventure', label: 'Highland Adventure' },
-    { id: 'wildlife', label: 'Wildlife Safari' },
-    { id: 'beach', label: 'Coastal Luxury' },
-    { id: 'luxury', label: 'Signature Grand' },
-  ]
+  // Extract all unique destinations across published tours for the filter dropdown
+  const availableDestinations = useMemo(() => {
+    const set = new Set<string>()
+    TOURS_DATA.forEach((tour) => {
+      tour.destinations?.forEach((d) => set.add(d))
+    })
+    return Array.from(set).sort()
+  }, [])
 
-  // Duration buckets
-  const durations = [
-    { id: 'all', label: 'Any Duration' },
-    { id: 'short', label: '1–4 Days' },
-    { id: 'medium', label: '5–7 Days' },
-    { id: 'long', label: '8–10 Days' },
-    { id: 'extended', label: '10+ Days' },
-  ]
+  // Handler for changing individual filters
+  const handleFilterChange = <K extends keyof FilterState>(key: K, value: FilterState[K]) => {
+    setFilters((prev) => ({ ...prev, [key]: value }))
+    setCurrentPage(1) // Reset to page 1 on any filter change
+  }
+
+  // Handler to reset all filters
+  const handleResetFilters = () => {
+    setFilters({
+      searchQuery: '',
+      selectedDestination: 'all',
+      selectedDuration: 'all',
+      selectedVehicles: [],
+      selectedCategory: 'all',
+      maxPriceUSD: 2000,
+      sortBy: 'recommended',
+    })
+    setCurrentPage(1)
+  }
 
   // Filtered & Sorted Tours
   const filteredTours = useMemo(() => {
     return TOURS_DATA.filter((tour) => {
-      // Search query filter
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase()
+      // 1. Search Query Filter (Title, Subtitle, Highlights, Destinations, Route Waypoints)
+      if (filters.searchQuery.trim()) {
+        const q = filters.searchQuery.toLowerCase()
         const matchesTitle = tour.title.toLowerCase().includes(q)
         const matchesSubtitle = tour.subtitle.toLowerCase().includes(q)
         const matchesHighlights = tour.highlights.some((h) => h.toLowerCase().includes(q))
-        const matchesItinerary = tour.itinerary.some((it) => it.title.toLowerCase().includes(q) || it.description.toLowerCase().includes(q))
-        if (!matchesTitle && !matchesSubtitle && !matchesHighlights && !matchesItinerary) {
+        const matchesDestinations = tour.destinations?.some((d) => d.toLowerCase().includes(q))
+        const matchesWaypoints = tour.routeWaypoints.some((w) => w.toLowerCase().includes(q))
+        if (!matchesTitle && !matchesSubtitle && !matchesHighlights && !matchesDestinations && !matchesWaypoints) {
           return false
         }
       }
 
-      // Category filter
-      if (selectedCategory !== 'all' && tour.category !== selectedCategory) {
+      // 2. Destination Filter
+      if (filters.selectedDestination !== 'all') {
+        const destMatch = tour.destinations?.some(
+          (d) => d.toLowerCase() === filters.selectedDestination.toLowerCase()
+        )
+        if (!destMatch) return false
+      }
+
+      // 3. Category Filter
+      if (filters.selectedCategory !== 'all' && tour.category !== filters.selectedCategory) {
         return false
       }
 
-      // Duration filter
-      if (selectedDuration === 'short' && tour.durationDays > 4) return false
-      if (selectedDuration === 'medium' && (tour.durationDays < 5 || tour.durationDays > 7)) return false
-      if (selectedDuration === 'long' && (tour.durationDays < 8 || tour.durationDays > 10)) return false
-      if (selectedDuration === 'extended' && tour.durationDays <= 10) return false
+      // 4. Duration Filter
+      if (filters.selectedDuration === 'single-day' && tour.durationDays !== 1) return false
+      if (filters.selectedDuration === 'short' && (tour.durationDays < 2 || tour.durationDays > 3)) return false
+      if (filters.selectedDuration === 'medium' && (tour.durationDays < 4 || tour.durationDays > 7)) return false
+      if (filters.selectedDuration === 'long' && tour.durationDays < 8) return false
 
-      // Max price filter
-      if (tour.priceUSD > maxPriceUSD) return false
+      // 5. Vehicle Type Compatibility Filter
+      if (filters.selectedVehicles.length > 0) {
+        const hasCompatibleVehicle = filters.selectedVehicles.some((veh) =>
+          tour.supportedVehicles?.includes(veh)
+        )
+        if (!hasCompatibleVehicle) return false
+      }
+
+      // 6. Max Price Filter
+      if (tour.priceUSD > filters.maxPriceUSD) return false
 
       return true
     }).sort((a, b) => {
-      if (sortBy === 'price-asc') return a.priceUSD - b.priceUSD
-      if (sortBy === 'price-desc') return b.priceUSD - a.priceUSD
-      if (sortBy === 'duration-asc') return a.durationDays - b.durationDays
-      if (sortBy === 'duration-desc') return b.durationDays - a.durationDays
+      if (filters.sortBy === 'price-asc') return a.priceUSD - b.priceUSD
+      if (filters.sortBy === 'price-desc') return b.priceUSD - a.priceUSD
+      if (filters.sortBy === 'duration-asc') return a.durationDays - b.durationDays
+      if (filters.sortBy === 'duration-desc') return b.durationDays - a.durationDays
       return b.rating - a.rating // 'recommended' defaults to highest rating
     })
-  }, [searchQuery, selectedCategory, selectedDuration, maxPriceUSD, sortBy])
+  }, [filters])
 
-  const handleResetFilters = () => {
-    setSearchQuery('')
-    setSelectedCategory('all')
-    setSelectedDuration('all')
-    setMaxPriceUSD(2000)
-    setSortBy('recommended')
-  }
+  // Check if any non-default filter is active
+  const hasActiveFilters = useMemo(() => {
+    return (
+      filters.searchQuery !== '' ||
+      filters.selectedDestination !== 'all' ||
+      filters.selectedDuration !== 'all' ||
+      filters.selectedVehicles.length > 0 ||
+      filters.selectedCategory !== 'all' ||
+      filters.maxPriceUSD < 2000
+    )
+  }, [filters])
 
-  const hasActiveFilters = searchQuery || selectedCategory !== 'all' || selectedDuration !== 'all' || maxPriceUSD < 2000
+  // Pagination slicing
+  const totalPages = Math.ceil(filteredTours.length / ITEMS_PER_PAGE)
+  const paginatedTours = useMemo(() => {
+    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE
+    return filteredTours.slice(startIndex, startIndex + ITEMS_PER_PAGE)
+  }, [filteredTours, currentPage])
 
   return (
     <div className="min-h-screen bg-[#faf8f5] text-slate-800 pb-24">
-      {/* Page Hero Header */}
-      <section className="relative pt-12 pb-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#f4eff6] to-[#faf8f5] border-b border-[#e5dfeb]/60">
-        <div className="max-w-7xl mx-auto text-center space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#ca9e48]/40 text-[#1b3829] text-xs font-semibold tracking-wider uppercase shadow-xs">
-            <Compass className="w-3.5 h-3.5 text-[#ca9e48]" />
-            <span>CURATED EXPEDITIONS</span>
+      
+      {/* 1. Header & Quick Stats Bar */}
+      <TourHeaderStats
+        totalPublishedCount={TOURS_DATA.length}
+        filteredCount={filteredTours.length}
+      />
+
+      {/* 2. Filters & Sorting Controls */}
+      <TourFilterConsole
+        filters={filters}
+        onFilterChange={handleFilterChange}
+        onResetFilters={handleResetFilters}
+        hasActiveFilters={hasActiveFilters}
+        availableDestinations={availableDestinations}
+      />
+
+      {/* 3. Tour & Package Cards Grid / 5. Empty State & Pagination */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
+        
+        {/* Results Counter Header */}
+        <div className="flex items-center justify-between mb-6 text-sm font-semibold text-slate-600">
+          <div>
+            Showing <span className="text-[#1b3829] font-bold">{filteredTours.length}</span> curated tour package{filteredTours.length === 1 ? '' : 's'}
           </div>
 
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#1b3829]">
-            Handcrafted Sri Lanka Journeys
-          </h1>
-
-          <p className="text-slate-600 text-base sm:text-lg max-w-2xl mx-auto font-light leading-relaxed">
-            Private chauffeur-guided itineraries through ancient rock citadels, high-altitude tea plantations, and pristine coastal reserves.
-          </p>
-        </div>
-      </section>
-
-      {/* Main Filter & Discovery Console */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6">
-        <div className="p-5 sm:p-6 rounded-3xl bg-white border border-[#e5dfeb] shadow-xl shadow-slate-900/5 space-y-5">
-          
-          {/* Top Row: Search Input + Sort Dropdown */}
-          <div className="flex flex-col sm:flex-row items-center gap-3">
-            <div className="relative flex-1 w-full flex items-center">
-              <input
-                type="text"
-                placeholder="Search by landmark, temple, national park, or activity..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#ca9e48] focus:bg-white transition"
-              />
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 inset-y-0 my-auto pointer-events-none" />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="p-1 rounded-full text-slate-400 hover:text-slate-700 absolute right-3 inset-y-0 my-auto h-6 w-6 flex items-center justify-center cursor-pointer"
-                  aria-label="Clear Search"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-
-            {/* Sort Dropdown */}
-            <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
-              <ArrowUpDown className="w-4 h-4 text-slate-400 shrink-0" />
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                className="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#ca9e48] cursor-pointer"
-              >
-                <option value="recommended">Sort: Recommended</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-                <option value="duration-asc">Duration: Short to Long</option>
-                <option value="duration-desc">Duration: Long to Short</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Middle Row: Travel Style Category Chips */}
-          <div className="space-y-2">
-            <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-              Travel Style
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {categories.map((cat) => {
-                const isActive = selectedCategory === cat.id
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setSelectedCategory(cat.id)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
-                      isActive
-                        ? 'bg-[#1b3829] text-white shadow-xs'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          {/* Bottom Row: Duration Chips + Max Price Slider */}
-          <div className="pt-3 border-t border-slate-100 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            
-            {/* Duration Filters */}
-            <div className="lg:col-span-7 space-y-2">
-              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                Duration
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {durations.map((dur) => {
-                  const isActive = selectedDuration === dur.id
-                  return (
-                    <button
-                      key={dur.id}
-                      type="button"
-                      onClick={() => setSelectedDuration(dur.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
-                        isActive
-                          ? 'bg-[#ca9e48] text-[#1b3829] font-bold shadow-xs'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
-                      }`}
-                    >
-                      {dur.label}
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* Live Converted Max Price Slider */}
-            <div className="lg:col-span-5 space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-500 uppercase tracking-wider">Max Budget / Person</span>
-                <span className="font-bold text-[#1b3829] text-sm">
-                  Up to {formatPrice(maxPriceUSD)}
-                </span>
-              </div>
-              <input
-                type="range"
-                min={400}
-                max={2000}
-                step={50}
-                value={maxPriceUSD}
-                onChange={(e) => setMaxPriceUSD(Number(e.target.value))}
-                className="w-full accent-[#ca9e48] cursor-pointer"
-              />
-              <div className="flex items-center justify-between text-[11px] text-slate-400">
-                <span>{formatPrice(400)}</span>
-                <span>{formatPrice(2000)}+</span>
-              </div>
-            </div>
-
-          </div>
-
-          {/* Active Filter Clear Helper */}
-          {hasActiveFilters && (
-            <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-              <span className="text-slate-500">
-                Found <strong>{filteredTours.length}</strong> matching journeys
-              </span>
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                className="text-[#ca9e48] hover:text-[#b88f3a] font-semibold cursor-pointer underline underline-offset-2"
-              >
-                Reset all filters
-              </button>
+          {totalPages > 1 && (
+            <div className="text-xs text-slate-400">
+              Page {currentPage} of {totalPages}
             </div>
           )}
-
-        </div>
-      </section>
-
-      {/* Tour Grid Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
-        <div className="flex items-center justify-between mb-6">
-          <div className="text-sm font-semibold text-slate-600">
-            Showing <span className="text-slate-950 font-bold">{filteredTours.length}</span> curated tour{filteredTours.length === 1 ? '' : 's'}
-          </div>
         </div>
 
+        {/* Empty State vs Tour Cards Grid */}
         {filteredTours.length === 0 ? (
-          <div className="py-16 text-center space-y-4 rounded-3xl bg-white border border-[#e5dfeb] p-8">
-            <span className="text-4xl">🧭</span>
-            <h3 className="text-lg font-bold text-slate-900">No journeys match your criteria</h3>
-            <p className="text-sm text-slate-500 max-w-md mx-auto font-light">
-              Try adjusting your search keywords, expanding duration, or resetting the budget slider.
-            </p>
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              className="px-5 py-2.5 rounded-xl bg-[#ca9e48] text-[#1b3829] font-semibold text-xs shadow-xs hover:bg-[#b88f3a] transition cursor-pointer"
-            >
-              Show All Tours
-            </button>
-          </div>
+          <TourEmptyState onResetFilters={handleResetFilters} />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {filteredTours.map((tour) => {
+            {paginatedTours.map((tour) => {
               const imageSrc = TOUR_IMAGES[tour.id] || sigiriyaImg
               return (
                 <TourCard
                   key={tour.id}
                   tour={tour}
                   imageSrc={imageSrc}
-                  onQuickView={(t) => setActiveQuickViewTour(t)}
                 />
               )
             })}
           </div>
         )}
+
+        {/* 5. Pagination Controls */}
+        <TourPagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={filteredTours.length}
+          itemsPerPage={ITEMS_PER_PAGE}
+          onPageChange={(page) => setCurrentPage(page)}
+        />
       </section>
 
-      {/* Interactive Quick View Modal */}
-      <TourQuickViewModal
-        tour={activeQuickViewTour}
-        onClose={() => setActiveQuickViewTour(null)}
-      />
+      {/* 4. Custom Tour Banner */}
+      <TourCustomBanner />
+
     </div>
   )
 }

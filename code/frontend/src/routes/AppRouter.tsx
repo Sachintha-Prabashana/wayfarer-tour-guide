@@ -9,6 +9,7 @@ import { ToursPage } from '@/pages/public/ToursPage'
 import { TourDetailsPage } from '@/pages/public/TourDetailsPage'
 import { QuoteRequestPage } from '@/pages/public/QuoteRequestPage'
 import { VehicleDetailsPage } from '@/pages/public/VehicleDetailsPage'
+import { ContactPage } from '@/pages/public/ContactPage'
 
 const NotFoundPage: React.FC = () => (
   <div className="min-h-[60vh] flex flex-col items-center justify-center text-center p-6 space-y-4">
@@ -43,10 +44,9 @@ export const AppRouter: React.FC = () => {
           <Route path={PUBLIC_ROUTES.QUOTE_REQUEST} element={<QuoteRequestPage />} />
           <Route path={PUBLIC_ROUTES.REVIEWS} element={<HomePage />} />
           <Route path={PUBLIC_ROUTES.ABOUT} element={<HomePage />} />
-          <Route path={PUBLIC_ROUTES.CONTACT} element={<QuoteRequestPage />} />
+          <Route path={PUBLIC_ROUTES.CONTACT} element={<ContactPage />} />
           <Route path={PUBLIC_ROUTES.LOGIN} element={<QuoteRequestPage />} />
         </Route>
-
 
         {/* 404 Fallback */}
         <Route path="*" element={<NotFoundPage />} />
@@ -54,4 +54,3 @@ export const AppRouter: React.FC = () => {
     </BrowserRouter>
   )
 }
-

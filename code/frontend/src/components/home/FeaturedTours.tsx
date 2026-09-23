@@ -1,9 +1,8 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Eye } from 'lucide-react'
 import { PUBLIC_ROUTES, buildTourDetailPath } from '@/routes/routePaths'
-import { TOURS_DATA, type TourPackage } from '@/data/toursData'
-import { TourQuickViewModal } from '../tours/TourQuickViewModal'
+import { TOURS_DATA } from '@/data/toursData'
 import { useCurrency } from '@/hooks/useCurrency'
 
 import teaImg from '@/assets/images/ceylon_tea_highlands.jpg'
@@ -12,7 +11,6 @@ import yalaImg from '@/assets/images/yala_leopards_safari.jpg'
 
 export const FeaturedTours: React.FC = () => {
   const { formatPrice } = useCurrency()
-  const [activeQuickViewTour, setActiveQuickViewTour] = useState<TourPackage | null>(null)
 
   const curatedTours = [
     {
@@ -82,7 +80,7 @@ export const FeaturedTours: React.FC = () => {
             to={PUBLIC_ROUTES.TOURS}
             className="inline-flex items-center gap-1.5 text-[#8069bf] hover:text-[#6b46c1] font-semibold text-sm transition-colors group self-start md:self-end"
           >
-            <span>View all 14 curated packages</span>
+            <span>View all packages</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
@@ -148,13 +146,13 @@ export const FeaturedTours: React.FC = () => {
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => setActiveQuickViewTour(tour.rawTour || null)}
+                    <Link
+                      to={buildTourDetailPath(tour.id)}
                       className="p-2 rounded-lg text-slate-400 hover:text-[#8069bf] hover:bg-slate-100 transition cursor-pointer"
-                      title="Quick Preview"
+                      title="View Tour Details"
                     >
                       <Eye className="w-4 h-4" />
-                    </button>
+                    </Link>
 
                     <Link
                       to={buildTourDetailPath(tour.id)}
@@ -171,15 +169,6 @@ export const FeaturedTours: React.FC = () => {
         </div>
 
       </div>
-
-      {/* Quick View Modal */}
-      {activeQuickViewTour && (
-        <TourQuickViewModal
-          tour={activeQuickViewTour}
-          onClose={() => setActiveQuickViewTour(null)}
-        />
-      )}
     </section>
   )
 }
-
