@@ -1,9 +1,10 @@
 import React from 'react'
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom'
-import { PUBLIC_ROUTES } from './routePaths'
+import { PUBLIC_ROUTES, ADMIN_ROUTES } from './routePaths'
 import { PublicLayout } from '@/layouts/PublicLayout'
+import { AdminLayout } from '@/layouts/AdminLayout'
 
-// Page Components
+// Public Page Components
 import { HomePage } from '@/pages/public/HomePage'
 import { ToursPage } from '@/pages/public/ToursPage'
 import { TourDetailsPage } from '@/pages/public/TourDetailsPage'
@@ -11,16 +12,20 @@ import { QuoteRequestPage } from '@/pages/public/QuoteRequestPage'
 import { VehicleDetailsPage } from '@/pages/public/VehicleDetailsPage'
 import { ContactPage } from '@/pages/public/ContactPage'
 
+// Admin Page Components
+import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage'
+import { AdminBookingsPage } from '@/pages/admin/AdminBookingsPage'
+
 const NotFoundPage: React.FC = () => (
   <div className="min-h-[60vh] flex flex-col items-center justify-center text-center p-6 space-y-4">
     <span className="text-6xl">🧭</span>
-    <h1 className="text-3xl font-bold text-slate-200">404 - Page Not Found</h1>
-    <p className="text-slate-400 max-w-md">
+    <h1 className="text-3xl font-bold text-slate-800">404 - Page Not Found</h1>
+    <p className="text-slate-500 max-w-md">
       The page or route you are looking for does not exist in the Wayfarer application.
     </p>
     <Link
       to={PUBLIC_ROUTES.HOME}
-      className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-500 transition text-sm font-semibold"
+      className="px-4 py-2 bg-[#8069BF] text-white rounded-lg hover:bg-[#6752A5] transition text-sm font-semibold"
     >
       Return Home
     </Link>
@@ -46,6 +51,20 @@ export const AppRouter: React.FC = () => {
           <Route path={PUBLIC_ROUTES.ABOUT} element={<HomePage />} />
           <Route path={PUBLIC_ROUTES.CONTACT} element={<ContactPage />} />
           <Route path={PUBLIC_ROUTES.LOGIN} element={<QuoteRequestPage />} />
+        </Route>
+
+        {/* Admin Back-Office Management Routes with Admin Layout */}
+        <Route element={<AdminLayout />}>
+          <Route path={ADMIN_ROUTES.ROOT} element={<AdminDashboardPage />} />
+          <Route path={ADMIN_ROUTES.DASHBOARD} element={<AdminDashboardPage />} />
+          <Route path={ADMIN_ROUTES.BOOKINGS} element={<AdminBookingsPage />} />
+          <Route path={ADMIN_ROUTES.BOOKING_DETAILS} element={<AdminBookingsPage />} />
+          <Route path={ADMIN_ROUTES.QUOTES} element={<AdminBookingsPage />} />
+          <Route path={ADMIN_ROUTES.TOURS} element={<AdminBookingsPage />} />
+          <Route path={ADMIN_ROUTES.FLEET} element={<AdminBookingsPage />} />
+          <Route path={ADMIN_ROUTES.DESTINATIONS} element={<AdminBookingsPage />} />
+          <Route path={ADMIN_ROUTES.REVIEWS} element={<AdminBookingsPage />} />
+          <Route path={ADMIN_ROUTES.SETTINGS} element={<AdminBookingsPage />} />
         </Route>
 
         {/* 404 Fallback */}

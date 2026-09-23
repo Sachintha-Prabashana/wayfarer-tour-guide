@@ -1,0 +1,572 @@
+import React, { useMemo, useState } from 'react';
+import {
+  useReactTable,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  type ColumnDef,
+  type SortingState,
+  type ColumnFiltersState,
+  flexRender,
+} from '@tanstack/react-table';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/Table';
+import { Input } from '@/components/ui/Input';
+import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/Tabs';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
+} from '@/components/ui/DropdownMenu';
+import { BookingStatusBadge } from './BookingStatusBadge';
+import { useCurrency } from '@/hooks/useCurrency';
+import type { BookingItem, BookingStatus } from '@/types/booking';
+import {
+  Search,
+  ArrowUpDown,
+  MoreVertical,
+  Eye,
+  Car,
+  UserCheck,
+  Trash2,
+  Calendar,
+  Users,
+  ChevronLeft,
+  ChevronRight,
+  RefreshCw,
+  Phone,
+  CheckCircle2,
+} from 'lucide-react';
+import { toast } from 'sonner';
+
+interface BookingsTableProps {
+  data: BookingItem[];
+  onSelectBooking: (booking: BookingItem) => void;
+  onStatusChange: (id: string, status: BookingStatus) => void;
+  onAssignOpen: (booking: BookingItem) => void;
+  onDeleteBooking: (id: string) => void;
+  onRefresh: () => void;
+}
+
+export const BookingsTable: React.FC<BookingsTableProps> = ({
+  data,
+  onSelectBooking,
+  onStatusChange,
+  onAssignOpen,
+  onDeleteBooking,
+  onRefresh,
+}) => {
+  const { formatPrice } = useCurrency();
+  const [globalFilter, setGlobalFilter] = useState('');
+  const [activeTypeTab, setActiveTypeTab] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [sorting, setSorting] = useState<SortingState>([
+    { id: 'createdAt', desc: true },
+  ]);
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+
+  // Filter data by Tab and Status before feeding to TanStack Table
+  const filteredData = useMemo(() => {
+    return data.filter((item) => {
+      const matchesType =
+        activeTypeTab === 'all' || item.type === activeTypeTab;
+      const matchesStatus =
+        statusFilter === 'all' || item.status === statusFilter;
+      return matchesType && matchesStatus;
+    });
+  }, [data, activeTypeTab, statusFilter]);
+
+  // Define TanStack Table Columns
+  const columns = useMemo<ColumnDef<BookingItem>[]>(
+    () => [
+      {
+        accessorKey: 'referenceId',
+        header: ({ column }) => (
+          <button
+            type="button"
+            className="flex items-center gap-1 font-bold hover:text-[#8069BF] cursor-pointer"
+            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          >
+            <span>Reference</span>
+            <ArrowUpDown className="w-3 h-3 text-slate-400" />
+          </button>
+        ),
+        cell: ({ row }) => {
+          const item = row.original;
+          return (
+            <div className="space-y-1">
+              <span className="font-mono text-xs font-bold text-[#8069BF] hover:underline cursor-pointer block"
+                onClick={() => onSelectBooking(item)}
+              >
+                {item.referenceId}
+              </span>
+              <Badge
+                variant="secondary"
+                className="text-[9px] px-1.5 py-0 uppercase font-semibold text-slate-500"
+              >
+                {item.type.replace('_', ' ')}
+              </Badge>
+            </div>
+          );
+        },
+      },
+      {
+        accessorKey: 'customerName',
+        header: ({ column }) => (
+          <button
+            type="button"
+            className="flex items-center gap-1 font-bold hover:text-[#8069BF] cursor-pointer"
+            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          >
+            <span>Customer & Contact</span>
+            <ArrowUpDown className="w-3 h-3 text-slate-400" />
+          </button>
+        ),
+        cell: ({ row }) => {
+          const item = row.original;
+          return (
+            <div className="space-y-0.5 max-w-[180px]">
+              <div
+                className="font-bold text-xs text-[#1F1B26] hover:text-[#8069BF] cursor-pointer truncate"
+                onClick={() => onSelectBooking(item)}
+              >
+                {item.customerName}
+              </div>
+              <div className="text-[11px] text-[#79767D] truncate">
+                {item.customerEmail}
+              </div>
+              <div className="text-[10px] text-slate-500 flex items-center gap-1">
+                <Phone className="w-2.5 h-2.5 text-[#8069BF]" />
+                <span>{item.customerPhone}</span>
+              </div>
+            </div>
+          );
+        },
+      },
+      {
+        accessorKey: 'tourTitle',
+        header: 'Tour / Itinerary',
+        cell: ({ row }) => {
+          const item = row.original;
+          return (
+            <div className="space-y-1 max-w-[220px]">
+              <div
+                className="font-semibold text-xs text-[#1F1B26] line-clamp-1 hover:text-[#8069BF] cursor-pointer"
+                onClick={() => onSelectBooking(item)}
+                title={item.tourTitle}
+              >
+                {item.tourTitle}
+              </div>
+              <div className="flex items-center gap-2 text-[10px] text-slate-500">
+                <span className="flex items-center gap-0.5">
+                  <Calendar className="w-2.5 h-2.5 text-[#8069BF]" />
+                  {item.startDate} ({item.durationDays}d)
+                </span>
+                <span>•</span>
+                <span className="flex items-center gap-0.5">
+                  <Users className="w-2.5 h-2.5 text-[#8069BF]" />
+                  {item.adultsCount} Ad, {item.childrenCount} Ch
+                </span>
+              </div>
+            </div>
+          );
+        },
+      },
+      {
+        id: 'assignments',
+        header: 'Fleet & Driver',
+        cell: ({ row }) => {
+          const item = row.original;
+          const hasVehicle = !!item.assignedVehicle;
+          const hasDriver = !!item.assignedDriver;
+
+          return (
+            <div className="space-y-1 text-[11px]">
+              <div className="flex items-center gap-1.5">
+                <Car className="w-3 h-3 text-[#8069BF]" />
+                {hasVehicle ? (
+                  <span className="font-semibold text-slate-800 truncate max-w-[130px]">
+                    {item.assignedVehicle?.name}
+                  </span>
+                ) : (
+                  <span className="text-slate-400 italic">No vehicle</span>
+                )}
+              </div>
+              <div className="flex items-center gap-1.5">
+                <UserCheck className="w-3 h-3 text-[#8069BF]" />
+                {hasDriver ? (
+                  <span className="font-semibold text-slate-800 truncate max-w-[130px]">
+                    {item.assignedDriver?.name}
+                  </span>
+                ) : (
+                  <span className="text-slate-400 italic">No driver</span>
+                )}
+              </div>
+            </div>
+          );
+        },
+      },
+      {
+        accessorKey: 'quotedPriceUSD',
+        header: ({ column }) => (
+          <button
+            type="button"
+            className="flex items-center gap-1 font-bold hover:text-[#8069BF] cursor-pointer"
+            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          >
+            <span>Quote Total</span>
+            <ArrowUpDown className="w-3 h-3 text-slate-400" />
+          </button>
+        ),
+        cell: ({ row }) => {
+          const item = row.original;
+          return (
+            <div className="space-y-0.5">
+              <span className="font-extrabold text-xs text-[#1F1B26] block">
+                {formatPrice(item.quotedPriceUSD)}
+              </span>
+              <span
+                className={`text-[10px] font-bold block capitalize ${
+                  item.paymentStatus === 'fully_paid'
+                    ? 'text-emerald-600'
+                    : item.paymentStatus === 'deposit_paid'
+                    ? 'text-sky-600'
+                    : 'text-amber-600'
+                }`}
+              >
+                {item.paymentStatus.replace('_', ' ')}
+              </span>
+            </div>
+          );
+        },
+      },
+      {
+        accessorKey: 'status',
+        header: ({ column }) => (
+          <button
+            type="button"
+            className="flex items-center gap-1 font-bold hover:text-[#8069BF] cursor-pointer"
+            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          >
+            <span>Status</span>
+            <ArrowUpDown className="w-3 h-3 text-slate-400" />
+          </button>
+        ),
+        cell: ({ row }) => {
+          return <BookingStatusBadge status={row.original.status} />;
+        },
+      },
+      {
+        id: 'actions',
+        header: '',
+        cell: ({ row }) => {
+          const item = row.original;
+          return (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-8 w-8 p-0 rounded-lg hover:bg-slate-100"
+                >
+                  <MoreVertical className="h-4 w-4 text-slate-500" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => onSelectBooking(item)}>
+                  <Eye className="w-3.5 h-3.5 mr-2 text-[#8069BF]" />
+                  <span>View Details Drawer</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onAssignOpen(item)}>
+                  <Car className="w-3.5 h-3.5 mr-2 text-indigo-600" />
+                  <span>Assign Vehicle / Driver</span>
+                </DropdownMenuItem>
+
+                <DropdownMenuSeparator />
+
+                {/* Submenu for quick status change */}
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>
+                    <CheckCircle2 className="w-3.5 h-3.5 mr-2 text-emerald-600" />
+                    <span>Change Status</span>
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent className="w-44">
+                    {(
+                      [
+                        'new',
+                        'contacted',
+                        'quoted',
+                        'confirmed',
+                        'vehicle_assigned',
+                        'driver_assigned',
+                        'completed',
+                        'cancelled',
+                      ] as BookingStatus[]
+                    ).map((st) => (
+                      <DropdownMenuItem
+                        key={st}
+                        onClick={() => {
+                          onStatusChange(item.id, st);
+                          toast.success(
+                            `Status changed to ${st.replace('_', ' ')}`
+                          );
+                        }}
+                        className="capitalize text-xs font-semibold"
+                      >
+                        {st.replace('_', ' ')}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+
+                <DropdownMenuSeparator />
+
+                <DropdownMenuItem
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        `Are you sure you want to delete booking #${item.referenceId}?`
+                      )
+                    ) {
+                      onDeleteBooking(item.id);
+                      toast.success(`Booking ${item.referenceId} removed`);
+                    }
+                  }}
+                  className="text-rose-600 focus:bg-rose-50"
+                >
+                  <Trash2 className="w-3.5 h-3.5 mr-2" />
+                  <span>Delete Booking</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          );
+        },
+      },
+    ],
+    [formatPrice, onSelectBooking, onStatusChange, onAssignOpen, onDeleteBooking]
+  );
+
+  const table = useReactTable({
+    data: filteredData,
+    columns,
+    state: {
+      globalFilter,
+      sorting,
+      columnFilters,
+    },
+    onGlobalFilterChange: setGlobalFilter,
+    onSortingChange: setSorting,
+    onColumnFiltersChange: setColumnFilters,
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    initialState: {
+      pagination: {
+        pageSize: 10,
+      },
+    },
+  });
+
+  return (
+    <div className="space-y-4">
+      {/* Top Filter & Controls Row */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white/90 backdrop-blur-md p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+        {/* Tabs for Category Types */}
+        <Tabs
+          value={activeTypeTab}
+          onValueChange={setActiveTypeTab}
+          className="w-full lg:w-auto"
+        >
+          <TabsList className="grid grid-cols-4 w-full sm:w-auto">
+            <TabsTrigger value="all">
+              All ({data.length})
+            </TabsTrigger>
+            <TabsTrigger value="standard_tour">
+              Standard (
+              {data.filter((d) => d.type === 'standard_tour').length})
+            </TabsTrigger>
+            <TabsTrigger value="custom_tour">
+              Custom ({data.filter((d) => d.type === 'custom_tour').length})
+            </TabsTrigger>
+            <TabsTrigger value="inquiry">
+              Inquiries ({data.filter((d) => d.type === 'inquiry').length})
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+
+        {/* Search & Status Filter */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="relative flex-1 sm:w-64">
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Input
+              type="text"
+              placeholder="Search reference, guest, email..."
+              value={globalFilter ?? ''}
+              onChange={(e) => setGlobalFilter(e.target.value)}
+              className="pl-8 h-9 text-xs rounded-xl bg-slate-50 border-slate-200 focus:bg-white"
+            />
+          </div>
+
+          {/* Status Dropdown */}
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="h-9 px-3 py-1 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:bg-white focus:outline-none focus:border-[#8069BF]"
+          >
+            <option value="all">All Statuses</option>
+            <option value="new">New Requests</option>
+            <option value="contacted">Contacted</option>
+            <option value="quoted">Quoted</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="vehicle_assigned">Vehicle Assigned</option>
+            <option value="driver_assigned">Driver Assigned</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onRefresh}
+            className="h-9 px-2.5 rounded-xl text-slate-600 hover:text-[#8069BF]"
+            title="Refresh Data"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+          </Button>
+        </div>
+      </div>
+
+      {/* Main TanStack Table Container */}
+      <div className="rounded-2xl border border-slate-200/80 bg-white overflow-hidden shadow-xs">
+        <Table>
+          <TableHeader>
+            {table.getHeaderGroups().map((headerGroup) => (
+              <TableRow key={headerGroup.id}>
+                {headerGroup.headers.map((header) => (
+                  <TableHead key={header.id}>
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(
+                          header.column.columnDef.header,
+                          header.getContext()
+                        )}
+                  </TableHead>
+                ))}
+              </TableRow>
+            ))}
+          </TableHeader>
+          <TableBody>
+            {table.getRowModel().rows?.length ? (
+              table.getRowModel().rows.map((row) => (
+                <TableRow
+                  key={row.id}
+                  data-state={row.getIsSelected() && 'selected'}
+                  className="cursor-pointer hover:bg-slate-50/80 transition-colors"
+                >
+                  {row.getVisibleCells().map((cell) => (
+                    <TableCell key={cell.id}>
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext()
+                      )}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell
+                  colSpan={columns.length}
+                  className="h-32 text-center text-slate-400"
+                >
+                  No bookings found matching your search and filter criteria.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+
+        {/* Pagination & Row Count Footer */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 border-t border-slate-100 bg-slate-50/50 text-xs text-slate-500">
+          <div className="flex items-center gap-2">
+            <span>
+              Showing{' '}
+              <strong>
+                {table.getState().pagination.pageIndex *
+                  table.getState().pagination.pageSize +
+                  1}
+              </strong>{' '}
+              to{' '}
+              <strong>
+                {Math.min(
+                  (table.getState().pagination.pageIndex + 1) *
+                    table.getState().pagination.pageSize,
+                  filteredData.length
+                )}
+              </strong>{' '}
+              of <strong>{filteredData.length}</strong> bookings
+            </span>
+
+            <select
+              value={table.getState().pagination.pageSize}
+              onChange={(e) => {
+                table.setPageSize(Number(e.target.value));
+              }}
+              className="h-7 px-2 text-xs rounded-lg border border-slate-200 bg-white"
+            >
+              {[10, 20, 30, 50].map((pageSize) => (
+                <option key={pageSize} value={pageSize}>
+                  Show {pageSize}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => table.previousPage()}
+              disabled={!table.getCanPreviousPage()}
+              className="h-8 px-2.5 rounded-lg text-xs"
+            >
+              <ChevronLeft className="w-3.5 h-3.5 mr-1" />
+              Previous
+            </Button>
+            <span className="text-xs font-semibold px-2">
+              Page {table.getState().pagination.pageIndex + 1} of{' '}
+              {table.getPageCount() || 1}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => table.nextPage()}
+              disabled={!table.getCanNextPage()}
+              className="h-8 px-2.5 rounded-lg text-xs"
+            >
+              Next
+              <ChevronRight className="w-3.5 h-3.5 ml-1" />
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

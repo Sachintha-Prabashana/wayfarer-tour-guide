@@ -1,0 +1,568 @@
+import React, { useState } from 'react';
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetDescription,
+} from '@/components/ui/Sheet';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { BookingStatusBadge } from './BookingStatusBadge';
+import { BookingStatusStepper } from './BookingStatusStepper';
+import { AssignVehicleDriverModal } from './AssignVehicleDriverModal';
+import { useCurrency } from '@/hooks/useCurrency';
+import type {
+  BookingItem,
+  BookingStatus,
+  AssignedVehicle,
+  ChauffeurDriver,
+} from '@/types/booking';
+import {
+  Phone,
+  Mail,
+  MessageSquare,
+  Calendar,
+  Clock,
+  Users,
+  Hotel,
+  Car,
+  Plane,
+  FileText,
+  DollarSign,
+  MapPin,
+  PlusCircle,
+  Copy,
+  Check,
+} from 'lucide-react';
+import { toast } from 'sonner';
+
+interface BookingDetailsDrawerProps {
+  booking: BookingItem | null;
+  isOpen: boolean;
+  onClose: () => void;
+  onStatusChange: (id: string, status: BookingStatus) => void;
+  onAssign: (
+    id: string,
+    vehicle: AssignedVehicle | null,
+    driver: ChauffeurDriver | null
+  ) => void;
+  onAddNote?: (id: string, note: string) => void;
+}
+
+export const BookingDetailsDrawer: React.FC<BookingDetailsDrawerProps> = ({
+  booking,
+  isOpen,
+  onClose,
+  onStatusChange,
+  onAssign,
+  onAddNote,
+}) => {
+  const { formatPrice } = useCurrency();
+  const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
+  const [newNoteText, setNewNoteText] = useState('');
+  const [copied, setCopied] = useState(false);
+
+  if (!booking) return null;
+
+  const handleCopySummary = () => {
+    const summary = `Wayfarer Booking #${booking.referenceId}
+Customer: ${booking.customerName} (${booking.customerPhone}, ${booking.customerEmail})
+Tour: ${booking.tourTitle}
+Dates: ${booking.startDate} to ${booking.endDate} (${booking.durationDays} Days)
+Party: ${booking.adultsCount} Adults, ${booking.childrenCount} Children
+Status: ${booking.status.toUpperCase()}
+Quote: $${booking.quotedPriceUSD} USD`;
+
+    navigator.clipboard.writeText(summary);
+    setCopied(true);
+    toast.success('Booking summary copied to clipboard');
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleAddInternalNote = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newNoteText.trim() || !onAddNote) return;
+    onAddNote(booking.id, newNoteText.trim());
+    setNewNoteText('');
+    toast.success('Internal note added to audit log');
+  };
+
+  const whatsappPhoneClean = booking.customerPhone.replace(/[^0-9]/g, '');
+
+  return (
+    <>
+      <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
+        <SheetContent
+          side="right"
+          className="w-full sm:max-w-2xl overflow-y-auto p-0 flex flex-col bg-[#F4F3F7]"
+        >
+          {/* Top Sticky Header */}
+          <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-md p-6 border-b border-slate-200 shadow-xs space-y-3">
+            <div className="flex items-start justify-between pr-8">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-xs font-bold text-[#8069BF] bg-[#8069BF]/10 px-2.5 py-0.5 rounded-lg border border-[#8069BF]/20">
+                    {booking.referenceId}
+                  </span>
+                  <Badge variant="secondary" className="uppercase text-[10px]">
+                    {booking.type.replace('_', ' ')}
+                  </Badge>
+                </div>
+                <SheetTitle className="text-xl font-extrabold text-[#1F1B26]">
+                  {booking.customerName}
+                </SheetTitle>
+                <SheetDescription className="text-xs text-[#79767D] flex items-center gap-2">
+                  <span>Created {new Date(booking.createdAt).toLocaleDateString()}</span>
+                  {booking.customerCountry && (
+                    <>
+                      <span>•</span>
+                      <span>📍 {booking.customerCountry}</span>
+                    </>
+                  )}
+                </SheetDescription>
+              </div>
+
+              <BookingStatusBadge status={booking.status} />
+            </div>
+
+            {/* Quick Actions Bar */}
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <a
+                href={`https://wa.me/${whatsappPhoneClean}?text=Hello%20${encodeURIComponent(
+                  booking.customerName
+                )},%20this%20is%20Wayfarer%20Tour%20Concierge%20regarding%20your%20Sri%20Lanka%20booking%20(${booking.referenceId}).`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow-xs cursor-pointer"
+              >
+                <MessageSquare className="w-3.5 h-3.5" />
+                <span>WhatsApp Guest</span>
+              </a>
+
+              <a
+                href={`tel:${booking.customerPhone}`}
+                className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow-xs cursor-pointer"
+              >
+                <Phone className="w-3.5 h-3.5" />
+                <span>Direct Call</span>
+              </a>
+
+              <a
+                href={`mailto:${booking.customerEmail}?subject=Wayfarer%20Tour%20Booking%20${booking.referenceId}`}
+                className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+              >
+                <Mail className="w-3.5 h-3.5 text-[#8069BF]" />
+                <span>Email</span>
+              </a>
+
+              <button
+                type="button"
+                onClick={handleCopySummary}
+                className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition ml-auto cursor-pointer"
+              >
+                {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-slate-400" />}
+                <span>{copied ? 'Copied' : 'Copy'}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Drawer Body Content */}
+          <div className="p-6 space-y-6 flex-1">
+            {/* 1. Workflow Pipeline Stepper */}
+            <div className="space-y-2">
+              <label className="text-[11px] font-bold text-[#1F1B26] uppercase tracking-wider block">
+                Booking Status Progression
+              </label>
+              <BookingStatusStepper
+                currentStatus={booking.status}
+                onSelectStatus={(nextStatus) => {
+                  onStatusChange(booking.id, nextStatus);
+                  toast.success(`Booking status updated to ${nextStatus.replace('_', ' ')}`);
+                }}
+              />
+            </div>
+
+            {/* 2. Customer & Contact Details Card */}
+            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#1F1B26] flex items-center gap-2 border-b border-slate-100 pb-2">
+                <Users className="w-4 h-4 text-[#8069BF]" />
+                <span>Customer Contact Dossier</span>
+              </h3>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div>
+                  <span className="text-[10px] text-[#79767D] uppercase font-semibold block">
+                    Full Name
+                  </span>
+                  <span className="font-bold text-[#1F1B26] text-sm">{booking.customerName}</span>
+                </div>
+
+                <div>
+                  <span className="text-[10px] text-[#79767D] uppercase font-semibold block">
+                    Phone / WhatsApp
+                  </span>
+                  <a
+                    href={`tel:${booking.customerPhone}`}
+                    className="font-semibold text-[#8069BF] hover:underline"
+                  >
+                    {booking.customerPhone}
+                  </a>
+                </div>
+
+                <div>
+                  <span className="text-[10px] text-[#79767D] uppercase font-semibold block">
+                    Email Address
+                  </span>
+                  <a
+                    href={`mailto:${booking.customerEmail}`}
+                    className="font-semibold text-[#8069BF] hover:underline"
+                  >
+                    {booking.customerEmail}
+                  </a>
+                </div>
+
+                <div>
+                  <span className="text-[10px] text-[#79767D] uppercase font-semibold block">
+                    Country / Preferred Channel
+                  </span>
+                  <span className="font-semibold text-slate-700">
+                    {booking.customerCountry || 'Not specified'} ({booking.preferredContact})
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* 3. Tour & Itinerary Specification Card */}
+            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#1F1B26] flex items-center gap-2 border-b border-slate-100 pb-2">
+                <MapPin className="w-4 h-4 text-[#8069BF]" />
+                <span>Tour & Itinerary Details</span>
+              </h3>
+
+              <div className="space-y-3 text-xs">
+                <div>
+                  <span className="text-[10px] text-[#79767D] uppercase font-semibold block">
+                    Tour Title / Package
+                  </span>
+                  <span className="font-extrabold text-[#1F1B26] text-sm">
+                    {booking.tourTitle}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#FAF8F5] p-3 rounded-xl border border-slate-200/60">
+                  <div>
+                    <span className="text-[10px] text-slate-400 block font-medium">Start Date</span>
+                    <span className="font-bold text-[#1F1B26] flex items-center gap-1">
+                      <Calendar className="w-3 h-3 text-[#8069BF]" />
+                      {booking.startDate}
+                    </span>
+                  </div>
+
+                  <div>
+                    <span className="text-[10px] text-slate-400 block font-medium">End Date</span>
+                    <span className="font-bold text-[#1F1B26] flex items-center gap-1">
+                      <Calendar className="w-3 h-3 text-[#8069BF]" />
+                      {booking.endDate}
+                    </span>
+                  </div>
+
+                  <div>
+                    <span className="text-[10px] text-slate-400 block font-medium">Duration</span>
+                    <span className="font-bold text-[#1F1B26] flex items-center gap-1">
+                      <Clock className="w-3 h-3 text-[#8069BF]" />
+                      {booking.durationDays} Days
+                    </span>
+                  </div>
+
+                  <div>
+                    <span className="text-[10px] text-slate-400 block font-medium">Party Size</span>
+                    <span className="font-bold text-[#1F1B26] flex items-center gap-1">
+                      <Users className="w-3 h-3 text-[#8069BF]" />
+                      {booking.adultsCount} Ad, {booking.childrenCount} Ch
+                    </span>
+                  </div>
+                </div>
+
+                {booking.destinationsList && booking.destinationsList.length > 0 && (
+                  <div>
+                    <span className="text-[10px] text-[#79767D] uppercase font-semibold block mb-1">
+                      Included Destinations & Waypoints
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {booking.destinationsList.map((dest, idx) => (
+                        <span
+                          key={idx}
+                          className="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold"
+                        >
+                          {dest}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* 4. Fleet & Logistics Assignment Card */}
+            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#1F1B26] flex items-center gap-2">
+                  <Car className="w-4 h-4 text-[#8069BF]" />
+                  <span>Fleet Vehicle & Chauffeur Assignment</span>
+                </h3>
+
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setIsAssignModalOpen(true)}
+                  className="text-xs text-[#8069BF] border-[#8069BF]/30 hover:bg-[#8069BF]/10 h-7 font-bold"
+                >
+                  {booking.assignedVehicle || booking.assignedDriver
+                    ? 'Re-assign / Modify'
+                    : '+ Assign Vehicle & Driver'}
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                {/* Assigned Vehicle */}
+                <div className="p-3.5 rounded-xl border border-slate-200/70 bg-[#FAF8F5] space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Chauffeured Vehicle
+                    </span>
+                    {booking.assignedVehicle ? (
+                      <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">
+                        Linked
+                      </span>
+                    ) : (
+                      <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">
+                        Unassigned
+                      </span>
+                    )}
+                  </div>
+
+                  {booking.assignedVehicle ? (
+                    <div className="space-y-1">
+                      <div className="font-extrabold text-[#1F1B26] text-xs">
+                        {booking.assignedVehicle.name}
+                      </div>
+                      <div className="text-[11px] text-slate-500 font-mono">
+                        Plate: {booking.assignedVehicle.regNumber}
+                      </div>
+                      <div className="text-[10px] text-[#7C7296]">
+                        {booking.assignedVehicle.capacityPax}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="text-[11px] text-slate-500">
+                      Requested:{' '}
+                      <span className="font-semibold text-[#1F1B26]">
+                        {booking.requestedVehicleType || 'Toyota KDH VIP Van'}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Assigned Driver */}
+                <div className="p-3.5 rounded-xl border border-slate-200/70 bg-[#FAF8F5] space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Chauffeur Guide
+                    </span>
+                    {booking.assignedDriver ? (
+                      <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">
+                        Assigned
+                      </span>
+                    ) : (
+                      <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">
+                        Unassigned
+                      </span>
+                    )}
+                  </div>
+
+                  {booking.assignedDriver ? (
+                    <div className="flex items-center gap-2.5">
+                      <img
+                        src={booking.assignedDriver.avatar}
+                        alt={booking.assignedDriver.name}
+                        className="w-9 h-9 rounded-xl object-cover border border-slate-200"
+                      />
+                      <div>
+                        <div className="font-extrabold text-[#1F1B26] text-xs">
+                          {booking.assignedDriver.name}
+                        </div>
+                        <div className="text-[11px] text-[#8069BF] font-semibold">
+                          {booking.assignedDriver.phone}
+                        </div>
+                        <div className="text-[10px] text-slate-400">
+                          {booking.assignedDriver.licenseNo}
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="text-[11px] text-slate-500">
+                      No chauffeur assigned yet. Click assign above to select from available licensed drivers.
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Logistics note */}
+              {(booking.flightNumber || booking.pickupLocation || booking.dropoffLocation) && (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-xs text-slate-600">
+                  {booking.flightNumber && (
+                    <div className="flex items-center gap-1.5">
+                      <Plane className="w-3.5 h-3.5 text-[#8069BF]" />
+                      <span className="font-semibold">{booking.flightNumber}</span>
+                    </div>
+                  )}
+                  {booking.pickupLocation && (
+                    <div className="flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-emerald-600" />
+                      <span className="truncate">Pickup: {booking.pickupLocation}</span>
+                    </div>
+                  )}
+                  {booking.hotelTier && (
+                    <div className="flex items-center gap-1.5">
+                      <Hotel className="w-3.5 h-3.5 text-[#C9A74D]" />
+                      <span className="capitalize">{booking.hotelTier.replace('-', ' ')}</span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* 5. Special Notes & Dietary Requirements */}
+            {(booking.specialNotes || booking.dietaryRequirements) && (
+              <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-3">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#1F1B26] flex items-center gap-2 border-b border-slate-100 pb-2">
+                  <FileText className="w-4 h-4 text-[#8069BF]" />
+                  <span>Guest Remarks & Special Notes</span>
+                </h3>
+
+                {booking.specialNotes && (
+                  <div className="text-xs text-slate-700 bg-amber-50/70 p-3 rounded-xl border border-amber-200/60 leading-relaxed">
+                    <strong className="text-amber-900 block text-[11px] mb-0.5">
+                      Special Requests / Notes:
+                    </strong>
+                    {booking.specialNotes}
+                  </div>
+                )}
+
+                {booking.dietaryRequirements && (
+                  <div className="text-xs text-slate-700 bg-emerald-50/70 p-3 rounded-xl border border-emerald-200/60 leading-relaxed">
+                    <strong className="text-emerald-900 block text-[11px] mb-0.5">
+                      Dietary Requirements:
+                    </strong>
+                    {booking.dietaryRequirements}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* 6. Pricing & Financial Overview */}
+            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#1F1B26] flex items-center gap-2 border-b border-slate-100 pb-2">
+                <DollarSign className="w-4 h-4 text-[#C9A74D]" />
+                <span>Financial & Payment Status</span>
+              </h3>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div className="p-3 rounded-xl bg-[#FAF8F5] border border-slate-200/70">
+                  <span className="text-[10px] text-slate-400 block font-semibold uppercase">
+                    Quoted Package
+                  </span>
+                  <span className="text-lg font-extrabold text-[#1F1B26]">
+                    {formatPrice(booking.quotedPriceUSD)}
+                  </span>
+                </div>
+
+                <div className="p-3 rounded-xl bg-[#FAF8F5] border border-slate-200/70">
+                  <span className="text-[10px] text-slate-400 block font-semibold uppercase">
+                    Deposit Paid
+                  </span>
+                  <span className="text-lg font-extrabold text-emerald-600">
+                    {formatPrice(booking.depositPaidUSD || 0)}
+                  </span>
+                </div>
+
+                <div className="p-3 rounded-xl bg-[#FAF8F5] border border-slate-200/70 col-span-2 sm:col-span-1">
+                  <span className="text-[10px] text-slate-400 block font-semibold uppercase">
+                    Payment Status
+                  </span>
+                  <span className="text-xs font-extrabold capitalize text-slate-700 block mt-1">
+                    {booking.paymentStatus.replace('_', ' ')}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* 7. Audit Timeline & Activity Log */}
+            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#1F1B26] flex items-center gap-2 border-b border-slate-100 pb-2">
+                <Clock className="w-4 h-4 text-[#8069BF]" />
+                <span>Operational Audit Timeline</span>
+              </h3>
+
+              <div className="space-y-3">
+                {booking.activityLogs?.map((log) => (
+                  <div
+                    key={log.id}
+                    className="flex items-start gap-3 text-xs pb-3 border-b border-slate-100 last:border-0 last:pb-0"
+                  >
+                    <div className="w-2 h-2 rounded-full bg-[#8069BF] mt-1.5 shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-[#1F1B26]">{log.action}</span>
+                        <span className="text-[10px] text-slate-400 whitespace-nowrap">
+                          {new Date(log.timestamp).toLocaleTimeString([], {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-[#79767D]">
+                        By: <span className="font-semibold text-slate-600">{log.performedBy}</span>
+                      </div>
+                      {log.note && (
+                        <div className="mt-1 p-2 rounded bg-slate-50 text-[11px] text-slate-700 italic border border-slate-100">
+                          "{log.note}"
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Add Note Form */}
+              <form onSubmit={handleAddInternalNote} className="pt-2 flex gap-2">
+                <input
+                  type="text"
+                  placeholder="Add internal concierge note..."
+                  value={newNoteText}
+                  onChange={(e) => setNewNoteText(e.target.value)}
+                  className="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 bg-[#FAF8F5] focus:outline-none focus:border-[#8069BF]"
+                />
+                <Button type="submit" size="sm" className="bg-[#8069BF] text-white text-xs h-auto py-2">
+                  <PlusCircle className="w-3.5 h-3.5 mr-1" />
+                  Post
+                </Button>
+              </form>
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      {/* Assignment Modal */}
+      <AssignVehicleDriverModal
+        isOpen={isAssignModalOpen}
+        onClose={() => setIsAssignModalOpen(false)}
+        booking={booking}
+        onConfirmAssignment={(bId, veh, drv) => {
+          onAssign(bId, veh, drv);
+          toast.success('Vehicle and chauffeur assigned successfully!');
+        }}
+      />
+    </>
+  );
+};
