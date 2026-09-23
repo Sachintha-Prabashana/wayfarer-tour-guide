@@ -1,6 +1,8 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState, useMemo } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { getTourById, TOURS_DATA, type TourPackage } from '@/data/toursData'
+import { tourService } from '@/services/tourService'
+import { getTourById as getStaticTourById, TOURS_DATA } from '@/data/toursData'
+import type { TourPackage } from '@/types/tour'
 import { PUBLIC_ROUTES } from '@/routes/routePaths'
 
 // Modular Components
@@ -19,14 +21,18 @@ import { RelatedToursSection } from '@/components/tours/details/RelatedToursSect
 
 export const TourDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>()
+  const [activeId, setActiveId] = useState<string>(id || '')
 
   // Scroll to top on ID change
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' })
+    setActiveId(id || '')
   }, [id])
 
-  // Lookup tour by ID or fallback to first tour
-  const tour: TourPackage | undefined = getTourById(id || '') || TOURS_DATA[0]
+  // Lookup tour dynamically from tourService (or static fallback)
+  const tour: TourPackage | undefined = useMemo(() => {
+    return tourService.getTourById(activeId) || getStaticTourById(activeId) || TOURS_DATA[0]
+  }, [activeId])
 
   if (!tour) {
     return (

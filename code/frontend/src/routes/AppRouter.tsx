@@ -15,6 +15,8 @@ import { ContactPage } from '@/pages/public/ContactPage'
 // Admin Page Components
 import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage'
 import { AdminBookingsPage } from '@/pages/admin/AdminBookingsPage'
+import { AdminToursPage } from '@/pages/admin/AdminToursPage'
+import { AdminTourEditorPage } from '@/pages/admin/AdminTourEditorPage'
 
 const NotFoundPage: React.FC = () => (
   <div className="min-h-[60vh] flex flex-col items-center justify-center text-center p-6 space-y-4">
@@ -60,7 +62,9 @@ export const AppRouter: React.FC = () => {
           <Route path={ADMIN_ROUTES.BOOKINGS} element={<AdminBookingsPage />} />
           <Route path={ADMIN_ROUTES.BOOKING_DETAILS} element={<AdminBookingsPage />} />
           <Route path={ADMIN_ROUTES.QUOTES} element={<AdminBookingsPage />} />
-          <Route path={ADMIN_ROUTES.TOURS} element={<AdminBookingsPage />} />
+          <Route path={ADMIN_ROUTES.TOURS} element={<AdminToursPage />} />
+          <Route path={ADMIN_ROUTES.TOUR_CREATE} element={<AdminTourEditorPage />} />
+          <Route path={ADMIN_ROUTES.TOUR_EDIT} element={<AdminTourEditorPage />} />
           <Route path={ADMIN_ROUTES.FLEET} element={<AdminBookingsPage />} />
           <Route path={ADMIN_ROUTES.DESTINATIONS} element={<AdminBookingsPage />} />
           <Route path={ADMIN_ROUTES.REVIEWS} element={<AdminBookingsPage />} />

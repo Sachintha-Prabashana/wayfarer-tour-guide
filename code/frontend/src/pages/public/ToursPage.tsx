@@ -1,11 +1,12 @@
-import React, { useState, useMemo } from 'react'
-import { TOURS_DATA } from '@/data/toursData'
+import React, { useState, useMemo, useEffect } from 'react'
+import { tourService } from '@/services/tourService'
 import { TourHeaderStats } from '@/components/tours/TourHeaderStats'
 import { TourFilterConsole, type FilterState } from '@/components/tours/TourFilterConsole'
 import { TourCard } from '@/components/tours/TourCard'
 import { TourPagination } from '@/components/tours/TourPagination'
 import { TourEmptyState } from '@/components/tours/TourEmptyState'
 import { TourCustomBanner } from '@/components/tours/TourCustomBanner'
+import type { TourPackage } from '@/types/tour'
 
 import teaImg from '@/assets/images/ceylon_tea_highlands.jpg'
 import sigiriyaImg from '@/assets/images/sigiriya_hero_bg.jpg'
@@ -40,6 +41,14 @@ const ITEMS_PER_PAGE = 6
 
 export const ToursPage: React.FC = () => {
   const [currentPage, setCurrentPage] = useState<number>(1)
+  const [tours, setTours] = useState<TourPackage[]>(() => tourService.getAllTours(false))
+
+  useEffect(() => {
+    const unsub = tourService.subscribe(() => {
+      setTours(tourService.getAllTours(false))
+    })
+    return () => unsub()
+  }, [])
 
   // Filter State
   const [filters, setFilters] = useState<FilterState>({
@@ -55,11 +64,11 @@ export const ToursPage: React.FC = () => {
   // Extract all unique destinations across published tours for the filter dropdown
   const availableDestinations = useMemo(() => {
     const set = new Set<string>()
-    TOURS_DATA.forEach((tour) => {
+    tours.forEach((tour) => {
       tour.destinations?.forEach((d) => set.add(d))
     })
     return Array.from(set).sort()
-  }, [])
+  }, [tours])
 
   // Handler for changing individual filters
   const handleFilterChange = <K extends keyof FilterState>(key: K, value: FilterState[K]) => {
@@ -83,7 +92,7 @@ export const ToursPage: React.FC = () => {
 
   // Filtered & Sorted Tours
   const filteredTours = useMemo(() => {
-    return TOURS_DATA.filter((tour) => {
+    return tours.filter((tour) => {
       // 1. Search Query Filter (Title, Subtitle, Highlights, Destinations, Route Waypoints)
       if (filters.searchQuery.trim()) {
         const q = filters.searchQuery.toLowerCase()
@@ -196,7 +205,7 @@ export const ToursPage: React.FC = () => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {paginatedTours.map((tour) => {
-              const imageSrc = TOUR_IMAGES[tour.id] || sigiriyaImg
+              const imageSrc = tour.image || TOUR_IMAGES[tour.id] || sigiriyaImg
               return (
                 <TourCard
                   key={tour.id}

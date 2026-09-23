@@ -10,78 +10,24 @@ import galleImg from '@/assets/images/galle_fort_ramparts.jpg'
 import mirissaImg from '@/assets/images/mirissa.jpg'
 import vanImg from '@/assets/images/van.jpg'
 
-export interface ItineraryDay {
-  day: number
-  title: string
-  subtitle?: string
-  description: string
-  driveInfo?: string
-  meals?: string[]
-  accommodation?: string
-  activities?: string[]
-  image?: string
-}
+import type {
+  TourPackage,
+  ItineraryDay,
+  TourHotel,
+  TourFAQ,
+  TourReview,
+  VehicleCompatibilityType,
+  TourQuickMetrics,
+} from '@/types/tour'
 
-export interface TourHotel {
-  name: string
-  location: string
-  stars: number
-  category: string
-  image?: string
-}
-
-export interface TourFAQ {
-  question: string
-  answer: string
-}
-
-export interface TourReview {
-  id: string
-  author: string
-  country: string
-  date: string
-  rating: number
-  title: string
-  comment: string
-  avatar?: string
-}
-
-export type VehicleCompatibilityType = 'Sedan' | 'SUV' | 'Van' | 'Mini-coach'
-
-export interface TourPackage {
-  id: string
-  aliasIds?: string[]
-  title: string
-  subtitle: string
-  category: 'cultural' | 'adventure' | 'beach' | 'wildlife' | 'luxury' | 'honeymoon' | 'family'
-  categoryLabel?: string
-  badge?: string
-  destinations: string[]
-  supportedVehicles: VehicleCompatibilityType[]
-  durationDays: number
-  priceUSD: number
-  rating: number
-  reviewsCount: number
-  featured: boolean
-  image: string
-  galleryImages: string[]
-  overview: string
-  highlights: string[]
-  included: string[]
-  excluded: string[]
-  routeWaypoints: string[]
-  quickMetrics: {
-    pace: string
-    groupType: string
-    accommodations: string
-    bestSeason: string
-    totalDistance: string
-    language: string
-  }
-  itinerary: ItineraryDay[]
-  hotels: TourHotel[]
-  faqs: TourFAQ[]
-  reviews: TourReview[]
+export type {
+  TourPackage,
+  ItineraryDay,
+  TourHotel,
+  TourFAQ,
+  TourReview,
+  VehicleCompatibilityType,
+  TourQuickMetrics,
 }
 
 export const TOURS_DATA: TourPackage[] = [
