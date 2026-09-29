@@ -7,7 +7,7 @@ import { RegisterUserDto } from './dto/requests/register-user.dto';
 import { UserRepository } from './users.repository.js';
 import { hashPassword } from '../../common/utils/hash.util.js';
 import { Role } from '../../common/enums/index.js';
-import { RegisterUserResponseDto } from "./dto/response/register-user-response.dto";
+import { RegisterUserResponseDto } from './dto/response/register-user-response.dto.js';
 
 @Injectable()
 export class UsersService {
@@ -41,4 +41,23 @@ export class UsersService {
         message: "User registered successfully. Please log in."
     })
   }
+
+  /**
+  * Auth flow helpers
+  */
+
+  async findByEmail(email: string){
+      const normalizedEmail = email.toLowerCase().trim();
+      return this.usersRepository.findByEmail(normalizedEmail);
+  }
+
+  /**
+  * For JWT Strategy
+  */
+
+  async findById(id: number){
+      return this.usersRepository.findById(id);
+  }
+
+
 }

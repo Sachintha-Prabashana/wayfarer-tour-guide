@@ -13,40 +13,43 @@ datasource db {
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  password  String
-  name      String
-  role      String   @default("TOURIST")
-  avatar    String?
-  phone     String?
-  bio       String?
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id              Int           @id @default(autoincrement())
+  email           String        @unique
+  password        String
+  name            String
+  role            String        @default("TOURIST")
+  avatar          String?
+  phone           String?
+  bio             String?
+  isActive        Boolean       @default(true)
+  isEmailVerified Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
 
   // Relationships
-  sessions UserSession[]
+  sessions        UserSession[]
 
   @@map("users")
 }
 
 model UserSession {
-  id           Int       @id @default(autoincrement())
-  userId       Int
-  refreshToken String    @unique
-  ipAddress    String?
-  deviceType   String?
-  deviceName   String?
-  location     String?
-  expiresAt    DateTime
-  revokedAt    DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id               Int       @id @default(autoincrement())
+  userId           Int
+  refreshTokenHash String    @unique @map("refresh_token_hash")
+  ipAddress        String?   @map("ip_address")
+  deviceType       String?   @map("device_type")
+  deviceName       String?   @map("device_name")
+  location         String?
+  expiresAt        DateTime  @map("expires_at")
+  revokedAt        DateTime? @map("revoked_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
 
   // Relationships
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
   @@map("user_sessions")
 }

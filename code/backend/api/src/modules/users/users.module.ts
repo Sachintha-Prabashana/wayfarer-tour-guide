@@ -6,6 +6,6 @@ import { UserRepository } from './users.repository.js';
 @Module({
   controllers: [UsersController],
   providers: [UsersService, UserRepository],
-  exports: [UsersService, UserRepository],
+  exports: [UsersService],
 })
 export class UsersModule {}
