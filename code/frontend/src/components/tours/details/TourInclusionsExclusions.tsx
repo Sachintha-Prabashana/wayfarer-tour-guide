@@ -1,9 +1,9 @@
-import React from 'react'
-import { CheckCircle2, XCircle, ShieldCheck } from 'lucide-react'
+import React from 'react';
+import { CheckCircle2, XCircle, ShieldCheck } from 'lucide-react';
 
 interface TourInclusionsExclusionsProps {
-  included: string[]
-  excluded: string[]
+  included: string[];
+  excluded: string[];
 }
 
 export const TourInclusionsExclusions: React.FC<TourInclusionsExclusionsProps> = ({
@@ -56,5 +56,5 @@ export const TourInclusionsExclusions: React.FC<TourInclusionsExclusionsProps> =
         </div>
       </div>
     </div>
-  )
-}
+  );
+};

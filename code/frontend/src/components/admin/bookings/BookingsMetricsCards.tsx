@@ -2,31 +2,22 @@ import React from 'react';
 import { Card, CardContent } from '@/components/ui/Card';
 import { useCurrency } from '@/hooks/useCurrency';
 import type { BookingItem } from '@/types/booking';
-import {
-  CalendarDays,
-  Clock,
-  TrendingUp,
-  Car,
-} from 'lucide-react';
+import { CalendarDays, Clock, TrendingUp, Car } from 'lucide-react';
 
 interface BookingsMetricsCardsProps {
   bookings: BookingItem[];
 }
 
-export const BookingsMetricsCards: React.FC<BookingsMetricsCardsProps> = ({
-  bookings,
-}) => {
+export const BookingsMetricsCards: React.FC<BookingsMetricsCardsProps> = ({ bookings }) => {
   const { formatPrice } = useCurrency();
 
   const totalCount = bookings.length;
   const newAndContacted = bookings.filter(
-    (b) => b.status === 'new' || b.status === 'contacted'
+    (b) => b.status === 'new' || b.status === 'contacted',
   ).length;
   const confirmedAndOperating = bookings.filter(
     (b) =>
-      b.status === 'confirmed' ||
-      b.status === 'vehicle_assigned' ||
-      b.status === 'driver_assigned'
+      b.status === 'confirmed' || b.status === 'vehicle_assigned' || b.status === 'driver_assigned',
   ).length;
   const totalPipelineUSD = bookings
     .filter((b) => b.status !== 'cancelled')
@@ -77,12 +68,8 @@ export const BookingsMetricsCards: React.FC<BookingsMetricsCardsProps> = ({
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#79767D] block">
                   {item.title}
                 </span>
-                <div className="text-2xl font-extrabold text-[#1F1B26]">
-                  {item.value}
-                </div>
-                <span className="text-[11px] text-slate-500 block">
-                  {item.subtext}
-                </span>
+                <div className="text-2xl font-extrabold text-[#1F1B26]">{item.value}</div>
+                <span className="text-[11px] text-slate-500 block">{item.subtext}</span>
               </div>
               <div className={`p-3 rounded-2xl ${item.iconBg} shrink-0`}>
                 <Icon className="w-5 h-5" />

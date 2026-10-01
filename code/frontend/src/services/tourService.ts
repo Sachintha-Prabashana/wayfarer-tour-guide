@@ -63,7 +63,7 @@ class TourService {
     return all.find(
       (t) =>
         t.id.toLowerCase() === cleaned ||
-        (t.aliasIds && t.aliasIds.some((alias) => alias.toLowerCase() === cleaned))
+        (t.aliasIds && t.aliasIds.some((alias) => alias.toLowerCase() === cleaned)),
     );
   }
 
@@ -74,8 +74,14 @@ class TourService {
     const all = this.getAllTours(true);
     const newId =
       data.id && data.id.trim()
-        ? data.id.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-')
-        : `tour-${Date.now()}-${data.title.slice(0, 10).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+        ? data.id
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+        : `tour-${Date.now()}-${data.title
+            .slice(0, 10)
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')}`;
 
     const newTour: TourPackage = {
       ...data,
@@ -119,8 +125,10 @@ class TourService {
         partial.durationNights !== undefined
           ? partial.durationNights
           : partial.durationDays !== undefined
-          ? (partial.durationDays > 1 ? partial.durationDays - 1 : 1)
-          : existing.durationNights,
+            ? partial.durationDays > 1
+              ? partial.durationDays - 1
+              : 1
+            : existing.durationNights,
       updatedAt: new Date().toISOString(),
     };
 

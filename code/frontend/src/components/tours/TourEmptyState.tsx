@@ -1,8 +1,8 @@
-import React from 'react'
-import { Compass, RotateCcw } from 'lucide-react'
+import React from 'react';
+import { Compass, RotateCcw } from 'lucide-react';
 
 interface TourEmptyStateProps {
-  onResetFilters: () => void
+  onResetFilters: () => void;
 }
 
 export const TourEmptyState: React.FC<TourEmptyStateProps> = ({ onResetFilters }) => {
@@ -13,11 +13,10 @@ export const TourEmptyState: React.FC<TourEmptyStateProps> = ({ onResetFilters }
       </div>
 
       <div className="space-y-2">
-        <h3 className="text-xl font-bold text-slate-900">
-          No tours found matching your search
-        </h3>
+        <h3 className="text-xl font-bold text-slate-900">No tours found matching your search</h3>
         <p className="text-sm text-slate-500 max-w-md mx-auto font-light leading-relaxed">
-          We couldn't find any tours matching your exact combination of search keywords, destinations, vehicle preferences, or budget range.
+          We couldn't find any tours matching your exact combination of search keywords,
+          destinations, vehicle preferences, or budget range.
         </p>
       </div>
 
@@ -32,5 +31,5 @@ export const TourEmptyState: React.FC<TourEmptyStateProps> = ({ onResetFilters }
         </button>
       </div>
     </div>
-  )
-}
+  );
+};

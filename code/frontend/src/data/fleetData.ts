@@ -76,12 +76,20 @@ export const FLEET_DATA: FleetVehicle[] = [
     luggageCount: 3,
     pricePerDayUSD: 135,
     image: '/images/fleet_suv.jpg',
-    description: 'Ideal for couples and solo explorers wanting an agile, quiet, and plush ride winding through scenic highland roads.',
-    subTitle: 'The premier choice for scenic highland passes, tea country estate switchbacks, and wildlife buffer exploration in whispered comfort.',
+    description:
+      'Ideal for couples and solo explorers wanting an agile, quiet, and plush ride winding through scenic highland roads.',
+    subTitle:
+      'The premier choice for scenic highland passes, tea country estate switchbacks, and wildlife buffer exploration in whispered comfort.',
     pills: ['Air conditioned', 'Private Driver', 'Luggage Space (3 bags)', 'Complimentary Wi Fi'],
     model: 'Model: Toyota Prado or Lexus RX',
     modelBadge: '2022–2024 MODEL S',
-    features: ['Air conditioned', 'Private Driver', 'Luggage Space (3 bags)', 'Complimentary Wi Fi', 'Highway Tolls Included'],
+    features: [
+      'Air conditioned',
+      'Private Driver',
+      'Luggage Space (3 bags)',
+      'Complimentary Wi Fi',
+      'Highway Tolls Included',
+    ],
     recommendedFor: 'Couples & Solo Travelers seeking premium comfort',
 
     quickMetrics: {
@@ -95,7 +103,8 @@ export const FLEET_DATA: FleetVehicle[] = [
     portfolio: {
       mainImage: '/images/prado_estate_hero.jpg',
       mainLocation: 'CENTRAL HIGHLANDS · TELDENIYA ESTATE STOP',
-      mainCaption: 'Engineered to glide through the misty elevations of Kandy, Hatton, and Nuwara Eliya with absolute composure.',
+      mainCaption:
+        'Engineered to glide through the misty elevations of Kandy, Hatton, and Nuwara Eliya with absolute composure.',
       gallery: [
         {
           image: '/images/prado_interior.jpg',
@@ -124,32 +133,38 @@ export const FLEET_DATA: FleetVehicle[] = [
     specCards: [
       {
         title: 'Models In Active Circulation',
-        subtitle: 'Toyota Land Cruiser Prado TX-L / Lexus RX 450h AWD hybrid. Strict 3-year retirement lifecycle.',
+        subtitle:
+          'Toyota Land Cruiser Prado TX-L / Lexus RX 450h AWD hybrid. Strict 3-year retirement lifecycle.',
         icon: 'Car',
       },
       {
         title: 'Drivetrain & Safety Tech',
-        subtitle: 'Permanent 4WD with Active Traction Control (A-TRC), Downhill Assist Control, and Pre-Collision Radar.',
+        subtitle:
+          'Permanent 4WD with Active Traction Control (A-TRC), Downhill Assist Control, and Pre-Collision Radar.',
         icon: 'Shield',
       },
       {
         title: 'Audio & Connectivity',
-        subtitle: 'Continuous uncapped 4G/5G Wi-Fi hotspot on board. Dedicated 65W USB-C high-speed charging sockets at every seat.',
+        subtitle:
+          'Continuous uncapped 4G/5G Wi-Fi hotspot on board. Dedicated 65W USB-C high-speed charging sockets at every seat.',
         icon: 'Wifi',
       },
       {
         title: 'Seating & Acoustics',
-        subtitle: 'Perforated top-grain leather seating, acoustic glass barrier, integrated roll-up sunshades, and rear climate control dials.',
+        subtitle:
+          'Perforated top-grain leather seating, acoustic glass barrier, integrated roll-up sunshades, and rear climate control dials.',
         icon: 'Sparkles',
       },
       {
         title: 'Luggage Handling',
-        subtitle: 'Accommodates 3 full-size 28" hard check-in cases plus 3 soft carry-ons. Thule enclosed aerodynamic roof box upon advance request.',
+        subtitle:
+          'Accommodates 3 full-size 28" hard check-in cases plus 3 soft carry-ons. Thule enclosed aerodynamic roof box upon advance request.',
         icon: 'Briefcase',
       },
       {
         title: 'Sanitation & Amenities',
-        subtitle: 'Nightly deep UV sterilization, ISOFIX child car safety anchors, and daily replenished chilled lemongrass essential towels.',
+        subtitle:
+          'Nightly deep UV sterilization, ISOFIX child car safety anchors, and daily replenished chilled lemongrass essential towels.',
         icon: 'HeartHandshake',
       },
     ],
@@ -158,7 +173,8 @@ export const FLEET_DATA: FleetVehicle[] = [
       name: 'Nihal Jayawardena',
       title: 'Senior Island Navigator & Chauffeur Guide',
       experience: '12+ Years Experience',
-      description: 'Every Wayfarer chauffeur is an SLTDA-licensed, English-fluent island veteran with a minimum of 10 accident-free years across difficult terrain. Trained in emergency medical first response, local natural history, and wildlife corridor behavior, your chauffeur discreetly manages baggage handling, estate check-ins, and scenic photo stops.',
+      description:
+        'Every Wayfarer chauffeur is an SLTDA-licensed, English-fluent island veteran with a minimum of 10 accident-free years across difficult terrain. Trained in emergency medical first response, local natural history, and wildlife corridor behavior, your chauffeur discreetly manages baggage handling, estate check-ins, and scenic photo stops.',
       highlights: ['100% Transparent Gratuity Guidelines', 'Zero Forced Commercial Stops'],
       image: '/images/prado_chauffeur.jpg',
     },
@@ -177,7 +193,8 @@ export const FLEET_DATA: FleetVehicle[] = [
         title: 'The Central Highlands Tea Trail',
         elevation: '1,890m Max Elevation',
         waypoints: 'Kandy → Hatton → Nuwara Eliya → Ella',
-        description: 'Conquers tight hairpin bends, high-torque estate climbs, and sudden mountain cloudbursts with quiet confidence.',
+        description:
+          'Conquers tight hairpin bends, high-torque estate climbs, and sudden mountain cloudbursts with quiet confidence.',
         badges: ['Smooth Hill Climb', 'High Panoramic Windows'],
       },
       {
@@ -185,7 +202,8 @@ export const FLEET_DATA: FleetVehicle[] = [
         title: 'Cultural Triangle to Yala Wildlife',
         elevation: 'Dual-Terrain Highway & Dirt',
         waypoints: 'Sigiriya & Dambulla → Ella Gap → Yala National Park buffer zone',
-        description: 'Swift dual-lane highway transit transitioning smoothly to rugged safari tent access roads.',
+        description:
+          'Swift dual-lane highway transit transitioning smoothly to rugged safari tent access roads.',
         badges: ['High Ground Clearance', 'Heat Deflecting Glass'],
       },
     ],
@@ -200,12 +218,20 @@ export const FLEET_DATA: FleetVehicle[] = [
     luggageCount: 8,
     pricePerDayUSD: 145,
     image: '/images/fleet_van.jpg',
-    description: 'Generous legroom and reclining seats designed for families and small group adventures with extensive baggage.',
-    subTitle: 'Spacious luxury transit featuring plush reclining captain seats, dual-zone climate control, and full overhead luggage storage.',
+    description:
+      'Generous legroom and reclining seats designed for families and small group adventures with extensive baggage.',
+    subTitle:
+      'Spacious luxury transit featuring plush reclining captain seats, dual-zone climate control, and full overhead luggage storage.',
     pills: ['Dual Zone AC', 'Private Driver', 'Full Luggage Rack', 'USB Fast Charging'],
     model: 'Model: Toyota KDH High-Roof Luxury Custom',
     modelBadge: '2023–2025 MODEL EX',
-    features: ['Dual Zone AC', 'Private Driver', 'Full Luggage Rack', 'USB Fast Charging', 'Reclining Seats'],
+    features: [
+      'Dual Zone AC',
+      'Private Driver',
+      'Full Luggage Rack',
+      'USB Fast Charging',
+      'Reclining Seats',
+    ],
     recommendedFor: 'Families & Small Group Adventures',
 
     quickMetrics: {
@@ -219,7 +245,8 @@ export const FLEET_DATA: FleetVehicle[] = [
     portfolio: {
       mainImage: '/images/van_coastal_hero.jpg',
       mainLocation: 'SOUTHERN COASTAL EXPRESSWAY · GALLE FORT TRANSIT',
-      mainCaption: 'Engineered for smooth long-distance cruising along Sri Lanka’s expressways and scenic coastal highways.',
+      mainCaption:
+        'Engineered for smooth long-distance cruising along Sri Lanka’s expressways and scenic coastal highways.',
       gallery: [
         {
           image: '/images/ceylon_tea_highlands.jpg',
@@ -252,12 +279,14 @@ export const FLEET_DATA: FleetVehicle[] = [
       },
       {
         title: 'Drivetrain & Safety Tech',
-        subtitle: '3.0L Turbo Diesel with Vehicle Stability Control (VSC) and Anti-lock Braking (ABS).',
+        subtitle:
+          '3.0L Turbo Diesel with Vehicle Stability Control (VSC) and Anti-lock Braking (ABS).',
         icon: 'Shield',
       },
       {
         title: 'Audio & Connectivity',
-        subtitle: 'High-speed Wi-Fi, 22-inch overhead fold-down entertainment screen, and USB ports per row.',
+        subtitle:
+          'High-speed Wi-Fi, 22-inch overhead fold-down entertainment screen, and USB ports per row.',
         icon: 'Wifi',
       },
       {
@@ -267,12 +296,14 @@ export const FLEET_DATA: FleetVehicle[] = [
       },
       {
         title: 'Cargo & Luggage Capacity',
-        subtitle: 'Dedicated rear luggage vault holds 8 full-size suitcases without blocking aisle space.',
+        subtitle:
+          'Dedicated rear luggage vault holds 8 full-size suitcases without blocking aisle space.',
         icon: 'Briefcase',
       },
       {
         title: 'Sanitation & Amenities',
-        subtitle: 'Air purifier ionizer, nightly UV sterilization, and chilled beverage storage box.',
+        subtitle:
+          'Air purifier ionizer, nightly UV sterilization, and chilled beverage storage box.',
         icon: 'HeartHandshake',
       },
     ],
@@ -281,7 +312,8 @@ export const FLEET_DATA: FleetVehicle[] = [
       name: 'Sunil Perera',
       title: 'Senior Group Chauffeur Guide',
       experience: '15+ Years Experience',
-      description: 'Expert in family travel dynamics and group logistics, ensuring seamless airport arrivals, hotel check-ins, and comfortable rest stops.',
+      description:
+        'Expert in family travel dynamics and group logistics, ensuring seamless airport arrivals, hotel check-ins, and comfortable rest stops.',
       highlights: ['Family & Kids First-Aid Trained', 'Zero Forced Commercial Stops'],
       image: '/images/sigiriya.jpg',
     },
@@ -300,7 +332,8 @@ export const FLEET_DATA: FleetVehicle[] = [
         title: 'All-Island Cultural & Beach Circuit',
         elevation: 'Coastal & Cultural Plain Transit',
         waypoints: 'Colombo → Cultural Triangle → Pasikudah → Galle',
-        description: 'Effortless highway cruising for large families exploring heritage sites and golden beaches.',
+        description:
+          'Effortless highway cruising for large families exploring heritage sites and golden beaches.',
         badges: ['Spacious Group Seating', 'Smooth Highway Ride'],
       },
     ],
@@ -315,12 +348,20 @@ export const FLEET_DATA: FleetVehicle[] = [
     luggageCount: 4,
     pricePerDayUSD: 160,
     image: '/images/fleet_safari.jpg',
-    description: 'Tiered raised seating, heavy-duty suspension, and 360-degree unobstructed views tailor-built for wildlife photography.',
-    subTitle: 'Custom-built open-roof safari conversion featuring stadium-tiered seating, beanbag camera stabilizers, and heavy snorkels for national park penetrations.',
+    description:
+      'Tiered raised seating, heavy-duty suspension, and 360-degree unobstructed views tailor-built for wildlife photography.',
+    subTitle:
+      'Custom-built open-roof safari conversion featuring stadium-tiered seating, beanbag camera stabilizers, and heavy snorkels for national park penetrations.',
     pills: ['Open Air Canopy', 'Master Naturalist', 'Binocular Rests', '4WD Low Range'],
     model: 'Model: Custom Land Cruiser 70 Series',
     modelBadge: 'SAFARI SPEC 4X4',
-    features: ['Open Air Canopy', 'Master Naturalist Driver', 'Binocular Rests', '4WD Low Range', 'Heavy Duty Suspension'],
+    features: [
+      'Open Air Canopy',
+      'Master Naturalist Driver',
+      'Binocular Rests',
+      '4WD Low Range',
+      'Heavy Duty Suspension',
+    ],
     recommendedFor: 'Wildlife Photography & Safari Expeditions',
 
     quickMetrics: {
@@ -334,7 +375,8 @@ export const FLEET_DATA: FleetVehicle[] = [
     portfolio: {
       mainImage: '/images/safari_yala_hero.jpg',
       mainLocation: 'YALA NATIONAL PARK · BLOCK 1 BUFFER ZONE',
-      mainCaption: 'Built specifically to navigate deep sand tracks, river crossings, and muddy jungle trails in search of leopards and elephants.',
+      mainCaption:
+        'Built specifically to navigate deep sand tracks, river crossings, and muddy jungle trails in search of leopards and elephants.',
       gallery: [
         {
           image: '/images/yala_leopards_safari.jpg',
@@ -367,12 +409,14 @@ export const FLEET_DATA: FleetVehicle[] = [
       },
       {
         title: 'Drivetrain & Off-Road Tech',
-        subtitle: 'Dual differential locks, 4WD low range, heavy-duty winch, and Old Man Emu suspension.',
+        subtitle:
+          'Dual differential locks, 4WD low range, heavy-duty winch, and Old Man Emu suspension.',
         icon: 'Shield',
       },
       {
         title: 'Safari Accessories',
-        subtitle: 'Beanbag camera mounts, high-power binocular rests, and wildlife field guides on board.',
+        subtitle:
+          'Beanbag camera mounts, high-power binocular rests, and wildlife field guides on board.',
         icon: 'Sparkles',
       },
       {
@@ -382,7 +426,8 @@ export const FLEET_DATA: FleetVehicle[] = [
       },
       {
         title: 'Luggage & Equipment Storage',
-        subtitle: 'Secure lockable storage boxes for camera gear, telephoto lenses, and safari duffels.',
+        subtitle:
+          'Secure lockable storage boxes for camera gear, telephoto lenses, and safari duffels.',
         icon: 'Briefcase',
       },
       {
@@ -396,7 +441,8 @@ export const FLEET_DATA: FleetVehicle[] = [
       name: 'Chaminda Fernando',
       title: 'Master Naturalist & Safari Expedition Leader',
       experience: '14+ Years Wildlife Tracker',
-      description: 'Licensed naturalist guide with expert knowledge of bird calls, leopard tracking, and elephant herd behaviors across Sri Lanka’s national parks.',
+      description:
+        'Licensed naturalist guide with expert knowledge of bird calls, leopard tracking, and elephant herd behaviors across Sri Lanka’s national parks.',
       highlights: ['Certified Wildlife Naturalist', 'Expert Camera Positioning Specialist'],
       image: '/images/yala_leopards_safari.jpg',
     },
@@ -415,7 +461,8 @@ export const FLEET_DATA: FleetVehicle[] = [
         title: 'The Great Wildlife & Big 5 Expedition',
         elevation: 'Jungle, Wetland & Savannah Terrain',
         waypoints: 'Wilpattu → Minneriya → Udawalawe → Yala National Park',
-        description: 'Traverses deep mud tracks, riverbeds, and national park scrublands with complete off-road authority.',
+        description:
+          'Traverses deep mud tracks, riverbeds, and national park scrublands with complete off-road authority.',
         badges: ['High Ground Clearance', '360° Safari Canopy'],
       },
     ],

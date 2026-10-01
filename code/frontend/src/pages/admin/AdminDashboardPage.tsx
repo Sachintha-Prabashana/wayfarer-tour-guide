@@ -8,12 +8,7 @@ import { ADMIN_ROUTES } from '@/routes/routePaths';
 import { bookingService } from '@/services/bookingService';
 import { useCurrency } from '@/hooks/useCurrency';
 import type { BookingItem } from '@/types/booking';
-import {
-  Car,
-  ArrowRight,
-  Sparkles,
-  ShieldCheck,
-} from 'lucide-react';
+import { Car, ArrowRight, Sparkles, ShieldCheck } from 'lucide-react';
 
 export const AdminDashboardPage: React.FC = () => {
   const { formatPrice } = useCurrency();
@@ -41,7 +36,8 @@ export const AdminDashboardPage: React.FC = () => {
             Welcome to Wayfarer Operations Desk
           </h2>
           <p className="text-xs sm:text-sm text-slate-300 font-light">
-            Monitor real-time guest inquiries, dispatch private fleet vehicles, assign certified tourist chauffeurs, and track high-tier Sri Lanka itineraries.
+            Monitor real-time guest inquiries, dispatch private fleet vehicles, assign certified
+            tourist chauffeurs, and track high-tier Sri Lanka itineraries.
           </p>
           <div className="pt-2 flex flex-wrap gap-3">
             <Link to={ADMIN_ROUTES.BOOKINGS}>
@@ -51,7 +47,10 @@ export const AdminDashboardPage: React.FC = () => {
               </Button>
             </Link>
             <Link to={ADMIN_ROUTES.FLEET}>
-              <Button variant="outline" className="text-white border-white/20 hover:bg-white/10 rounded-xl text-xs font-semibold">
+              <Button
+                variant="outline"
+                className="text-white border-white/20 hover:bg-white/10 rounded-xl text-xs font-semibold"
+              >
                 <Car className="w-3.5 h-3.5 mr-1.5 text-[#C9A74D]" />
                 <span>View Fleet Status</span>
               </Button>
@@ -80,7 +79,11 @@ export const AdminDashboardPage: React.FC = () => {
               </p>
             </div>
             <Link to={ADMIN_ROUTES.BOOKINGS}>
-              <Button variant="ghost" size="sm" className="text-xs text-[#8069BF] hover:bg-[#8069BF]/10 font-bold">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-xs text-[#8069BF] hover:bg-[#8069BF]/10 font-bold"
+              >
                 View All ({bookings.length})
                 <ArrowRight className="w-3 h-3 ml-1" />
               </Button>
@@ -89,7 +92,10 @@ export const AdminDashboardPage: React.FC = () => {
 
           <CardContent className="p-0 divide-y divide-slate-100">
             {recentBookings.map((b) => (
-              <div key={b.id} className="p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition">
+              <div
+                key={b.id}
+                className="p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition"
+              >
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-xs font-bold text-[#8069BF] bg-[#8069BF]/10 px-2 py-0.5 rounded">
@@ -99,11 +105,11 @@ export const AdminDashboardPage: React.FC = () => {
                       {b.customerName}
                     </span>
                   </div>
-                  <div className="text-xs text-slate-600 truncate max-w-md">
-                    {b.tourTitle}
-                  </div>
+                  <div className="text-xs text-slate-600 truncate max-w-md">{b.tourTitle}</div>
                   <div className="text-[10px] text-slate-400 flex items-center gap-2">
-                    <span>📅 {b.startDate} ({b.durationDays}d)</span>
+                    <span>
+                      📅 {b.startDate} ({b.durationDays}d)
+                    </span>
                     <span>•</span>
                     <span>👥 {b.adultsCount} Guests</span>
                   </div>

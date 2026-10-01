@@ -1,6 +1,6 @@
-import React from 'react'
-import { Calendar, Plane, ArrowRight, Minus, Plus } from 'lucide-react'
-import { useItineraryStore } from '@/stores/itineraryStore'
+import React from 'react';
+import { Calendar, Plane, ArrowRight, Minus, Plus } from 'lucide-react';
+import { useItineraryStore } from '@/stores/itineraryStore';
 
 export const Step01TravelDetails: React.FC = () => {
   const {
@@ -18,9 +18,9 @@ export const Step01TravelDetails: React.FC = () => {
     setDropoffPoint,
     setCurrentStep,
     getCalculatedDays,
-  } = useItineraryStore()
+  } = useItineraryStore();
 
-  const estimatedDays = getCalculatedDays()
+  const estimatedDays = getCalculatedDays();
 
   const pickupOptions = [
     'Bandaranaike International Airport (CMB)',
@@ -28,13 +28,12 @@ export const Step01TravelDetails: React.FC = () => {
     'Colombo City Hotel / Residence',
     'Negombo Beach Hotel',
     'Bentota / Coastal Resort',
-  ]
+  ];
 
   return (
     <div className="space-y-8">
       {/* Form Card */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#7C7296]/20 shadow-md space-y-8">
-        
         {/* Card Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-100 pb-5">
           <div>
@@ -91,7 +90,9 @@ export const Step01TravelDetails: React.FC = () => {
             </label>
             <div className="w-full bg-[#F4F3F7] border border-[#7C7296]/20 rounded-2xl px-4 py-3.5 text-xs font-extrabold text-[#8069BF] flex items-center justify-between">
               <span>{estimatedDays} Days</span>
-              <span className="text-[10px] text-[#7C7296] font-semibold uppercase">Auto-calculated</span>
+              <span className="text-[10px] text-[#7C7296] font-semibold uppercase">
+                Auto-calculated
+              </span>
             </div>
           </div>
         </div>
@@ -213,7 +214,6 @@ export const Step01TravelDetails: React.FC = () => {
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
-
       </div>
 
       {/* Lower Media Cards (Highland Tea Estates & Yala Safari) */}
@@ -247,5 +247,5 @@ export const Step01TravelDetails: React.FC = () => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};

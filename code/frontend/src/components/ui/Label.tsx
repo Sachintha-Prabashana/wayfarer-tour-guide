@@ -9,10 +9,10 @@ export const Label = React.forwardRef<HTMLLabelElement, LabelProps>(
       ref={ref}
       className={cn(
         'text-xs font-semibold uppercase tracking-wider text-[#1F1B26] select-none cursor-pointer',
-        className
+        className,
       )}
       {...props}
     />
-  )
+  ),
 );
 Label.displayName = 'Label';

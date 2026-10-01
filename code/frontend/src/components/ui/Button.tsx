@@ -10,16 +10,14 @@ const buttonVariants = cva(
       variant: {
         primary:
           'bg-[#8069BF] text-white shadow-md shadow-[#8069BF]/20 hover:bg-[#6752A5] hover:shadow-lg hover:shadow-[#8069BF]/30 active:scale-[0.98]',
-        secondary:
-          'bg-[#7C7296] text-white shadow-sm hover:bg-[#635a7b] active:scale-[0.98]',
+        secondary: 'bg-[#7C7296] text-white shadow-sm hover:bg-[#635a7b] active:scale-[0.98]',
         accent:
           'bg-[#C9A74D] text-[#1F1B26] font-semibold shadow-md shadow-[#C9A74D]/25 hover:bg-[#b59540] active:scale-[0.98]',
         outline:
           'border border-[#8069BF]/30 bg-white/80 text-[#1F1B26] hover:bg-[#8069BF]/10 hover:border-[#8069BF] active:scale-[0.98]',
         glass:
           'glass-panel text-[#1F1B26] border border-white/40 shadow-sm hover:border-[#8069BF]/40 hover:bg-white/90 active:scale-[0.98]',
-        ghost:
-          'text-[#1F1B26] hover:bg-[#8069BF]/10 hover:text-[#8069BF] active:scale-[0.98]',
+        ghost: 'text-[#1F1B26] hover:bg-[#8069BF]/10 hover:text-[#8069BF] active:scale-[0.98]',
       },
       size: {
         sm: 'h-9 px-3 text-xs rounded-lg',
@@ -32,12 +30,11 @@ const buttonVariants = cva(
       variant: 'primary',
       size: 'md',
     },
-  }
+  },
 );
 
 export interface ButtonProps
-  extends HTMLMotionProps<'button'>,
-    VariantProps<typeof buttonVariants> {
+  extends HTMLMotionProps<'button'>, VariantProps<typeof buttonVariants> {
   isLoading?: boolean;
 }
 
@@ -80,7 +77,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         )}
       </motion.button>
     );
-  }
+  },
 );
 
 Button.displayName = 'Button';

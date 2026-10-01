@@ -1,11 +1,11 @@
-import React from 'react'
-import { Star, MessageSquareQuote } from 'lucide-react'
-import type { TourReview } from '@/data/toursData'
+import React from 'react';
+import { Star, MessageSquareQuote } from 'lucide-react';
+import type { TourReview } from '@/data/toursData';
 
 interface TourReviewsSectionProps {
-  reviews: TourReview[]
-  rating: number
-  reviewsCount: number
+  reviews: TourReview[];
+  rating: number;
+  reviewsCount: number;
 }
 
 export const TourReviewsSection: React.FC<TourReviewsSectionProps> = ({
@@ -55,9 +55,7 @@ export const TourReviewsSection: React.FC<TourReviewsSectionProps> = ({
               </div>
 
               <h4 className="font-bold text-sm text-[#1F1B26]">{rev.title}</h4>
-              <p className="text-xs text-slate-600 font-light leading-relaxed">
-                "{rev.comment}"
-              </p>
+              <p className="text-xs text-slate-600 font-light leading-relaxed">"{rev.comment}"</p>
             </div>
 
             <div className="flex items-center gap-2 pt-2 border-t border-slate-200/60 text-xs">
@@ -66,12 +64,14 @@ export const TourReviewsSection: React.FC<TourReviewsSectionProps> = ({
               </div>
               <div>
                 <span className="font-bold text-[#1F1B26] block">{rev.author}</span>
-                <span className="text-[10px] text-slate-400">{rev.country} · Verified Traveler</span>
+                <span className="text-[10px] text-slate-400">
+                  {rev.country} · Verified Traveler
+                </span>
               </div>
             </div>
           </div>
         ))}
       </div>
     </div>
-  )
-}
+  );
+};

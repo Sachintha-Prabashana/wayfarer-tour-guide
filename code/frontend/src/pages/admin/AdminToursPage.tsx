@@ -11,13 +11,7 @@ import {
 import { TourAdminTable } from '@/components/admin/tours/TourAdminTable';
 import { TourDeleteConfirmModal } from '@/components/admin/tours/TourDeleteConfirmModal';
 import { Button } from '@/components/ui/Button';
-import {
-  Compass,
-  Plus,
-  RotateCcw,
-  Sparkles,
-  CheckCircle2,
-} from 'lucide-react';
+import { Compass, Plus, RotateCcw, Sparkles, CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 export const AdminToursPage: React.FC = () => {
@@ -103,7 +97,11 @@ export const AdminToursPage: React.FC = () => {
   };
 
   const handleResetCatalog = () => {
-    if (window.confirm('Reset all tour packages back to factory seed dataset? Any custom created tours will be reset.')) {
+    if (
+      window.confirm(
+        'Reset all tour packages back to factory seed dataset? Any custom created tours will be reset.',
+      )
+    ) {
       tourService.resetToDefault();
       toast.success('Tour catalog restored to default Sri Lanka packages.');
     }
@@ -133,7 +131,7 @@ export const AdminToursPage: React.FC = () => {
           t.subtitle?.toLowerCase().includes(q) ||
           t.id.toLowerCase().includes(q) ||
           t.destinations?.some((d) => d.toLowerCase().includes(q)) ||
-          t.highlights?.some((h) => h.toLowerCase().includes(q))
+          t.highlights?.some((h) => h.toLowerCase().includes(q)),
       );
     }
 
@@ -169,7 +167,7 @@ export const AdminToursPage: React.FC = () => {
       result = result.filter(
         (t) =>
           t.supportedVehicles &&
-          t.supportedVehicles.includes(filters.vehicle as VehicleCompatibilityType)
+          t.supportedVehicles.includes(filters.vehicle as VehicleCompatibilityType),
       );
     }
 
@@ -200,7 +198,8 @@ export const AdminToursPage: React.FC = () => {
             Curated Tour Packages
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 font-light max-w-xl">
-            Create, customize itineraries, manage day-by-day schedules, toggle live visibility, and link private chauffeured fleet options.
+            Create, customize itineraries, manage day-by-day schedules, toggle live visibility, and
+            link private chauffeured fleet options.
           </p>
         </div>
 

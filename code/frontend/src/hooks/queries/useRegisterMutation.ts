@@ -14,11 +14,7 @@ interface UseRegisterMutationOptions {
  * Custom TanStack Query v5 mutation hook for user registration.
  */
 export const useRegisterMutation = (options?: UseRegisterMutationOptions) => {
-  return useMutation<
-    RegisterUserResponse,
-    AxiosError<ApiErrorResponse>,
-    RegisterUserInput
-  >({
+  return useMutation<RegisterUserResponse, AxiosError<ApiErrorResponse>, RegisterUserInput>({
     mutationFn: (data: RegisterUserInput) => registerUserApi(data),
     onSuccess: (data) => {
       confetti({

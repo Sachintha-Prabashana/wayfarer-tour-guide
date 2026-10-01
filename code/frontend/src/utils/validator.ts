@@ -10,10 +10,7 @@ export interface ValidationResult<T> {
  * Generic Validation Utility Function
  * Accepts a Zod schema and data object, returning structured result and field-level error messages.
  */
-export function validateInput<T>(
-  schema: z.ZodSchema<T>,
-  data: unknown
-): ValidationResult<T> {
+export function validateInput<T>(schema: z.ZodSchema<T>, data: unknown): ValidationResult<T> {
   const result = schema.safeParse(data);
 
   if (result.success) {

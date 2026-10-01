@@ -1,54 +1,54 @@
-import React, { useState, useRef, useEffect } from 'react'
-import { Globe, ChevronDown, Check, Search, X } from 'lucide-react'
-import { useCurrency } from '@/hooks/useCurrency'
-import { SUPPORTED_COUNTRIES } from '@/data/currencyData'
-import { toast } from 'sonner'
+import React, { useState, useRef, useEffect } from 'react';
+import { Globe, ChevronDown, Check, Search, X } from 'lucide-react';
+import { useCurrency } from '@/hooks/useCurrency';
+import { SUPPORTED_COUNTRIES } from '@/data/currencyData';
+import { toast } from 'sonner';
 
 export const CountryCurrencyPicker: React.FC = () => {
-  const { currentCountry, currentCurrency, setCountry } = useCurrency()
-  const [isOpen, setIsOpen] = useState(false)
-  const [searchQuery, setSearchQuery] = useState('')
-  const dropdownRef = useRef<HTMLDivElement>(null)
-  const searchInputRef = useRef<HTMLInputElement>(null)
+  const { currentCountry, currentCurrency, setCountry } = useCurrency();
+  const [isOpen, setIsOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Close on outside click
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsOpen(false)
+        setIsOpen(false);
       }
-    }
+    };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsOpen(false)
-    }
+      if (event.key === 'Escape') setIsOpen(false);
+    };
 
     if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside)
-      document.addEventListener('keydown', handleKeyDown)
-      setTimeout(() => searchInputRef.current?.focus(), 100)
+      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('keydown', handleKeyDown);
+      setTimeout(() => searchInputRef.current?.focus(), 100);
     }
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
-      document.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [isOpen])
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
 
   const filteredCountries = SUPPORTED_COUNTRIES.filter(
     (c) =>
       c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       c.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      c.currency.toLowerCase().includes(searchQuery.toLowerCase())
-  )
+      c.currency.toLowerCase().includes(searchQuery.toLowerCase()),
+  );
 
   const handleSelectCountry = (code: string, currency: string, name: string) => {
-    setCountry(code)
-    setIsOpen(false)
-    setSearchQuery('')
+    setCountry(code);
+    setIsOpen(false);
+    setSearchQuery('');
     toast.success(`Currency switched to ${currency}`, {
       description: `Showing prices for ${name}`,
       duration: 3000,
-    })
-  }
+    });
+  };
 
   return (
     <div className="relative inline-block text-left" ref={dropdownRef}>
@@ -63,7 +63,9 @@ export const CountryCurrencyPicker: React.FC = () => {
       >
         <Globe className="w-3.5 h-3.5 text-slate-400 shrink-0" />
         <span className="text-slate-800 font-bold tracking-wider">{currentCurrency}</span>
-        <ChevronDown className={`w-3 h-3 text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown
+          className={`w-3 h-3 text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+        />
       </button>
 
       {/* Dropdown Menu */}
@@ -108,7 +110,7 @@ export const CountryCurrencyPicker: React.FC = () => {
               </div>
             ) : (
               filteredCountries.map((item) => {
-                const isSelected = currentCountry.code === item.code
+                const isSelected = currentCountry.code === item.code;
                 return (
                   <button
                     key={item.code}
@@ -137,7 +139,7 @@ export const CountryCurrencyPicker: React.FC = () => {
                       </div>
                     )}
                   </button>
-                )
+                );
               })
             )}
           </div>
@@ -149,5 +151,5 @@ export const CountryCurrencyPicker: React.FC = () => {
         </div>
       )}
     </div>
-  )
-}
+  );
+};

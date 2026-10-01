@@ -22,7 +22,9 @@ export const VehicleComparisonCard: React.FC<VehicleComparisonCardProps> = ({ ve
         <div className="flex items-center gap-3 text-xs text-[#7e768a] pt-1">
           <span className="font-semibold text-[#1c1924]">👥 {vehicle.guestBadge}</span>
           <span>•</span>
-          <span className="font-bold text-[#1c1924]">From {formatPrice(vehicle.pricePerDayUSD)}/day</span>
+          <span className="font-bold text-[#1c1924]">
+            From {formatPrice(vehicle.pricePerDayUSD)}/day
+          </span>
         </div>
       </div>
 

@@ -1,12 +1,12 @@
 export interface DestinationItem {
-  id: string
-  name: string
-  region: string
-  tagline: string
-  image: string
-  bestTime: string
-  activitiesCount: number
-  popularFor: string[]
+  id: string;
+  name: string;
+  region: string;
+  tagline: string;
+  image: string;
+  bestTime: string;
+  activitiesCount: number;
+  popularFor: string[];
 }
 
 export const DESTINATIONS_DATA: DestinationItem[] = [
@@ -50,4 +50,4 @@ export const DESTINATIONS_DATA: DestinationItem[] = [
     activitiesCount: 12,
     popularFor: ['Leopard Track Safaris', 'Sloth Bears', 'Wild Elephant Herds', 'Coastal Dunes'],
   },
-]
+];

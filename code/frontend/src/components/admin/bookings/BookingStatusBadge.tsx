@@ -30,7 +30,7 @@ export const BookingStatusBadge: React.FC<BookingStatusBadgeProps> = ({
         <Badge
           className={cn(
             'bg-[#8069BF]/15 text-[#8069BF] border-[#8069BF]/30 hover:bg-[#8069BF]/20 font-semibold',
-            className
+            className,
           )}
         >
           {showIcon && <Sparkles className="w-3 h-3 text-[#8069BF]" />}
@@ -42,7 +42,7 @@ export const BookingStatusBadge: React.FC<BookingStatusBadgeProps> = ({
         <Badge
           className={cn(
             'bg-sky-500/15 text-sky-700 border-sky-500/30 hover:bg-sky-500/20 font-semibold',
-            className
+            className,
           )}
         >
           {showIcon && <PhoneForwarded className="w-3 h-3 text-sky-600" />}
@@ -54,7 +54,7 @@ export const BookingStatusBadge: React.FC<BookingStatusBadgeProps> = ({
         <Badge
           className={cn(
             'bg-[#C9A74D]/20 text-[#8a6819] border-[#C9A74D]/40 hover:bg-[#C9A74D]/30 font-semibold',
-            className
+            className,
           )}
         >
           {showIcon && <FileText className="w-3 h-3 text-[#8a6819]" />}
@@ -66,7 +66,7 @@ export const BookingStatusBadge: React.FC<BookingStatusBadgeProps> = ({
         <Badge
           className={cn(
             'bg-emerald-500/15 text-emerald-700 border-emerald-500/30 hover:bg-emerald-500/20 font-semibold',
-            className
+            className,
           )}
         >
           {showIcon && <CheckCircle2 className="w-3 h-3 text-emerald-600" />}
@@ -78,7 +78,7 @@ export const BookingStatusBadge: React.FC<BookingStatusBadgeProps> = ({
         <Badge
           className={cn(
             'bg-indigo-500/15 text-indigo-700 border-indigo-500/30 hover:bg-indigo-500/20 font-semibold',
-            className
+            className,
           )}
         >
           {showIcon && <Car className="w-3 h-3 text-indigo-600" />}
@@ -90,7 +90,7 @@ export const BookingStatusBadge: React.FC<BookingStatusBadgeProps> = ({
         <Badge
           className={cn(
             'bg-purple-600/15 text-purple-800 border-purple-600/30 hover:bg-purple-600/20 font-semibold',
-            className
+            className,
           )}
         >
           {showIcon && <UserCheck className="w-3 h-3 text-purple-700" />}
@@ -102,7 +102,7 @@ export const BookingStatusBadge: React.FC<BookingStatusBadgeProps> = ({
         <Badge
           className={cn(
             'bg-teal-500/15 text-teal-800 border-teal-500/30 hover:bg-teal-500/20 font-semibold',
-            className
+            className,
           )}
         >
           {showIcon && <CheckCheck className="w-3 h-3 text-teal-700" />}
@@ -114,7 +114,7 @@ export const BookingStatusBadge: React.FC<BookingStatusBadgeProps> = ({
         <Badge
           className={cn(
             'bg-rose-500/15 text-rose-700 border-rose-500/30 hover:bg-rose-500/20 font-semibold',
-            className
+            className,
           )}
         >
           {showIcon && <XCircle className="w-3 h-3 text-rose-600" />}

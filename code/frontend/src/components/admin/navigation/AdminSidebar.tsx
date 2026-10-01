@@ -100,7 +100,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                   'flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all group',
                   isActive
                     ? 'bg-[#8069BF] text-white shadow-lg shadow-[#8069BF]/25 font-bold'
-                    : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                    : 'text-slate-300 hover:bg-white/5 hover:text-white',
                 )
               }
             >

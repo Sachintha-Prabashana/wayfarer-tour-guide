@@ -1,15 +1,15 @@
-import React from 'react'
-import { Link } from 'react-router-dom'
-import { PUBLIC_ROUTES } from '@/routes/routePaths'
-import { Star, Clock, ShieldCheck, MapPin, Share2, Heart, ArrowLeft } from 'lucide-react'
-import type { TourPackage } from '@/data/toursData'
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { PUBLIC_ROUTES } from '@/routes/routePaths';
+import { Star, Clock, ShieldCheck, MapPin, Share2, Heart, ArrowLeft } from 'lucide-react';
+import type { TourPackage } from '@/data/toursData';
 
 interface TourDetailsHeaderProps {
-  tour: TourPackage
+  tour: TourPackage;
 }
 
 export const TourDetailsHeader: React.FC<TourDetailsHeaderProps> = ({ tour }) => {
-  const categoryLabel = tour.categoryLabel || `${tour.category} Journey`
+  const categoryLabel = tour.categoryLabel || `${tour.category} Journey`;
 
   return (
     <div className="space-y-4 pb-6 border-b border-[#ece6d9]">
@@ -47,7 +47,9 @@ export const TourDetailsHeader: React.FC<TourDetailsHeaderProps> = ({ tour }) =>
         </span>
         <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#1F1B26] text-white flex items-center gap-1.5 shadow-xs">
           <Clock className="w-3.5 h-3.5 text-[#C9A74D]" />
-          <span>{tour.durationDays} Days / {tour.durationDays - 1} Nights</span>
+          <span>
+            {tour.durationDays} Days / {tour.durationDays - 1} Nights
+          </span>
         </span>
         {tour.badge && (
           <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-[#C9A74D]/20 text-[#9e7d2e] border border-[#C9A74D]/40 uppercase tracking-widest">
@@ -76,7 +78,9 @@ export const TourDetailsHeader: React.FC<TourDetailsHeaderProps> = ({ tour }) =>
           <div className="flex items-center gap-1.5 font-bold text-[#1F1B26] bg-white px-3 py-1.5 rounded-xl border border-slate-200/80 shadow-2xs">
             <Star className="w-4 h-4 text-[#C9A74D] fill-[#C9A74D]" />
             <span>{tour.rating.toFixed(2)}</span>
-            <span className="text-slate-400 font-normal">({tour.reviewsCount} verified guest reviews)</span>
+            <span className="text-slate-400 font-normal">
+              ({tour.reviewsCount} verified guest reviews)
+            </span>
           </div>
 
           <div className="hidden sm:flex items-center gap-1 text-slate-500 text-xs">
@@ -106,5 +110,5 @@ export const TourDetailsHeader: React.FC<TourDetailsHeaderProps> = ({ tour }) =>
         </div>
       </div>
     </div>
-  )
-}
+  );
+};

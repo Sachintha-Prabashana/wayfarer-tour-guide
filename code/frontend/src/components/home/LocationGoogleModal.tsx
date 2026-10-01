@@ -1,34 +1,25 @@
-import React from 'react'
-import { Link } from 'react-router-dom'
-import { 
-  X, 
-  MapPin, 
-  Navigation, 
-  Compass, 
-  Clock, 
-  Calendar, 
-  ArrowUpRight,
-  Plane
-} from 'lucide-react'
-import type { DestinationHotspot } from '@/data/heroSlidesData'
-import { PUBLIC_ROUTES } from '@/routes/routePaths'
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { X, MapPin, Navigation, Compass, Clock, Calendar, ArrowUpRight, Plane } from 'lucide-react';
+import type { DestinationHotspot } from '@/data/heroSlidesData';
+import { PUBLIC_ROUTES } from '@/routes/routePaths';
 
 interface LocationGoogleModalProps {
-  hotspot: DestinationHotspot | null
-  onClose: () => void
+  hotspot: DestinationHotspot | null;
+  onClose: () => void;
 }
 
 export const LocationGoogleModal: React.FC<LocationGoogleModalProps> = ({ hotspot, onClose }) => {
-  if (!hotspot) return null
+  if (!hotspot) return null;
 
   // Google Maps and Google Earth external URLs
-  const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&origin=Bandaranaike+International+Airport&destination=${encodeURIComponent(hotspot.googleMapsPlaceQuery)}`
-  const googleEarthUrl = `https://earth.google.com/web/search/${encodeURIComponent(hotspot.googleEarthQuery)}`
-  const googleMapsEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(hotspot.googleMapsEmbedQuery)}&t=k&z=14&ie=UTF8&iwloc=&output=embed`
+  const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&origin=Bandaranaike+International+Airport&destination=${encodeURIComponent(hotspot.googleMapsPlaceQuery)}`;
+  const googleEarthUrl = `https://earth.google.com/web/search/${encodeURIComponent(hotspot.googleEarthQuery)}`;
+  const googleMapsEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(hotspot.googleMapsEmbedQuery)}&t=k&z=14&ie=UTF8&iwloc=&output=embed`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div 
+      <div
         className="relative w-full max-w-3xl rounded-3xl bg-[#111613]/95 border border-white/15 shadow-2xl shadow-black overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
@@ -42,9 +33,7 @@ export const LocationGoogleModal: React.FC<LocationGoogleModalProps> = ({ hotspo
               <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight">
                 {hotspot.name}
               </h3>
-              <p className="text-xs text-slate-400 font-light">
-                {hotspot.subtitle}
-              </p>
+              <p className="text-xs text-slate-400 font-light">{hotspot.subtitle}</p>
             </div>
           </div>
 
@@ -60,7 +49,6 @@ export const LocationGoogleModal: React.FC<LocationGoogleModalProps> = ({ hotspo
 
         {/* Modal Scrollable Body */}
         <div className="p-5 sm:p-6 overflow-y-auto space-y-6">
-          
           {/* Interactive Google Maps Satellite / 3D Window */}
           <div className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden border border-white/10 bg-slate-950 shadow-inner">
             <iframe
@@ -110,9 +98,7 @@ export const LocationGoogleModal: React.FC<LocationGoogleModalProps> = ({ hotspo
           </div>
 
           {/* Description */}
-          <p className="text-sm text-slate-300 leading-relaxed font-light">
-            {hotspot.description}
-          </p>
+          <p className="text-sm text-slate-300 leading-relaxed font-light">{hotspot.description}</p>
 
           {/* Location Key Specs Grid (Monochrome Outline Icons) */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
@@ -121,9 +107,7 @@ export const LocationGoogleModal: React.FC<LocationGoogleModalProps> = ({ hotspo
                 <Compass className="w-3.5 h-3.5 stroke-[1.75]" />
                 <span>Elevation</span>
               </div>
-              <div className="text-sm font-semibold text-white">
-                {hotspot.elevation}
-              </div>
+              <div className="text-sm font-semibold text-white">{hotspot.elevation}</div>
             </div>
 
             <div className="p-3.5 rounded-xl border border-white/10 bg-white/5 space-y-1">
@@ -131,9 +115,7 @@ export const LocationGoogleModal: React.FC<LocationGoogleModalProps> = ({ hotspo
                 <Clock className="w-3.5 h-3.5 stroke-[1.75]" />
                 <span>From Airport</span>
               </div>
-              <div className="text-sm font-semibold text-white">
-                {hotspot.driveTimeFromAirport}
-              </div>
+              <div className="text-sm font-semibold text-white">{hotspot.driveTimeFromAirport}</div>
             </div>
 
             <div className="p-3.5 rounded-xl border border-white/10 bg-white/5 space-y-1">
@@ -141,12 +123,9 @@ export const LocationGoogleModal: React.FC<LocationGoogleModalProps> = ({ hotspo
                 <Calendar className="w-3.5 h-3.5 stroke-[1.75]" />
                 <span>Best Season</span>
               </div>
-              <div className="text-sm font-semibold text-white">
-                {hotspot.bestSeason}
-              </div>
+              <div className="text-sm font-semibold text-white">{hotspot.bestSeason}</div>
             </div>
           </div>
-
         </div>
 
         {/* Modal Footer CTA */}
@@ -168,8 +147,7 @@ export const LocationGoogleModal: React.FC<LocationGoogleModalProps> = ({ hotspo
             <ArrowUpRight className="w-4 h-4 stroke-[2]" />
           </Link>
         </div>
-
       </div>
     </div>
-  )
-}
+  );
+};

@@ -1,57 +1,59 @@
-import React from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { Clock, Star, MapPin, Check, Eye, ArrowRight, Car, CalendarCheck } from 'lucide-react'
-import type { TourPackage, VehicleCompatibilityType } from '@/data/toursData'
-import { useCurrency } from '@/hooks/useCurrency'
-import { PUBLIC_ROUTES, buildTourDetailPath } from '@/routes/routePaths'
+import React from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Clock, Star, MapPin, Check, Eye, ArrowRight, Car, CalendarCheck } from 'lucide-react';
+import type { TourPackage, VehicleCompatibilityType } from '@/data/toursData';
+import { useCurrency } from '@/hooks/useCurrency';
+import { PUBLIC_ROUTES, buildTourDetailPath } from '@/routes/routePaths';
 
 interface TourCardProps {
-  tour: TourPackage
-  imageSrc: string
+  tour: TourPackage;
+  imageSrc: string;
 }
 
 export const TourCard: React.FC<TourCardProps> = ({ tour, imageSrc }) => {
-  const { formatPrice } = useCurrency()
-  const navigate = useNavigate()
+  const { formatPrice } = useCurrency();
+  const navigate = useNavigate();
 
   const getBadgeStyle = (badge?: string) => {
     switch (badge?.toLowerCase()) {
       case 'best seller':
-        return 'bg-amber-500 text-slate-950 font-bold'
+        return 'bg-amber-500 text-slate-950 font-bold';
       case 'wildlife tour':
-        return 'bg-[#1b3829] text-emerald-300 font-semibold'
+        return 'bg-[#1b3829] text-emerald-300 font-semibold';
       case 'day tour':
-        return 'bg-blue-600 text-white font-semibold'
+        return 'bg-blue-600 text-white font-semibold';
       case 'signature':
       case 'signature grand':
-        return 'bg-purple-900 text-purple-200 font-bold'
+        return 'bg-purple-900 text-purple-200 font-bold';
       case 'honeymoon special':
-        return 'bg-rose-500 text-white font-semibold'
+        return 'bg-rose-500 text-white font-semibold';
       case 'family favorite':
-        return 'bg-teal-600 text-white font-semibold'
+        return 'bg-teal-600 text-white font-semibold';
       default:
-        return 'bg-slate-900/80 text-white font-medium'
+        return 'bg-slate-900/80 text-white font-medium';
     }
-  }
+  };
 
   const vehicleIconMap: Record<VehicleCompatibilityType, string> = {
     Sedan: '🚗 Sedan',
     SUV: '🚙 SUV',
     Van: '🚐 Van',
     'Mini-coach': '🚌 Coach',
-  }
+  };
 
   const handleBookNow = (e: React.MouseEvent) => {
-    e.stopPropagation()
+    e.stopPropagation();
     // Navigate to Custom Tour / Quote Request page with selected tour context
-    navigate(PUBLIC_ROUTES.QUOTE_REQUEST, { state: { tourId: tour.id, tourTitle: tour.title } })
-  }
+    navigate(PUBLIC_ROUTES.QUOTE_REQUEST, { state: { tourId: tour.id, tourTitle: tour.title } });
+  };
 
   return (
     <div className="group rounded-3xl bg-white border border-[#e5dfeb]/90 overflow-hidden shadow-xs hover:shadow-xl hover:shadow-slate-950/8 transition-all duration-300 flex flex-col justify-between hover:-translate-y-1">
-      
       {/* Image & Badges Container */}
-      <Link to={buildTourDetailPath(tour.id)} className="relative aspect-[16/10] overflow-hidden bg-slate-100 block">
+      <Link
+        to={buildTourDetailPath(tour.id)}
+        className="relative aspect-[16/10] overflow-hidden bg-slate-100 block"
+      >
         <img
           src={imageSrc}
           alt={tour.title}
@@ -64,7 +66,9 @@ export const TourCard: React.FC<TourCardProps> = ({ tour, imageSrc }) => {
         <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
           {/* Badge (e.g. Best Seller, Wildlife Tour, Day Tour) */}
           {tour.badge ? (
-            <span className={`px-3 py-1 rounded-full text-[11px] uppercase tracking-wider shadow-xs backdrop-blur-md ${getBadgeStyle(tour.badge)}`}>
+            <span
+              className={`px-3 py-1 rounded-full text-[11px] uppercase tracking-wider shadow-xs backdrop-blur-md ${getBadgeStyle(tour.badge)}`}
+            >
               {tour.badge}
             </span>
           ) : (
@@ -85,7 +89,9 @@ export const TourCard: React.FC<TourCardProps> = ({ tour, imageSrc }) => {
           <div className="flex items-center gap-1.5 font-medium bg-slate-950/70 px-2.5 py-1 rounded-lg backdrop-blur-md">
             <Clock className="w-3.5 h-3.5 text-[#ca9e48]" />
             <span>
-              {tour.durationDays === 1 ? '1 Day Tour' : `${tour.durationDays} Days / ${tour.durationDays - 1} Nights`}
+              {tour.durationDays === 1
+                ? '1 Day Tour'
+                : `${tour.durationDays} Days / ${tour.durationDays - 1} Nights`}
             </span>
           </div>
 
@@ -99,7 +105,6 @@ export const TourCard: React.FC<TourCardProps> = ({ tour, imageSrc }) => {
 
       {/* Card Body */}
       <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
-        
         {/* Title & Subtitle */}
         <div className="space-y-1.5">
           <Link to={buildTourDetailPath(tour.id)} className="block">
@@ -116,9 +121,7 @@ export const TourCard: React.FC<TourCardProps> = ({ tour, imageSrc }) => {
         {tour.destinations && tour.destinations.length > 0 && (
           <div className="flex items-center gap-1.5 text-[11px] text-slate-600 bg-[#faf8f5] px-3 py-2 rounded-xl border border-slate-100">
             <MapPin className="w-3.5 h-3.5 text-[#ca9e48] shrink-0" />
-            <span className="truncate font-medium">
-              {tour.destinations.join(' • ')}
-            </span>
+            <span className="truncate font-medium">{tour.destinations.join(' • ')}</span>
           </div>
         )}
 
@@ -154,7 +157,6 @@ export const TourCard: React.FC<TourCardProps> = ({ tour, imageSrc }) => {
 
         {/* Card Footer: Pricing Preview & Call-to-Action Buttons */}
         <div className="pt-4 border-t border-slate-100 space-y-3">
-          
           <div className="flex items-center justify-between">
             <div>
               <span className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold block">
@@ -195,10 +197,8 @@ export const TourCard: React.FC<TourCardProps> = ({ tour, imageSrc }) => {
               <span>Book Now</span>
             </button>
           </div>
-
         </div>
-
       </div>
     </div>
-  )
-}
+  );
+};

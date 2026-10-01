@@ -1,7 +1,7 @@
-import React from 'react'
-import { Outlet } from 'react-router-dom'
-import { PublicHeader} from "@/components/common/PublicHeader.tsx";
-import { PublicFooter} from "@/components/common/PublicFooter.tsx";
+import React from 'react';
+import { Outlet } from 'react-router-dom';
+import { PublicHeader } from '@/components/common/PublicHeader.tsx';
+import { PublicFooter } from '@/components/common/PublicFooter.tsx';
 
 export const PublicLayout: React.FC = () => {
   return (
@@ -12,5 +12,5 @@ export const PublicLayout: React.FC = () => {
       </main>
       <PublicFooter />
     </div>
-  )
-}
+  );
+};

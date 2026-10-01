@@ -55,7 +55,7 @@ class BookingService {
     id: string,
     newStatus: BookingStatus,
     performedBy: string = 'Admin Operations',
-    note?: string
+    note?: string,
   ): BookingItem | null {
     const all = this.getAllBookings();
     const index = all.findIndex((b) => b.id === id);
@@ -88,7 +88,7 @@ class BookingService {
     id: string,
     vehicle?: AssignedVehicle | null,
     driver?: ChauffeurDriver | null,
-    performedBy: string = 'Fleet & Logistics Concierge'
+    performedBy: string = 'Fleet & Logistics Concierge',
   ): BookingItem | null {
     const all = this.getAllBookings();
     const index = all.findIndex((b) => b.id === id);
@@ -97,9 +97,23 @@ class BookingService {
     const booking = all[index];
     let autoStatus: BookingStatus = booking.status;
 
-    if (driver && vehicle && (booking.status === 'new' || booking.status === 'contacted' || booking.status === 'quoted' || booking.status === 'confirmed')) {
+    if (
+      driver &&
+      vehicle &&
+      (booking.status === 'new' ||
+        booking.status === 'contacted' ||
+        booking.status === 'quoted' ||
+        booking.status === 'confirmed')
+    ) {
       autoStatus = 'driver_assigned';
-    } else if (vehicle && !driver && (booking.status === 'new' || booking.status === 'contacted' || booking.status === 'quoted' || booking.status === 'confirmed')) {
+    } else if (
+      vehicle &&
+      !driver &&
+      (booking.status === 'new' ||
+        booking.status === 'contacted' ||
+        booking.status === 'quoted' ||
+        booking.status === 'confirmed')
+    ) {
       autoStatus = 'vehicle_assigned';
     }
 

@@ -1,12 +1,12 @@
-import React from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import React from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface TourPaginationProps {
-  currentPage: number
-  totalPages: number
-  totalItems: number
-  itemsPerPage: number
-  onPageChange: (page: number) => void
+  currentPage: number;
+  totalPages: number;
+  totalItems: number;
+  itemsPerPage: number;
+  onPageChange: (page: number) => void;
 }
 
 export const TourPagination: React.FC<TourPaginationProps> = ({
@@ -16,22 +16,21 @@ export const TourPagination: React.FC<TourPaginationProps> = ({
   itemsPerPage,
   onPageChange,
 }) => {
-  if (totalPages <= 1) return null
+  if (totalPages <= 1) return null;
 
-  const startItem = (currentPage - 1) * itemsPerPage + 1
-  const endItem = Math.min(currentPage * itemsPerPage, totalItems)
+  const startItem = (currentPage - 1) * itemsPerPage + 1;
+  const endItem = Math.min(currentPage * itemsPerPage, totalItems);
 
   const getPageNumbers = () => {
-    const pages: number[] = []
+    const pages: number[] = [];
     for (let i = 1; i <= totalPages; i++) {
-      pages.push(i)
+      pages.push(i);
     }
-    return pages
-  }
+    return pages;
+  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 py-4 border-t border-slate-200/80">
-      
       {/* Items Range Summary */}
       <div className="text-xs text-slate-500 font-medium">
         Showing <span className="font-bold text-slate-900">{startItem}</span> to{' '}
@@ -41,7 +40,6 @@ export const TourPagination: React.FC<TourPaginationProps> = ({
 
       {/* Pagination Page Controls */}
       <div className="flex items-center gap-1.5">
-        
         {/* Previous Page Button */}
         <button
           type="button"
@@ -55,7 +53,7 @@ export const TourPagination: React.FC<TourPaginationProps> = ({
 
         {/* Numeric Page Buttons */}
         {getPageNumbers().map((page) => {
-          const isActive = page === currentPage
+          const isActive = page === currentPage;
           return (
             <button
               key={page}
@@ -69,7 +67,7 @@ export const TourPagination: React.FC<TourPaginationProps> = ({
             >
               {page}
             </button>
-          )
+          );
         })}
 
         {/* Next Page Button */}
@@ -82,9 +80,7 @@ export const TourPagination: React.FC<TourPaginationProps> = ({
         >
           <ChevronRight className="w-4 h-4" />
         </button>
-
       </div>
-
     </div>
-  )
-}
+  );
+};

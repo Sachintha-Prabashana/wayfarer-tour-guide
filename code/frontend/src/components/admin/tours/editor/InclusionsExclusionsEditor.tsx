@@ -32,7 +32,7 @@ const PRESET_HIGHLIGHTS = [
   'Climb the UNESCO World Heritage Sigiriya 5th-Century Lion Rock Fortress',
   'Sacred evening blessing ceremony at Kandy Temple of the Sacred Tooth Relic',
   'Iconic observation train ride through misty Ceylon Tea Highlands & Valleys',
-  'Walk along the colonial Nine Arch Bridge & Little Adam\'s Peak sunset summit',
+  "Walk along the colonial Nine Arch Bridge & Little Adam's Peak sunset summit",
   'Thrilling open-top 4x4 Jeep Safari searching for elusive leopards in Yala',
   'Stroll through the 17th-century Dutch colonial ramparts of Galle Fort',
 ];

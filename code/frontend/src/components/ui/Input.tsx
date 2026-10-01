@@ -1,8 +1,7 @@
 import * as React from 'react';
 import { cn } from '@/utils/cn';
 
-export interface InputProps
-  extends React.InputHTMLAttributes<HTMLInputElement> {
+export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   error?: boolean;
 }
 
@@ -16,12 +15,12 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           error
             ? 'border-rose-500 focus-visible:ring-rose-500 bg-rose-50/50'
             : 'border-[#7C7296]/20',
-          className
+          className,
         )}
         ref={ref}
         {...props}
       />
     );
-  }
+  },
 );
 Input.displayName = 'Input';

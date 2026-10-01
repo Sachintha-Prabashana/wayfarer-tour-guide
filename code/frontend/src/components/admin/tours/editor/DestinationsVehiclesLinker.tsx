@@ -249,7 +249,8 @@ export const DestinationsVehiclesLinker: React.FC<DestinationsVehiclesLinkerProp
               Connected Vehicle Fleet Options ({selectedVehicles.length} Supported)
             </h3>
             <p className="text-xs text-slate-500">
-              Select vehicle classes that travelers can choose when booking or requesting quotes for this tour.
+              Select vehicle classes that travelers can choose when booking or requesting quotes for
+              this tour.
             </p>
           </div>
         </div>

@@ -1,25 +1,25 @@
-import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
-import { differenceInDays, parseISO, format, isValid } from 'date-fns'
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { differenceInDays, parseISO, format, isValid } from 'date-fns';
 
 export interface DestinationStop {
-  id: string
-  name: string
-  region: string
-  days: number
-  category: 'Heritage' | 'Nature' | 'Coast'
-  imageUrl?: string
+  id: string;
+  name: string;
+  region: string;
+  days: number;
+  category: 'Heritage' | 'Nature' | 'Coast';
+  imageUrl?: string;
 }
 
-export type VehicleType = 'suv' | 'van' | 'sedan' | 'safari' | 'bus'
+export type VehicleType = 'suv' | 'van' | 'sedan' | 'safari' | 'bus';
 
 export interface VehicleOption {
-  id: VehicleType
-  title: string
-  subtitle: string
-  paxCapacity: string
-  recommendedFor: string
-  features: string[]
+  id: VehicleType;
+  title: string;
+  subtitle: string;
+  paxCapacity: string;
+  recommendedFor: string;
+  features: string[];
 }
 
 export const VEHICLE_OPTIONS: VehicleOption[] = [
@@ -55,7 +55,7 @@ export const VEHICLE_OPTIONS: VehicleOption[] = [
     recommendedFor: 'Wildlife & Park Game Drives (Yala / Wilpattu)',
     features: ['Elevated Seating', '360° Open View Canopy', 'Binocular Holder'],
   },
-]
+];
 
 export const ALL_AVAILABLE_DESTINATIONS: DestinationStop[] = [
   {
@@ -64,7 +64,8 @@ export const ALL_AVAILABLE_DESTINATIONS: DestinationStop[] = [
     region: 'Cultural Triangle',
     days: 2,
     category: 'Heritage',
-    imageUrl: 'https://images.unsplash.com/photo-1586861635167-e5223aadc9fe?q=80&w=800&auto=format&fit=crop',
+    imageUrl:
+      'https://images.unsplash.com/photo-1586861635167-e5223aadc9fe?q=80&w=800&auto=format&fit=crop',
   },
   {
     id: 'dest-kandy',
@@ -72,7 +73,8 @@ export const ALL_AVAILABLE_DESTINATIONS: DestinationStop[] = [
     region: 'Central Hills',
     days: 2,
     category: 'Heritage',
-    imageUrl: 'https://images.unsplash.com/photo-1546708973-b339540b5162?q=80&w=800&auto=format&fit=crop',
+    imageUrl:
+      'https://images.unsplash.com/photo-1546708973-b339540b5162?q=80&w=800&auto=format&fit=crop',
   },
   {
     id: 'dest-ella',
@@ -80,7 +82,8 @@ export const ALL_AVAILABLE_DESTINATIONS: DestinationStop[] = [
     region: 'Tea Country',
     days: 2,
     category: 'Nature',
-    imageUrl: 'https://images.unsplash.com/photo-1589308078059-be1415eab4c3?q=80&w=800&auto=format&fit=crop',
+    imageUrl:
+      'https://images.unsplash.com/photo-1589308078059-be1415eab4c3?q=80&w=800&auto=format&fit=crop',
   },
   {
     id: 'dest-galle',
@@ -88,7 +91,8 @@ export const ALL_AVAILABLE_DESTINATIONS: DestinationStop[] = [
     region: 'Southern Coast',
     days: 2,
     category: 'Coast',
-    imageUrl: 'https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?q=80&w=800&auto=format&fit=crop',
+    imageUrl:
+      'https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?q=80&w=800&auto=format&fit=crop',
   },
   {
     id: 'dest-yala',
@@ -96,7 +100,8 @@ export const ALL_AVAILABLE_DESTINATIONS: DestinationStop[] = [
     region: 'Southern Wilds',
     days: 2,
     category: 'Nature',
-    imageUrl: 'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?q=80&w=800&auto=format&fit=crop',
+    imageUrl:
+      'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?q=80&w=800&auto=format&fit=crop',
   },
   {
     id: 'dest-mirissa',
@@ -104,9 +109,10 @@ export const ALL_AVAILABLE_DESTINATIONS: DestinationStop[] = [
     region: 'Southern Coast',
     days: 2,
     category: 'Coast',
-    imageUrl: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=800&auto=format&fit=crop',
+    imageUrl:
+      'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=800&auto=format&fit=crop',
   },
-]
+];
 
 export const DEFAULT_SELECTED_STOPS: DestinationStop[] = [
   ALL_AVAILABLE_DESTINATIONS[0], // Sigiriya
@@ -114,46 +120,46 @@ export const DEFAULT_SELECTED_STOPS: DestinationStop[] = [
   ALL_AVAILABLE_DESTINATIONS[2], // Ella
   ALL_AVAILABLE_DESTINATIONS[3], // Galle
   ALL_AVAILABLE_DESTINATIONS[4], // Yala
-]
+];
 
 export interface CustomerContactInfo {
-  fullName: string
-  email: string
-  phone: string
-  specialNotes: string
+  fullName: string;
+  email: string;
+  phone: string;
+  specialNotes: string;
 }
 
 export interface CustomTourState {
-  currentStep: number
-  startDate: string
-  endDate: string
-  adultsCount: number
-  childrenCount: number
-  pickupPoint: string
-  dropoffPoint: string
-  selectedVehicle: VehicleType
-  stops: DestinationStop[]
-  contactInfo: CustomerContactInfo
-  
+  currentStep: number;
+  startDate: string;
+  endDate: string;
+  adultsCount: number;
+  childrenCount: number;
+  pickupPoint: string;
+  dropoffPoint: string;
+  selectedVehicle: VehicleType;
+  stops: DestinationStop[];
+  contactInfo: CustomerContactInfo;
+
   // Actions
-  setCurrentStep: (step: number) => void
-  setStartDate: (date: string) => void
-  setEndDate: (date: string) => void
-  setAdultsCount: (count: number) => void
-  setChildrenCount: (count: number) => void
-  setPickupPoint: (pickup: string) => void
-  setDropoffPoint: (dropoff: string) => void
-  setSelectedVehicle: (vehicle: VehicleType) => void
-  addStop: (stop: DestinationStop) => void
-  removeStop: (id: string) => void
-  reorderStops: (stops: DestinationStop[]) => void
-  updateContactInfo: (info: Partial<CustomerContactInfo>) => void
-  resetCustomTour: () => void
+  setCurrentStep: (step: number) => void;
+  setStartDate: (date: string) => void;
+  setEndDate: (date: string) => void;
+  setAdultsCount: (count: number) => void;
+  setChildrenCount: (count: number) => void;
+  setPickupPoint: (pickup: string) => void;
+  setDropoffPoint: (dropoff: string) => void;
+  setSelectedVehicle: (vehicle: VehicleType) => void;
+  addStop: (stop: DestinationStop) => void;
+  removeStop: (id: string) => void;
+  reorderStops: (stops: DestinationStop[]) => void;
+  updateContactInfo: (info: Partial<CustomerContactInfo>) => void;
+  resetCustomTour: () => void;
 
   // Derived Helpers
-  getCalculatedDays: () => number
-  getFormattedDateRange: () => string
-  getRouteCategoryDistribution: () => { heritage: number; nature: number; coast: number }
+  getCalculatedDays: () => number;
+  getFormattedDateRange: () => string;
+  getRouteCategoryDistribution: () => { heritage: number; nature: number; coast: number };
 }
 
 export const useItineraryStore = create<CustomTourState>()(
@@ -183,11 +189,11 @@ export const useItineraryStore = create<CustomTourState>()(
       setPickupPoint: (pickupPoint) => set({ pickupPoint }),
       setDropoffPoint: (dropoffPoint) => set({ dropoffPoint }),
       setSelectedVehicle: (selectedVehicle) => set({ selectedVehicle }),
-      
+
       addStop: (stop) =>
         set((state) => {
-          if (state.stops.some((s) => s.id === stop.id)) return state
-          return { stops: [...state.stops, stop] }
+          if (state.stops.some((s) => s.id === stop.id)) return state;
+          return { stops: [...state.stops, stop] };
         }),
 
       removeStop: (id) =>
@@ -222,55 +228,55 @@ export const useItineraryStore = create<CustomTourState>()(
         }),
 
       getCalculatedDays: () => {
-        const { startDate, endDate } = get()
+        const { startDate, endDate } = get();
         try {
-          const start = parseISO(startDate)
-          const end = parseISO(endDate)
+          const start = parseISO(startDate);
+          const end = parseISO(endDate);
           if (isValid(start) && isValid(end)) {
-            const diff = differenceInDays(end, start)
-            return diff > 0 ? diff + 1 : 1
+            const diff = differenceInDays(end, start);
+            return diff > 0 ? diff + 1 : 1;
           }
         } catch {
           // Fallback
         }
-        return 10
+        return 10;
       },
 
       getFormattedDateRange: () => {
-        const { startDate, endDate } = get()
+        const { startDate, endDate } = get();
         try {
-          const start = parseISO(startDate)
-          const end = parseISO(endDate)
+          const start = parseISO(startDate);
+          const end = parseISO(endDate);
           if (isValid(start) && isValid(end)) {
-            return `${format(start, 'MMM d')} – ${format(end, 'MMM d, yyyy')}`
+            return `${format(start, 'MMM d')} – ${format(end, 'MMM d, yyyy')}`;
           }
         } catch {
           // Fallback
         }
-        return 'Oct 12 – Oct 21, 2026'
+        return 'Oct 12 – Oct 21, 2026';
       },
 
       getRouteCategoryDistribution: () => {
-        const { stops } = get()
-        if (!stops.length) return { heritage: 33, nature: 33, coast: 34 }
-        let heritage = 0
-        let nature = 0
-        let coast = 0
+        const { stops } = get();
+        if (!stops.length) return { heritage: 33, nature: 33, coast: 34 };
+        let heritage = 0;
+        let nature = 0;
+        let coast = 0;
         stops.forEach((s) => {
-          if (s.category === 'Heritage') heritage += 1
-          else if (s.category === 'Nature') nature += 1
-          else if (s.category === 'Coast') coast += 1
-        })
-        const total = stops.length
+          if (s.category === 'Heritage') heritage += 1;
+          else if (s.category === 'Nature') nature += 1;
+          else if (s.category === 'Coast') coast += 1;
+        });
+        const total = stops.length;
         return {
           heritage: Math.round((heritage / total) * 100),
           nature: Math.round((nature / total) * 100),
           coast: Math.round((coast / total) * 100),
-        }
+        };
       },
     }),
     {
       name: 'wayfarer_custom_tour_builder_state',
-    }
-  )
-)
+    },
+  ),
+);

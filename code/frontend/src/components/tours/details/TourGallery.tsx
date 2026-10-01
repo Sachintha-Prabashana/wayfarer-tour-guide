@@ -1,24 +1,24 @@
-import React, { useState } from 'react'
-import { Images, X, ChevronLeft, ChevronRight } from 'lucide-react'
+import React, { useState } from 'react';
+import { Images, X, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface TourGalleryProps {
-  images: string[]
-  title: string
+  images: string[];
+  title: string;
 }
 
 export const TourGallery: React.FC<TourGalleryProps> = ({ images, title }) => {
-  const [lightboxOpen, setLightboxOpen] = useState(false)
-  const [activeImageIdx, setActiveImageIdx] = useState(0)
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [activeImageIdx, setActiveImageIdx] = useState(0);
 
-  const galleryList = images.length > 0 ? images : [images[0] || '']
+  const galleryList = images.length > 0 ? images : [images[0] || ''];
 
   const handleNext = () => {
-    setActiveImageIdx((prev) => (prev + 1) % galleryList.length)
-  }
+    setActiveImageIdx((prev) => (prev + 1) % galleryList.length);
+  };
 
   const handlePrev = () => {
-    setActiveImageIdx((prev) => (prev - 1 + galleryList.length) % galleryList.length)
-  }
+    setActiveImageIdx((prev) => (prev - 1 + galleryList.length) % galleryList.length);
+  };
 
   return (
     <>
@@ -26,7 +26,13 @@ export const TourGallery: React.FC<TourGalleryProps> = ({ images, title }) => {
       <div className="relative rounded-3xl overflow-hidden shadow-lg border border-[#ece6d9] bg-slate-900 group">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 aspect-[16/9] md:aspect-[21/9]">
           {/* Main Large Banner (Cols 1-2) */}
-          <div className="md:col-span-2 relative h-full overflow-hidden cursor-pointer" onClick={() => { setActiveImageIdx(0); setLightboxOpen(true) }}>
+          <div
+            className="md:col-span-2 relative h-full overflow-hidden cursor-pointer"
+            onClick={() => {
+              setActiveImageIdx(0);
+              setLightboxOpen(true);
+            }}
+          >
             <img
               src={galleryList[0]}
               alt={`${title} highlight 1`}
@@ -41,7 +47,10 @@ export const TourGallery: React.FC<TourGalleryProps> = ({ images, title }) => {
               <div
                 key={index}
                 className="relative overflow-hidden cursor-pointer h-full bg-slate-800"
-                onClick={() => { setActiveImageIdx(index + 1); setLightboxOpen(true) }}
+                onClick={() => {
+                  setActiveImageIdx(index + 1);
+                  setLightboxOpen(true);
+                }}
               >
                 <img
                   src={img}
@@ -57,7 +66,10 @@ export const TourGallery: React.FC<TourGalleryProps> = ({ images, title }) => {
         {/* View All Photos Badge Trigger */}
         <button
           type="button"
-          onClick={() => { setActiveImageIdx(0); setLightboxOpen(true) }}
+          onClick={() => {
+            setActiveImageIdx(0);
+            setLightboxOpen(true);
+          }}
           className="absolute bottom-4 right-4 z-10 px-4 py-2 rounded-xl bg-slate-950/85 hover:bg-slate-900 text-white border border-white/20 text-xs font-semibold backdrop-blur-md flex items-center gap-2 shadow-lg transition hover:scale-105 cursor-pointer"
         >
           <Images className="w-4 h-4 text-[#C9A74D]" />
@@ -109,7 +121,9 @@ export const TourGallery: React.FC<TourGalleryProps> = ({ images, title }) => {
                   key={idx}
                   onClick={() => setActiveImageIdx(idx)}
                   className={`w-16 h-12 rounded-lg overflow-hidden border-2 transition cursor-pointer shrink-0 ${
-                    activeImageIdx === idx ? 'border-[#C9A74D] scale-105' : 'border-transparent opacity-60 hover:opacity-100'
+                    activeImageIdx === idx
+                      ? 'border-[#C9A74D] scale-105'
+                      : 'border-transparent opacity-60 hover:opacity-100'
                   }`}
                 >
                   <img src={img} alt="" className="w-full h-full object-cover" />
@@ -120,5 +134,5 @@ export const TourGallery: React.FC<TourGalleryProps> = ({ images, title }) => {
         </div>
       )}
     </>
-  )
-}
+  );
+};

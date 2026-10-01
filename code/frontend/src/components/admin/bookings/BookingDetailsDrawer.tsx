@@ -1,22 +1,12 @@
 import React, { useState } from 'react';
-import {
-  Sheet,
-  SheetContent,
-  SheetTitle,
-  SheetDescription,
-} from '@/components/ui/Sheet';
+import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/Sheet';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { BookingStatusBadge } from './BookingStatusBadge';
 import { BookingStatusStepper } from './BookingStatusStepper';
 import { AssignVehicleDriverModal } from './AssignVehicleDriverModal';
 import { useCurrency } from '@/hooks/useCurrency';
-import type {
-  BookingItem,
-  BookingStatus,
-  AssignedVehicle,
-  ChauffeurDriver,
-} from '@/types/booking';
+import type { BookingItem, BookingStatus, AssignedVehicle, ChauffeurDriver } from '@/types/booking';
 import {
   Phone,
   Mail,
@@ -41,11 +31,7 @@ interface BookingDetailsDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   onStatusChange: (id: string, status: BookingStatus) => void;
-  onAssign: (
-    id: string,
-    vehicle: AssignedVehicle | null,
-    driver: ChauffeurDriver | null
-  ) => void;
+  onAssign: (id: string, vehicle: AssignedVehicle | null, driver: ChauffeurDriver | null) => void;
   onAddNote?: (id: string, note: string) => void;
 }
 
@@ -129,7 +115,7 @@ Quote: $${booking.quotedPriceUSD} USD`;
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <a
                 href={`https://wa.me/${whatsappPhoneClean}?text=Hello%20${encodeURIComponent(
-                  booking.customerName
+                  booking.customerName,
                 )},%20this%20is%20Wayfarer%20Tour%20Concierge%20regarding%20your%20Sri%20Lanka%20booking%20(${booking.referenceId}).`}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -160,7 +146,11 @@ Quote: $${booking.quotedPriceUSD} USD`;
                 onClick={handleCopySummary}
                 className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition ml-auto cursor-pointer"
               >
-                {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-slate-400" />}
+                {copied ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5 text-slate-400" />
+                )}
                 <span>{copied ? 'Copied' : 'Copy'}</span>
               </button>
             </div>
@@ -244,9 +234,7 @@ Quote: $${booking.quotedPriceUSD} USD`;
                   <span className="text-[10px] text-[#79767D] uppercase font-semibold block">
                     Tour Title / Package
                   </span>
-                  <span className="font-extrabold text-[#1F1B26] text-sm">
-                    {booking.tourTitle}
-                  </span>
+                  <span className="font-extrabold text-[#1F1B26] text-sm">{booking.tourTitle}</span>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#FAF8F5] p-3 rounded-xl border border-slate-200/60">
@@ -401,7 +389,8 @@ Quote: $${booking.quotedPriceUSD} USD`;
                     </div>
                   ) : (
                     <div className="text-[11px] text-slate-500">
-                      No chauffeur assigned yet. Click assign above to select from available licensed drivers.
+                      No chauffeur assigned yet. Click assign above to select from available
+                      licensed drivers.
                     </div>
                   )}
                 </div>
@@ -543,7 +532,11 @@ Quote: $${booking.quotedPriceUSD} USD`;
                   onChange={(e) => setNewNoteText(e.target.value)}
                   className="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 bg-[#FAF8F5] focus:outline-none focus:border-[#8069BF]"
                 />
-                <Button type="submit" size="sm" className="bg-[#8069BF] text-white text-xs h-auto py-2">
+                <Button
+                  type="submit"
+                  size="sm"
+                  className="bg-[#8069BF] text-white text-xs h-auto py-2"
+                >
                   <PlusCircle className="w-3.5 h-3.5 mr-1" />
                   Post
                 </Button>

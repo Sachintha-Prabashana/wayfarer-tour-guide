@@ -17,7 +17,7 @@ export const PUBLIC_ROUTES = {
   ABOUT: '/about',
   CONTACT: '/contact',
   LOGIN: '/login',
-} as const
+} as const;
 
 export const ADMIN_ROUTES = {
   ROOT: '/admin',
@@ -36,18 +36,17 @@ export const ADMIN_ROUTES = {
   USERS: '/admin/users',
   SETTINGS: '/admin/settings',
   NOTIFICATIONS: '/admin/notifications',
-} as const
+} as const;
 
 export const ROUTE_PATHS = {
   public: PUBLIC_ROUTES,
   admin: ADMIN_ROUTES,
-} as const
+} as const;
 
 // Helper functions for dynamic parameterized path construction
-export const buildTourDetailPath = (id: string): string => `/tours/${id}`
-export const buildFleetDetailPath = (id: string): string => `/fleet/${id}`
-export const buildDestinationDetailPath = (id: string): string => `/destinations/${id}`
-export const buildAdminBookingDetailPath = (id: string): string => `/admin/bookings/${id}`
-export const buildAdminTourEditPath = (id: string): string => `/admin/tours/${id}/edit`
-export const buildAdminFleetDetailPath = (id: string): string => `/admin/fleet/${id}`
-
+export const buildTourDetailPath = (id: string): string => `/tours/${id}`;
+export const buildFleetDetailPath = (id: string): string => `/fleet/${id}`;
+export const buildDestinationDetailPath = (id: string): string => `/destinations/${id}`;
+export const buildAdminBookingDetailPath = (id: string): string => `/admin/bookings/${id}`;
+export const buildAdminTourEditPath = (id: string): string => `/admin/tours/${id}/edit`;
+export const buildAdminFleetDetailPath = (id: string): string => `/admin/fleet/${id}`;

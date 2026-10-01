@@ -1,44 +1,44 @@
-import ellaImg from '@/assets/images/ella_nine_arch_bridge.jpg'
-import nineArchImg from '@/assets/images/nine_arch.jpg'
-import sigiriyaImg from '@/assets/images/sigiriya_hero_bg.jpg'
-import sigiriyaCitadelImg from '@/assets/images/sigiriya.jpg'
-import kandyImg from '@/assets/images/kandy_temple_lake.jpg'
-import teaImg from '@/assets/images/ceylon_tea_highlands.jpg'
-import yalaImg from '@/assets/images/yala_leopards_safari.jpg'
-import yalaCoastImg from '@/assets/images/yala.jpg'
-import galleImg from '@/assets/images/galle_fort_ramparts.jpg'
-import mirissaImg from '@/assets/images/mirissa.jpg'
+import ellaImg from '@/assets/images/ella_nine_arch_bridge.jpg';
+import nineArchImg from '@/assets/images/nine_arch.jpg';
+import sigiriyaImg from '@/assets/images/sigiriya_hero_bg.jpg';
+import sigiriyaCitadelImg from '@/assets/images/sigiriya.jpg';
+import kandyImg from '@/assets/images/kandy_temple_lake.jpg';
+import teaImg from '@/assets/images/ceylon_tea_highlands.jpg';
+import yalaImg from '@/assets/images/yala_leopards_safari.jpg';
+import yalaCoastImg from '@/assets/images/yala.jpg';
+import galleImg from '@/assets/images/galle_fort_ramparts.jpg';
+import mirissaImg from '@/assets/images/mirissa.jpg';
 
 export interface DestinationHotspot {
-  id: string
-  name: string
-  subtitle: string
-  x: number // percentage
-  y: number // percentage
-  elevation: string
-  bestSeason: string
-  driveTimeFromAirport: string
-  googleMapsPlaceQuery: string
-  googleMapsEmbedQuery: string
-  googleEarthQuery: string
-  description: string
-  matchedTourCategory: string
+  id: string;
+  name: string;
+  subtitle: string;
+  x: number; // percentage
+  y: number; // percentage
+  elevation: string;
+  bestSeason: string;
+  driveTimeFromAirport: string;
+  googleMapsPlaceQuery: string;
+  googleMapsEmbedQuery: string;
+  googleEarthQuery: string;
+  description: string;
+  matchedTourCategory: string;
 }
 
 export interface HeroDestinationSlide {
-  id: string
-  number: string
-  title: string
-  scriptText: string
-  groundImage: string
-  aerialImage: string
+  id: string;
+  number: string;
+  title: string;
+  scriptText: string;
+  groundImage: string;
+  aerialImage: string;
   helicopterTelemetry: {
-    altitude: string
-    speed: string
-    heading: string
-    coordinates: string
-  }
-  hotspots: DestinationHotspot[]
+    altitude: string;
+    speed: string;
+    heading: string;
+    coordinates: string;
+  };
+  hotspots: DestinationHotspot[];
 }
 
 export const HERO_SLIDES: HeroDestinationSlide[] = [
@@ -68,7 +68,8 @@ export const HERO_SLIDES: HeroDestinationSlide[] = [
         googleMapsPlaceQuery: 'Demodara+Nine+Arch+Bridge,+Ella',
         googleMapsEmbedQuery: 'Nine+Arch+Bridge+Ella+Sri+Lanka',
         googleEarthQuery: 'Nine+Arch+Bridge+Ella',
-        description: 'World-renowned stone bridge built without steel during WWI, arching gracefully across mist-covered tea ravines.',
+        description:
+          'World-renowned stone bridge built without steel during WWI, arching gracefully across mist-covered tea ravines.',
         matchedTourCategory: 'adventure',
       },
       {
@@ -81,9 +82,10 @@ export const HERO_SLIDES: HeroDestinationSlide[] = [
         bestSeason: 'Jan – May',
         driveTimeFromAirport: '4.5 hrs',
         googleMapsPlaceQuery: "Little+Adam's+Peak,+Ella",
-        googleMapsEmbedQuery: "Little+Adams+Peak+Ella",
-        googleEarthQuery: "Little+Adams+Peak+Ella",
-        description: 'Spectacular hiking trail overlooking the deep Ella Gap, Ravana Falls canyon, and tea valleys.',
+        googleMapsEmbedQuery: 'Little+Adams+Peak+Ella',
+        googleEarthQuery: 'Little+Adams+Peak+Ella',
+        description:
+          'Spectacular hiking trail overlooking the deep Ella Gap, Ravana Falls canyon, and tea valleys.',
         matchedTourCategory: 'adventure',
       },
     ],
@@ -114,7 +116,8 @@ export const HERO_SLIDES: HeroDestinationSlide[] = [
         googleMapsPlaceQuery: 'Sigiriya+Fortress,+Sigiriya',
         googleMapsEmbedQuery: 'Sigiriya+Fortress+Sri+Lanka',
         googleEarthQuery: 'Sigiriya+Fortress',
-        description: 'A monolithic volcanic rock rising 200m above the jungle canopy, housing ancient frescoes, water gardens, and royal palace ruins.',
+        description:
+          'A monolithic volcanic rock rising 200m above the jungle canopy, housing ancient frescoes, water gardens, and royal palace ruins.',
         matchedTourCategory: 'cultural',
       },
       {
@@ -129,7 +132,8 @@ export const HERO_SLIDES: HeroDestinationSlide[] = [
         googleMapsPlaceQuery: 'Pidurangala+Rock,+Sigiriya',
         googleMapsEmbedQuery: 'Pidurangala+Rock+Sigiriya',
         googleEarthQuery: 'Pidurangala+Rock',
-        description: 'Historic cave temple complex offering the most iconic 360° panoramic sunrise vista of Sigiriya fortress.',
+        description:
+          'Historic cave temple complex offering the most iconic 360° panoramic sunrise vista of Sigiriya fortress.',
         matchedTourCategory: 'cultural',
       },
     ],
@@ -160,7 +164,8 @@ export const HERO_SLIDES: HeroDestinationSlide[] = [
         googleMapsPlaceQuery: 'Temple+of+the+Sacred+Tooth+Relic,+Kandy',
         googleMapsEmbedQuery: 'Temple+of+the+Sacred+Tooth+Relic+Kandy',
         googleEarthQuery: 'Temple+of+the+Sacred+Tooth+Relic',
-        description: 'The spiritual heart of Sri Lanka housing the sacred relic of the tooth of the Buddha, set beside Kandy Lake.',
+        description:
+          'The spiritual heart of Sri Lanka housing the sacred relic of the tooth of the Buddha, set beside Kandy Lake.',
         matchedTourCategory: 'cultural',
       },
     ],
@@ -191,7 +196,8 @@ export const HERO_SLIDES: HeroDestinationSlide[] = [
         googleMapsPlaceQuery: 'Yala+National+Park,+Palatupana',
         googleMapsEmbedQuery: 'Yala+National+Park+Sri+Lanka',
         googleEarthQuery: 'Yala+National+Park',
-        description: 'Vast protected ecosystem of monsoon forests, coastal lagoons, and open grasslands inhabited by leopards, elephants, and sloth bears.',
+        description:
+          'Vast protected ecosystem of monsoon forests, coastal lagoons, and open grasslands inhabited by leopards, elephants, and sloth bears.',
         matchedTourCategory: 'wildlife',
       },
     ],
@@ -222,9 +228,10 @@ export const HERO_SLIDES: HeroDestinationSlide[] = [
         googleMapsPlaceQuery: 'Galle+Fort,+Galle',
         googleMapsEmbedQuery: 'Galle+Fort+Sri+Lanka',
         googleEarthQuery: 'Galle+Fort',
-        description: '16th-century oceanfront citadel with cobble-stoned streets, colonial lighthouses, boutique villas, and bastions overlooking the Indian Ocean.',
+        description:
+          '16th-century oceanfront citadel with cobble-stoned streets, colonial lighthouses, boutique villas, and bastions overlooking the Indian Ocean.',
         matchedTourCategory: 'beach',
       },
     ],
   },
-]
+];

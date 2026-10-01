@@ -5,17 +5,8 @@ import { BookingDetailsDrawer } from '@/components/admin/bookings/BookingDetails
 import { AssignVehicleDriverModal } from '@/components/admin/bookings/AssignVehicleDriverModal';
 import { Button } from '@/components/ui/Button';
 import { bookingService } from '@/services/bookingService';
-import type {
-  BookingItem,
-  BookingStatus,
-  AssignedVehicle,
-  ChauffeurDriver,
-} from '@/types/booking';
-import {
-  Download,
-  RotateCcw,
-  CalendarCheck,
-} from 'lucide-react';
+import type { BookingItem, BookingStatus, AssignedVehicle, ChauffeurDriver } from '@/types/booking';
+import { Download, RotateCcw, CalendarCheck } from 'lucide-react';
 import { toast } from 'sonner';
 
 export const AdminBookingsPage: React.FC = () => {
@@ -27,8 +18,8 @@ export const AdminBookingsPage: React.FC = () => {
 
   // Derive the actively selected booking from latest bookings list
   const selectedBooking = useMemo(
-    () => (selectedBookingId ? bookings.find((b) => b.id === selectedBookingId) ?? null : null),
-    [bookings, selectedBookingId]
+    () => (selectedBookingId ? (bookings.find((b) => b.id === selectedBookingId) ?? null) : null),
+    [bookings, selectedBookingId],
   );
 
   // Reload bookings from reactive service when triggered by events
@@ -56,7 +47,7 @@ export const AdminBookingsPage: React.FC = () => {
   const handleAssignVehicleDriver = (
     id: string,
     vehicle: AssignedVehicle | null,
-    driver: ChauffeurDriver | null
+    driver: ChauffeurDriver | null,
   ) => {
     bookingService.assignVehicleAndDriver(id, vehicle, driver);
   };
@@ -110,7 +101,10 @@ export const AdminBookingsPage: React.FC = () => {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `wayfarer_bookings_${new Date().toISOString().split('T')[0]}.csv`);
+    link.setAttribute(
+      'download',
+      `wayfarer_bookings_${new Date().toISOString().split('T')[0]}.csv`,
+    );
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -139,7 +133,8 @@ export const AdminBookingsPage: React.FC = () => {
             </h2>
           </div>
           <p className="text-xs text-[#79767D]">
-            Manage incoming Standard Tour Bookings, Custom Itinerary Requests, and Chauffeur Assignments
+            Manage incoming Standard Tour Bookings, Custom Itinerary Requests, and Chauffeur
+            Assignments
           </p>
         </div>
 

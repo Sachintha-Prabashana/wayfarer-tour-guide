@@ -1,18 +1,20 @@
-import React from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowUpRight } from 'lucide-react'
-import { PUBLIC_ROUTES } from '@/routes/routePaths'
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
+import { PUBLIC_ROUTES } from '@/routes/routePaths';
 
-import kandyImg from '@/assets/images/kandy_temple_lake.jpg'
-import galleImg from '@/assets/images/galle_fort_ramparts.jpg'
-import ellaImg from '@/assets/images/ella_nine_arch_bridge.jpg'
-import yalaImg from '@/assets/images/yala_leopards_safari.jpg'
+import kandyImg from '@/assets/images/kandy_temple_lake.jpg';
+import galleImg from '@/assets/images/galle_fort_ramparts.jpg';
+import ellaImg from '@/assets/images/ella_nine_arch_bridge.jpg';
+import yalaImg from '@/assets/images/yala_leopards_safari.jpg';
 
 export const DestinationsGrid: React.FC = () => {
   return (
-    <section id="destinations" className="bg-[#f4eff6]/95 py-20 px-4 sm:px-6 lg:px-8 transition-colors">
+    <section
+      id="destinations"
+      className="bg-[#f4eff6]/95 py-20 px-4 sm:px-6 lg:px-8 transition-colors"
+    >
       <div className="max-w-7xl mx-auto space-y-10">
-        
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-2">
@@ -25,13 +27,13 @@ export const DestinationsGrid: React.FC = () => {
           </div>
 
           <p className="text-slate-600 text-xs sm:text-sm max-w-md leading-relaxed md:text-right">
-            A subcontinent in miniature: travel from chilly 2,000m misty mountain ranges to arid leopard country within four relaxed driving hours.
+            A subcontinent in miniature: travel from chilly 2,000m misty mountain ranges to arid
+            leopard country within four relaxed driving hours.
           </p>
         </div>
 
         {/* Asymmetric Bento Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          
           {/* Card 1: Kandy (Left Column - Tall) */}
           <Link
             to={PUBLIC_ROUTES.DESTINATIONS}
@@ -53,9 +55,7 @@ export const DestinationsGrid: React.FC = () => {
 
             {/* Bottom Content */}
             <div className="absolute bottom-6 left-6 right-6 space-y-1">
-              <span className="text-xs font-semibold text-[#c9a74d] block">
-                Hill Capital
-              </span>
+              <span className="text-xs font-semibold text-[#c9a74d] block">Hill Capital</span>
               <h3 className="text-3xl font-bold text-white group-hover:text-[#c9a74d] transition-colors">
                 Kandy
               </h3>
@@ -64,7 +64,6 @@ export const DestinationsGrid: React.FC = () => {
 
           {/* Right Area Grid Container (3 Cards) */}
           <div className="lg:col-span-3 grid grid-cols-1 lg:grid-cols-3 gap-6">
-            
             {/* Card 2: Galle Fort (Top Center - Spans 2 cols) */}
             <Link
               to={PUBLIC_ROUTES.DESTINATIONS}
@@ -116,9 +115,7 @@ export const DestinationsGrid: React.FC = () => {
 
               {/* Bottom Content */}
               <div className="absolute bottom-5 left-6 right-6 space-y-1">
-                <span className="text-xs font-semibold text-[#c9a74d] block">
-                  High Peaks
-                </span>
+                <span className="text-xs font-semibold text-[#c9a74d] block">High Peaks</span>
                 <h3 className="text-2xl font-bold text-white group-hover:text-[#c9a74d] transition-colors">
                   Ella
                 </h3>
@@ -158,17 +155,14 @@ export const DestinationsGrid: React.FC = () => {
                   Yala & Wilpattu Reserves
                 </h3>
                 <p className="text-xs text-slate-200 leading-relaxed max-w-xl line-clamp-1 pt-0.5">
-                  Track sloth bears, saltwater crocodiles, and elusive leopards through thorny scrub and secret ocean lagoons.
+                  Track sloth bears, saltwater crocodiles, and elusive leopards through thorny scrub
+                  and secret ocean lagoons.
                 </p>
               </div>
             </Link>
-
           </div>
-
         </div>
-
       </div>
     </section>
-  )
-}
-
+  );
+};

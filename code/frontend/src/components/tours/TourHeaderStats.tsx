@@ -1,9 +1,9 @@
-import React from 'react'
-import { Compass, Sparkles, CheckCircle2 } from 'lucide-react'
+import React from 'react';
+import { Compass, Sparkles, CheckCircle2 } from 'lucide-react';
 
 interface TourHeaderStatsProps {
-  totalPublishedCount: number
-  filteredCount: number
+  totalPublishedCount: number;
+  filteredCount: number;
 }
 
 export const TourHeaderStats: React.FC<TourHeaderStatsProps> = ({
@@ -16,7 +16,6 @@ export const TourHeaderStats: React.FC<TourHeaderStatsProps> = ({
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-32 bg-gradient-to-r from-[#ca9e48]/10 via-[#8069bf]/10 to-transparent blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto text-center space-y-5 relative z-10">
-        
         {/* Top Tag & Quick Stats Badge */}
         <div className="inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-white border border-[#ca9e48]/30 shadow-xs">
           <div className="flex items-center gap-1.5 text-[#1b3829] text-xs font-bold tracking-wider uppercase">
@@ -37,7 +36,8 @@ export const TourHeaderStats: React.FC<TourHeaderStatsProps> = ({
 
         {/* Subtitle / Description */}
         <p className="text-slate-600 text-base sm:text-lg max-w-2xl mx-auto font-light leading-relaxed">
-          Private chauffeur-guided itineraries through UNESCO ancient citadels, high-altitude tea plantations, wildlife sanctuaries & pristine coastal reserves.
+          Private chauffeur-guided itineraries through UNESCO ancient citadels, high-altitude tea
+          plantations, wildlife sanctuaries & pristine coastal reserves.
         </p>
 
         {/* System Stats Bar */}
@@ -60,8 +60,7 @@ export const TourHeaderStats: React.FC<TourHeaderStatsProps> = ({
             </span>
           </div>
         </div>
-
       </div>
     </section>
-  )
-}
+  );
+};

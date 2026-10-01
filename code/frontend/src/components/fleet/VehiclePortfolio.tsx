@@ -7,10 +7,7 @@ export interface VehiclePortfolioProps {
   vehicleName: string;
 }
 
-export const VehiclePortfolio: React.FC<VehiclePortfolioProps> = ({
-  portfolio,
-  vehicleName,
-}) => {
+export const VehiclePortfolio: React.FC<VehiclePortfolioProps> = ({ portfolio, vehicleName }) => {
   return (
     <div className="bg-[#1c3829] text-white py-12 border-y border-[#14291e]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
@@ -66,9 +63,7 @@ export const VehiclePortfolio: React.FC<VehiclePortfolioProps> = ({
                   <span className="text-[10px] font-bold text-[#e0bd58] tracking-wider flex items-center gap-1">
                     <span>•</span> {item.tag}
                   </span>
-                  <span className="text-xs text-slate-200 font-medium truncate">
-                    {item.title}
-                  </span>
+                  <span className="text-xs text-slate-200 font-medium truncate">{item.title}</span>
                 </div>
               </div>
             ))}

@@ -1,12 +1,12 @@
-import React from 'react'
-import { X, MessageCircleQuestion } from 'lucide-react'
-import { InquiryForm } from './InquiryForm'
+import React from 'react';
+import { X, MessageCircleQuestion } from 'lucide-react';
+import { InquiryForm } from './InquiryForm';
 
 interface InquiryModalProps {
-  isOpen: boolean
-  onClose: () => void
-  tourId?: string
-  tourTitle?: string
+  isOpen: boolean;
+  onClose: () => void;
+  tourId?: string;
+  tourTitle?: string;
 }
 
 export const InquiryModal: React.FC<InquiryModalProps> = ({
@@ -15,12 +15,11 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({
   tourId,
   tourTitle,
 }) => {
-  if (!isOpen) return null
+  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-950/70 backdrop-blur-sm animate-fade-in">
       <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white rounded-3xl shadow-2xl border border-slate-200">
-        
         {/* Modal Close Button */}
         <button
           type="button"
@@ -38,20 +37,17 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({
           </div>
           <div>
             <h3 className="text-lg font-bold text-[#1b3829]">Ask a Specialist</h3>
-            <p className="text-xs text-slate-500">Quick inquiry regarding tour itinerary or private chauffeur transfers</p>
+            <p className="text-xs text-slate-500">
+              Quick inquiry regarding tour itinerary or private chauffeur transfers
+            </p>
           </div>
         </div>
 
         {/* Form Body */}
         <div className="p-6">
-          <InquiryForm
-            defaultTourId={tourId}
-            defaultTourTitle={tourTitle}
-            isModalContent={true}
-          />
+          <InquiryForm defaultTourId={tourId} defaultTourTitle={tourTitle} isModalContent={true} />
         </div>
-
       </div>
     </div>
-  )
-}
+  );
+};

@@ -1,16 +1,16 @@
-import React, { useState } from 'react'
-import { 
-  ArrowLeft, 
-  Send, 
-  CheckCircle2, 
-  ShieldCheck, 
-  User, 
-  Mail, 
-  Phone, 
-  FileText 
-} from 'lucide-react'
-import { useItineraryStore, VEHICLE_OPTIONS } from '@/stores/itineraryStore'
-import { toast } from 'sonner'
+import React, { useState } from 'react';
+import {
+  ArrowLeft,
+  Send,
+  CheckCircle2,
+  ShieldCheck,
+  User,
+  Mail,
+  Phone,
+  FileText,
+} from 'lucide-react';
+import { useItineraryStore, VEHICLE_OPTIONS } from '@/stores/itineraryStore';
+import { toast } from 'sonner';
 
 export const Step03YourDetails: React.FC = () => {
   const {
@@ -24,28 +24,29 @@ export const Step03YourDetails: React.FC = () => {
     getCalculatedDays,
     getFormattedDateRange,
     resetCustomTour,
-  } = useItineraryStore()
+  } = useItineraryStore();
 
-  const [submitted, setSubmitted] = useState(false)
-  const [referenceId, setReferenceId] = useState<number | null>(null)
+  const [submitted, setSubmitted] = useState(false);
+  const [referenceId, setReferenceId] = useState<number | null>(null);
 
-  const days = getCalculatedDays()
-  const dateRangeStr = getFormattedDateRange()
-  const vehicleObj = VEHICLE_OPTIONS.find((v) => v.id === selectedVehicle) || VEHICLE_OPTIONS[0]
+  const days = getCalculatedDays();
+  const dateRangeStr = getFormattedDateRange();
+  const vehicleObj = VEHICLE_OPTIONS.find((v) => v.id === selectedVehicle) || VEHICLE_OPTIONS[0];
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
     if (!contactInfo.fullName || !contactInfo.email) {
-      toast.error('Please fill in your name and email address.')
-      return
+      toast.error('Please fill in your name and email address.');
+      return;
     }
 
-    setReferenceId(Math.floor(100000 + Math.random() * 900000))
-    setSubmitted(true)
+    setReferenceId(Math.floor(100000 + Math.random() * 900000));
+    setSubmitted(true);
     toast.success('Custom Tour Request Submitted!', {
-      description: 'Our Wayfarer travel concierge will send your itemized itinerary breakdown shortly.',
-    })
-  }
+      description:
+        'Our Wayfarer travel concierge will send your itemized itinerary breakdown shortly.',
+    });
+  };
 
   if (submitted) {
     return (
@@ -62,7 +63,10 @@ export const Step03YourDetails: React.FC = () => {
             Your Custom Journey Request is Received!
           </h2>
           <p className="text-xs text-[#79767D] leading-relaxed">
-            Thank you, <span className="text-[#1F1B26] font-bold">{contactInfo.fullName}</span>! Our Colombo travel specialists are tailoring your private route around Sri Lanka. A formal PDF itinerary dispatch has been queued for <span className="text-[#8069BF] font-bold">{contactInfo.email}</span>.
+            Thank you, <span className="text-[#1F1B26] font-bold">{contactInfo.fullName}</span>! Our
+            Colombo travel specialists are tailoring your private route around Sri Lanka. A formal
+            PDF itinerary dispatch has been queued for{' '}
+            <span className="text-[#8069BF] font-bold">{contactInfo.email}</span>.
           </p>
         </div>
 
@@ -95,9 +99,9 @@ export const Step03YourDetails: React.FC = () => {
         <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
           <button
             onClick={() => {
-              setSubmitted(false)
-              setReferenceId(null)
-              resetCustomTour()
+              setSubmitted(false);
+              setReferenceId(null);
+              resetCustomTour();
             }}
             className="px-8 py-3.5 rounded-2xl bg-[#8069BF] hover:bg-[#6752A5] text-white text-xs font-extrabold uppercase tracking-wider shadow-md transition cursor-pointer"
           >
@@ -105,14 +109,13 @@ export const Step03YourDetails: React.FC = () => {
           </button>
         </div>
       </div>
-    )
+    );
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
       {/* Main Card */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#7C7296]/20 shadow-md space-y-8">
-        
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-100 pb-5">
           <div>
@@ -120,7 +123,8 @@ export const Step03YourDetails: React.FC = () => {
               Step 03: Your Details
             </h2>
             <p className="text-xs text-[#79767D] mt-1">
-              Provide your contact details so our bespoke travel concierge can finalize your private route.
+              Provide your contact details so our bespoke travel concierge can finalize your private
+              route.
             </p>
           </div>
           <span className="self-start sm:self-auto inline-flex items-center px-3 py-1 rounded-full bg-[#8069BF]/15 text-[#8069BF] border border-[#8069BF]/30 text-[10px] font-bold uppercase tracking-wider">
@@ -228,8 +232,7 @@ export const Step03YourDetails: React.FC = () => {
           <ShieldCheck className="w-4 h-4 text-[#C9A74D]" />
           <span>100% Free Consultation • No Hidden Fees • Personal Concierge Assigned</span>
         </div>
-
       </div>
     </form>
-  )
-}
+  );
+};

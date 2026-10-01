@@ -1,14 +1,7 @@
-import React from 'react'
-import { Link } from 'react-router-dom'
-import { 
-  MapPin, 
-  Phone, 
-  Mail, 
-  Compass, 
-  Share2,
-  ShieldCheck
-} from 'lucide-react'
-import { PUBLIC_ROUTES, ADMIN_ROUTES } from "@/routes/routePaths.ts"
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { MapPin, Phone, Mail, Compass, Share2, ShieldCheck } from 'lucide-react';
+import { PUBLIC_ROUTES, ADMIN_ROUTES } from '@/routes/routePaths.ts';
 
 export const PublicFooter: React.FC = () => {
   return (
@@ -17,37 +10,36 @@ export const PublicFooter: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
         {/* Col 1: Brand Info */}
         <div className="space-y-4">
-          <h3 className="font-bold text-2xl text-white tracking-tight">
-            Wayfarer
-          </h3>
+          <h3 className="font-bold text-2xl text-white tracking-tight">Wayfarer</h3>
           <p className="text-sm leading-relaxed text-[#b5afb5] max-w-sm">
-            Curated luxury travel and bespoke tour operations crafting immersive Sri Lankan journeys.
+            Curated luxury travel and bespoke tour operations crafting immersive Sri Lankan
+            journeys.
           </p>
           {/* Action Icon Buttons */}
           <div className="flex items-center gap-3 pt-2">
-            <a 
+            <a
               href="#tours"
               onClick={(e) => {
-                e.preventDefault()
-                document.getElementById('tours')?.scrollIntoView({ behavior: 'smooth' })
+                e.preventDefault();
+                document.getElementById('tours')?.scrollIntoView({ behavior: 'smooth' });
               }}
               aria-label="Explore Tours"
               className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-[#d1cbd1] hover:text-white flex items-center justify-center transition-all duration-200"
             >
               <Compass className="w-4 h-4" />
             </a>
-            <button 
+            <button
               aria-label="Share Wayfarer"
               onClick={() => {
                 if (navigator.share) {
-                  navigator.share({ title: 'Wayfarer Tours', url: window.location.origin })
+                  navigator.share({ title: 'Wayfarer Tours', url: window.location.origin });
                 }
               }}
               className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-[#d1cbd1] hover:text-white flex items-center justify-center transition-all duration-200 cursor-pointer"
             >
               <Share2 className="w-4 h-4" />
             </button>
-            <Link 
+            <Link
               to={PUBLIC_ROUTES.QUOTE_REQUEST}
               aria-label="Contact Concierge"
               className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-[#d1cbd1] hover:text-white flex items-center justify-center transition-all duration-200"
@@ -59,27 +51,53 @@ export const PublicFooter: React.FC = () => {
 
         {/* Col 2: TOURS */}
         <div className="space-y-4">
-          <h4 className="text-xs font-bold text-white uppercase tracking-widest">
-            TOURS
-          </h4>
+          <h4 className="text-xs font-bold text-white uppercase tracking-widest">TOURS</h4>
           <ul className="space-y-3 text-sm text-[#b5afb5]">
             <li>
-              <a href="#tours" onClick={(e) => { e.preventDefault(); document.getElementById('tours')?.scrollIntoView({ behavior: 'smooth' }) }} className="hover:text-white transition-colors">
+              <a
+                href="#tours"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById('tours')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="hover:text-white transition-colors"
+              >
                 Cultural Triangle Heritage
               </a>
             </li>
             <li>
-              <a href="#tours" onClick={(e) => { e.preventDefault(); document.getElementById('tours')?.scrollIntoView({ behavior: 'smooth' }) }} className="hover:text-white transition-colors">
+              <a
+                href="#tours"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById('tours')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="hover:text-white transition-colors"
+              >
                 Ceylon Tea Highlands
               </a>
             </li>
             <li>
-              <a href="#tours" onClick={(e) => { e.preventDefault(); document.getElementById('tours')?.scrollIntoView({ behavior: 'smooth' }) }} className="hover:text-white transition-colors">
+              <a
+                href="#tours"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById('tours')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="hover:text-white transition-colors"
+              >
                 Yala & Wilpattu Safaris
               </a>
             </li>
             <li>
-              <a href="#tours" onClick={(e) => { e.preventDefault(); document.getElementById('tours')?.scrollIntoView({ behavior: 'smooth' }) }} className="hover:text-white transition-colors">
+              <a
+                href="#tours"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById('tours')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="hover:text-white transition-colors"
+              >
                 Southern Coastal Retreats
               </a>
             </li>
@@ -88,27 +106,53 @@ export const PublicFooter: React.FC = () => {
 
         {/* Col 3: COMPANY */}
         <div className="space-y-4">
-          <h4 className="text-xs font-bold text-white uppercase tracking-widest">
-            COMPANY
-          </h4>
+          <h4 className="text-xs font-bold text-white uppercase tracking-widest">COMPANY</h4>
           <ul className="space-y-3 text-sm text-[#b5afb5]">
             <li>
-              <a href="#about" onClick={(e) => { e.preventDefault(); document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' }) }} className="hover:text-white transition-colors">
+              <a
+                href="#about"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="hover:text-white transition-colors"
+              >
                 Our Philosophy
               </a>
             </li>
             <li>
-              <a href="#about" onClick={(e) => { e.preventDefault(); document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' }) }} className="hover:text-white transition-colors">
+              <a
+                href="#about"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="hover:text-white transition-colors"
+              >
                 Sustainability & Impact
               </a>
             </li>
             <li>
-              <a href="#fleet" onClick={(e) => { e.preventDefault(); document.getElementById('fleet')?.scrollIntoView({ behavior: 'smooth' }) }} className="hover:text-white transition-colors">
+              <a
+                href="#fleet"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById('fleet')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="hover:text-white transition-colors"
+              >
                 Local Chauffeurs & Guides
               </a>
             </li>
             <li>
-              <a href="#reviews" onClick={(e) => { e.preventDefault(); document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth' }) }} className="hover:text-white transition-colors">
+              <a
+                href="#reviews"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="hover:text-white transition-colors"
+              >
                 Travel Dispatches
               </a>
             </li>
@@ -117,9 +161,7 @@ export const PublicFooter: React.FC = () => {
 
         {/* Col 4: CONTACT */}
         <div className="space-y-4">
-          <h4 className="text-xs font-bold text-white uppercase tracking-widest">
-            CONTACT
-          </h4>
+          <h4 className="text-xs font-bold text-white uppercase tracking-widest">CONTACT</h4>
           <ul className="space-y-3 text-sm text-[#b5afb5]">
             <li className="flex items-start gap-2.5">
               <MapPin className="w-4 h-4 text-[#ca9e48] shrink-0 mt-0.5" />
@@ -155,8 +197,8 @@ export const PublicFooter: React.FC = () => {
             <Link to={PUBLIC_ROUTES.QUOTE_REQUEST} className="hover:text-white transition-colors">
               Guest Protection
             </Link>
-            <Link 
-              to={ADMIN_ROUTES.DASHBOARD} 
+            <Link
+              to={ADMIN_ROUTES.DASHBOARD}
               className="hover:text-white text-slate-400 hover:text-slate-200 transition-colors flex items-center gap-1 opacity-70 hover:opacity-100"
               title="Staff & Management Portal"
             >
@@ -167,6 +209,5 @@ export const PublicFooter: React.FC = () => {
         </div>
       </div>
     </footer>
-  )
-}
-
+  );
+};

@@ -1,58 +1,54 @@
-import React, { useState } from 'react'
-import { 
-  ArrowLeft, 
-  ArrowRight, 
-  Check, 
-  Plus, 
-  Search, 
-  Car, 
-  MapPin, 
+import React, { useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Plus,
+  Search,
+  Car,
+  MapPin,
   CheckCircle2,
-  Sparkles
-} from 'lucide-react'
-import { 
-  useItineraryStore, 
-  ALL_AVAILABLE_DESTINATIONS, 
+  Sparkles,
+} from 'lucide-react';
+import {
+  useItineraryStore,
+  ALL_AVAILABLE_DESTINATIONS,
   VEHICLE_OPTIONS,
   type DestinationStop,
-  type VehicleType
-} from '@/stores/itineraryStore'
+  type VehicleType,
+} from '@/stores/itineraryStore';
 
 export const Step02DestinationsVehicle: React.FC = () => {
-  const {
-    stops,
-    addStop,
-    removeStop,
-    selectedVehicle,
-    setSelectedVehicle,
-    setCurrentStep,
-  } = useItineraryStore()
+  const { stops, addStop, removeStop, selectedVehicle, setSelectedVehicle, setCurrentStep } =
+    useItineraryStore();
 
-  const [activeCategory, setActiveCategory] = useState<'All' | 'Heritage' | 'Nature' | 'Coast'>('All')
-  const [searchQuery, setSearchQuery] = useState('')
+  const [activeCategory, setActiveCategory] = useState<'All' | 'Heritage' | 'Nature' | 'Coast'>(
+    'All',
+  );
+  const [searchQuery, setSearchQuery] = useState('');
 
   const filteredDestinations = ALL_AVAILABLE_DESTINATIONS.filter((dest) => {
-    const matchesCategory = activeCategory === 'All' || dest.category === activeCategory
-    const matchesSearch = dest.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          dest.region.toLowerCase().includes(searchQuery.toLowerCase())
-    return matchesCategory && matchesSearch
-  })
+    const matchesCategory = activeCategory === 'All' || dest.category === activeCategory;
+    const matchesSearch =
+      dest.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      dest.region.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesCategory && matchesSearch;
+  });
 
-  const isStopSelected = (id: string) => stops.some((s) => s.id === id)
+  const isStopSelected = (id: string) => stops.some((s) => s.id === id);
 
   const toggleStop = (dest: DestinationStop) => {
     if (isStopSelected(dest.id)) {
-      removeStop(dest.id)
+      removeStop(dest.id);
     } else {
-      addStop(dest)
+      addStop(dest);
     }
-  }
+  };
 
   return (
     <div className="space-y-8">
       {/* Container Card */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#7C7296]/20 shadow-md space-y-8">
-        
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-100 pb-5">
           <div>
@@ -60,7 +56,8 @@ export const Step02DestinationsVehicle: React.FC = () => {
               Destinations & Vehicle Selection
             </h2>
             <p className="text-xs text-[#79767D] mt-1">
-              Customize your Sri Lanka itinerary stops and choose your preferred private vehicle fleet.
+              Customize your Sri Lanka itinerary stops and choose your preferred private vehicle
+              fleet.
             </p>
           </div>
           <span className="self-start sm:self-auto inline-flex items-center px-3 py-1 rounded-full bg-[#C9A74D]/15 text-[#96742a] border border-[#C9A74D]/30 text-[10px] font-bold uppercase tracking-wider">
@@ -113,7 +110,7 @@ export const Step02DestinationsVehicle: React.FC = () => {
           {/* Destinations Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredDestinations.map((dest) => {
-              const selected = isStopSelected(dest.id)
+              const selected = isStopSelected(dest.id);
               return (
                 <div
                   key={dest.id}
@@ -166,7 +163,7 @@ export const Step02DestinationsVehicle: React.FC = () => {
                     )}
                   </button>
                 </div>
-              )
+              );
             })}
           </div>
         </div>
@@ -179,13 +176,14 @@ export const Step02DestinationsVehicle: React.FC = () => {
               2. Select Private Vehicle Fleet
             </h3>
             <p className="text-xs text-[#79767D]">
-              All vehicles include a dedicated English-speaking chauffeur-guide, fuel, and island highway tolls.
+              All vehicles include a dedicated English-speaking chauffeur-guide, fuel, and island
+              highway tolls.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {VEHICLE_OPTIONS.map((veh) => {
-              const isSelected = selectedVehicle === veh.id
+              const isSelected = selectedVehicle === veh.id;
               return (
                 <div
                   key={veh.id}
@@ -203,9 +201,13 @@ export const Step02DestinationsVehicle: React.FC = () => {
                   )}
 
                   <div className="flex items-start gap-3">
-                    <div className={`p-3 rounded-xl shrink-0 ${
-                      isSelected ? 'bg-[#8069BF] text-white' : 'bg-white border border-[#7C7296]/20 text-[#7C7296]'
-                    }`}>
+                    <div
+                      className={`p-3 rounded-xl shrink-0 ${
+                        isSelected
+                          ? 'bg-[#8069BF] text-white'
+                          : 'bg-white border border-[#7C7296]/20 text-[#7C7296]'
+                      }`}
+                    >
                       <Car className="w-5 h-5" />
                     </div>
                     <div className="space-y-1">
@@ -218,13 +220,16 @@ export const Step02DestinationsVehicle: React.FC = () => {
                   {/* Features list */}
                   <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[#7C7296]/10 text-[10px] font-medium text-[#79767D]">
                     {veh.features.map((feat) => (
-                      <span key={feat} className="px-2 py-0.5 rounded-md bg-white/80 border border-[#7C7296]/15">
+                      <span
+                        key={feat}
+                        className="px-2 py-0.5 rounded-md bg-white/80 border border-[#7C7296]/15"
+                      >
                         • {feat}
                       </span>
                     ))}
                   </div>
                 </div>
-              )
+              );
             })}
           </div>
         </div>
@@ -249,8 +254,7 @@ export const Step02DestinationsVehicle: React.FC = () => {
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
-
       </div>
     </div>
-  )
-}
+  );
+};

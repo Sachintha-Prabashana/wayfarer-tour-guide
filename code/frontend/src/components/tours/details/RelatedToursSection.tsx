@@ -1,22 +1,22 @@
-import React from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
-import { TOURS_DATA } from '@/data/toursData'
-import { PUBLIC_ROUTES, buildTourDetailPath } from '@/routes/routePaths'
-import { useCurrency } from '@/hooks/useCurrency'
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { TOURS_DATA } from '@/data/toursData';
+import { PUBLIC_ROUTES, buildTourDetailPath } from '@/routes/routePaths';
+import { useCurrency } from '@/hooks/useCurrency';
 
 interface RelatedToursSectionProps {
-  currentTourId: string
+  currentTourId: string;
 }
 
 export const RelatedToursSection: React.FC<RelatedToursSectionProps> = ({ currentTourId }) => {
-  const { formatPrice } = useCurrency()
+  const { formatPrice } = useCurrency();
 
   const relatedTours = TOURS_DATA.filter(
-    (t) => t.id !== currentTourId && !t.aliasIds?.includes(currentTourId)
-  ).slice(0, 3)
+    (t) => t.id !== currentTourId && !t.aliasIds?.includes(currentTourId),
+  ).slice(0, 3);
 
-  if (relatedTours.length === 0) return null
+  if (relatedTours.length === 0) return null;
 
   return (
     <div className="space-y-6 pt-6 border-t border-[#ece6d9]">
@@ -71,9 +71,12 @@ export const RelatedToursSection: React.FC<RelatedToursSectionProps> = ({ curren
 
               <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] text-slate-400 block font-medium">Starting from</span>
+                  <span className="text-[10px] text-slate-400 block font-medium">
+                    Starting from
+                  </span>
                   <span className="font-extrabold text-[#1F1B26] text-sm">
-                    {formatPrice(t.priceUSD)} <span className="text-xs font-normal text-slate-500">/ person</span>
+                    {formatPrice(t.priceUSD)}{' '}
+                    <span className="text-xs font-normal text-slate-500">/ person</span>
                   </span>
                 </div>
 
@@ -90,5 +93,5 @@ export const RelatedToursSection: React.FC<RelatedToursSectionProps> = ({ curren
         ))}
       </div>
     </div>
-  )
-}
+  );
+};

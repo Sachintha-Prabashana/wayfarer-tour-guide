@@ -1,22 +1,22 @@
-import React from 'react'
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom'
-import { PUBLIC_ROUTES, ADMIN_ROUTES } from './routePaths'
-import { PublicLayout } from '@/layouts/PublicLayout'
-import { AdminLayout } from '@/layouts/AdminLayout'
+import React from 'react';
+import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import { PUBLIC_ROUTES, ADMIN_ROUTES } from './routePaths';
+import { PublicLayout } from '@/layouts/PublicLayout';
+import { AdminLayout } from '@/layouts/AdminLayout';
 
 // Public Page Components
-import { HomePage } from '@/pages/public/HomePage'
-import { ToursPage } from '@/pages/public/ToursPage'
-import { TourDetailsPage } from '@/pages/public/TourDetailsPage'
-import { QuoteRequestPage } from '@/pages/public/QuoteRequestPage'
-import { VehicleDetailsPage } from '@/pages/public/VehicleDetailsPage'
-import { ContactPage } from '@/pages/public/ContactPage'
+import { HomePage } from '@/pages/public/HomePage';
+import { ToursPage } from '@/pages/public/ToursPage';
+import { TourDetailsPage } from '@/pages/public/TourDetailsPage';
+import { QuoteRequestPage } from '@/pages/public/QuoteRequestPage';
+import { VehicleDetailsPage } from '@/pages/public/VehicleDetailsPage';
+import { ContactPage } from '@/pages/public/ContactPage';
 
 // Admin Page Components
-import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage'
-import { AdminBookingsPage } from '@/pages/admin/AdminBookingsPage'
-import { AdminToursPage } from '@/pages/admin/AdminToursPage'
-import { AdminTourEditorPage } from '@/pages/admin/AdminTourEditorPage'
+import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage';
+import { AdminBookingsPage } from '@/pages/admin/AdminBookingsPage';
+import { AdminToursPage } from '@/pages/admin/AdminToursPage';
+import { AdminTourEditorPage } from '@/pages/admin/AdminTourEditorPage';
 
 const NotFoundPage: React.FC = () => (
   <div className="min-h-[60vh] flex flex-col items-center justify-center text-center p-6 space-y-4">
@@ -32,7 +32,7 @@ const NotFoundPage: React.FC = () => (
       Return Home
     </Link>
   </div>
-)
+);
 
 export const AppRouter: React.FC = () => {
   return (
@@ -75,5 +75,5 @@ export const AppRouter: React.FC = () => {
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
-  )
-}
+  );
+};

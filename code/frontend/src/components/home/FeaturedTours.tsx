@@ -1,16 +1,16 @@
-import React from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowRight, Eye } from 'lucide-react'
-import { PUBLIC_ROUTES, buildTourDetailPath } from '@/routes/routePaths'
-import { TOURS_DATA } from '@/data/toursData'
-import { useCurrency } from '@/hooks/useCurrency'
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Eye } from 'lucide-react';
+import { PUBLIC_ROUTES, buildTourDetailPath } from '@/routes/routePaths';
+import { TOURS_DATA } from '@/data/toursData';
+import { useCurrency } from '@/hooks/useCurrency';
 
-import teaImg from '@/assets/images/ceylon_tea_highlands.jpg'
-import sigiriyaImg from '@/assets/images/sigiriya_hero_bg.jpg'
-import yalaImg from '@/assets/images/yala_leopards_safari.jpg'
+import teaImg from '@/assets/images/ceylon_tea_highlands.jpg';
+import sigiriyaImg from '@/assets/images/sigiriya_hero_bg.jpg';
+import yalaImg from '@/assets/images/yala_leopards_safari.jpg';
 
 export const FeaturedTours: React.FC = () => {
-  const { formatPrice } = useCurrency()
+  const { formatPrice } = useCurrency();
 
   const curatedTours = [
     {
@@ -22,10 +22,11 @@ export const FeaturedTours: React.FC = () => {
       badgeStyle: 'bg-white/90 text-[#8069bf] font-semibold',
       category: 'Highlands & Colonial Heritage',
       routes: 'Kandy • Nuwara Eliya • Ella Gap • Nine Arch Bridge',
-      description: 'Private first-class scenic train journeys, boutique bungalow stays amidst mist-kissed estates, and...',
+      description:
+        'Private first-class scenic train journeys, boutique bungalow stays amidst mist-kissed estates, and...',
       priceUSD: 640,
       image: teaImg,
-      rawTour: TOURS_DATA[0]
+      rawTour: TOURS_DATA[0],
     },
     {
       id: 'ella-hill-country-scenic',
@@ -36,10 +37,11 @@ export const FeaturedTours: React.FC = () => {
       badgeStyle: '',
       category: 'Ancient Civilizations',
       routes: 'Sigiriya • Dambulla Caves • Polonnaruwa • Kandy',
-      description: 'Climb the UNESCO Lion Rock at dusk, receive blessings at the Golden Cave Temple, and cycle...',
+      description:
+        'Climb the UNESCO Lion Rock at dusk, receive blessings at the Golden Cave Temple, and cycle...',
       priceUSD: 480,
       image: sigiriyaImg,
-      rawTour: TOURS_DATA[1]
+      rawTour: TOURS_DATA[1],
     },
     {
       id: 'southern-beach-whale-watching',
@@ -50,17 +52,17 @@ export const FeaturedTours: React.FC = () => {
       badgeStyle: 'bg-[#c9a74d]/15 text-[#9e7d2e] font-semibold',
       category: 'Wilderness & Ocean Sanctuary',
       routes: 'Yala National Park • Mirissa • Galle Fort • Bentota',
-      description: 'Open-top customized 4x4 safaris tracked by veteran naturalists followed by historic rampart...',
+      description:
+        'Open-top customized 4x4 safaris tracked by veteran naturalists followed by historic rampart...',
       priceUSD: 790,
       image: yalaImg,
-      rawTour: TOURS_DATA[2]
-    }
-  ]
+      rawTour: TOURS_DATA[2],
+    },
+  ];
 
   return (
     <section id="tours" className="bg-[#f4eff6]/95 py-20 px-4 sm:px-6 lg:px-8 transition-colors">
       <div className="max-w-7xl mx-auto space-y-12">
-        
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
@@ -71,7 +73,8 @@ export const FeaturedTours: React.FC = () => {
               Experience Sri Lanka
             </h2>
             <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-              From ancient sacred temples to wild sapphire coasts — every tour is personally guided with luxury private transfers.
+              From ancient sacred temples to wild sapphire coasts — every tour is personally guided
+              with luxury private transfers.
             </p>
           </div>
 
@@ -93,13 +96,16 @@ export const FeaturedTours: React.FC = () => {
               className="group flex flex-col rounded-2xl bg-white border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
             >
               {/* Image Container */}
-              <Link to={buildTourDetailPath(tour.id)} className="relative h-64 w-full overflow-hidden bg-slate-100 block">
+              <Link
+                to={buildTourDetailPath(tour.id)}
+                className="relative h-64 w-full overflow-hidden bg-slate-100 block"
+              >
                 <img
                   src={tour.image}
                   alt={tour.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-                
+
                 {/* Duration Badge (Top Left) */}
                 <div className="absolute top-4 left-4">
                   <span className="px-3 py-1 rounded-md text-xs font-semibold bg-slate-950/80 backdrop-blur-md text-white shadow-xs">
@@ -110,7 +116,9 @@ export const FeaturedTours: React.FC = () => {
                 {/* Optional Right Badge */}
                 {tour.badge && (
                   <div className="absolute top-4 right-4">
-                    <span className={`px-3 py-1 rounded-md text-xs backdrop-blur-md shadow-xs ${tour.badgeStyle}`}>
+                    <span
+                      className={`px-3 py-1 rounded-md text-xs backdrop-blur-md shadow-xs ${tour.badgeStyle}`}
+                    >
                       {tour.badge}
                     </span>
                   </div>
@@ -120,17 +128,13 @@ export const FeaturedTours: React.FC = () => {
               {/* Card Body */}
               <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
                 <div className="space-y-2">
-                  <span className="text-xs font-medium text-[#8069bf] block">
-                    {tour.category}
-                  </span>
+                  <span className="text-xs font-medium text-[#8069bf] block">{tour.category}</span>
                   <Link to={buildTourDetailPath(tour.id)} className="block">
                     <h3 className="text-xl font-bold text-slate-900 group-hover:text-[#8069bf] transition-colors leading-snug">
                       {tour.title}
                     </h3>
                   </Link>
-                  <p className="text-xs text-slate-400 font-medium">
-                    {tour.routes}
-                  </p>
+                  <p className="text-xs text-slate-400 font-medium">{tour.routes}</p>
                   <p className="text-xs text-slate-600 leading-relaxed line-clamp-2 pt-1">
                     {tour.description}
                   </p>
@@ -139,9 +143,12 @@ export const FeaturedTours: React.FC = () => {
                 {/* Bottom Pricing & Action Link */}
                 <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
                   <div>
-                    <span className="text-[11px] text-slate-400 block font-medium">Starting from</span>
+                    <span className="text-[11px] text-slate-400 block font-medium">
+                      Starting from
+                    </span>
                     <div className="text-slate-900 font-extrabold text-base">
-                      From {formatPrice(tour.priceUSD)} <span className="text-slate-500 font-normal text-xs">/ person</span>
+                      From {formatPrice(tour.priceUSD)}{' '}
+                      <span className="text-slate-500 font-normal text-xs">/ person</span>
                     </div>
                   </div>
 
@@ -167,8 +174,7 @@ export const FeaturedTours: React.FC = () => {
             </div>
           ))}
         </div>
-
       </div>
     </section>
-  )
-}
+  );
+};

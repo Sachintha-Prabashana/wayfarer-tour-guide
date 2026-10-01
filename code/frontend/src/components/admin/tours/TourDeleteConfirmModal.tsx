@@ -40,8 +40,8 @@ export const TourDeleteConfirmModal: React.FC<TourDeleteConfirmModalProps> = ({
           </DialogTitle>
           <DialogDescription className="text-xs text-slate-600 text-center leading-relaxed">
             Are you sure you want to permanently delete{' '}
-            <strong className="text-slate-900 font-bold">"{tour.title}"</strong>?
-            This will remove the package, its itinerary, and media settings from the platform.
+            <strong className="text-slate-900 font-bold">"{tour.title}"</strong>? This will remove
+            the package, its itinerary, and media settings from the platform.
           </DialogDescription>
         </DialogHeader>
 
@@ -53,7 +53,8 @@ export const TourDeleteConfirmModal: React.FC<TourDeleteConfirmModalProps> = ({
           <div className="flex justify-between">
             <span className="text-slate-500">Duration:</span>
             <span className="font-semibold text-slate-800">
-              {tour.durationDays} Days / {tour.durationNights || (tour.durationDays > 1 ? tour.durationDays - 1 : 1)} Nights
+              {tour.durationDays} Days /{' '}
+              {tour.durationNights || (tour.durationDays > 1 ? tour.durationDays - 1 : 1)} Nights
             </span>
           </div>
           <div className="flex justify-between">

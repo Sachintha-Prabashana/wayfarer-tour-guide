@@ -1,14 +1,14 @@
-import teaImg from '@/assets/images/ceylon_tea_highlands.jpg'
-import sigiriyaImg from '@/assets/images/sigiriya_hero_bg.jpg'
-import sigiriyaSquareImg from '@/assets/images/sigiriya.jpg'
-import yalaImg from '@/assets/images/yala_leopards_safari.jpg'
-import yalaAltImg from '@/assets/images/yala.jpg'
-import nineArchImg from '@/assets/images/nine_arch.jpg'
-import nineArchBridgeImg from '@/assets/images/ella_nine_arch_bridge.jpg'
-import kandyImg from '@/assets/images/kandy_temple_lake.jpg'
-import galleImg from '@/assets/images/galle_fort_ramparts.jpg'
-import mirissaImg from '@/assets/images/mirissa.jpg'
-import vanImg from '@/assets/images/van.jpg'
+import teaImg from '@/assets/images/ceylon_tea_highlands.jpg';
+import sigiriyaImg from '@/assets/images/sigiriya_hero_bg.jpg';
+import sigiriyaSquareImg from '@/assets/images/sigiriya.jpg';
+import yalaImg from '@/assets/images/yala_leopards_safari.jpg';
+import yalaAltImg from '@/assets/images/yala.jpg';
+import nineArchImg from '@/assets/images/nine_arch.jpg';
+import nineArchBridgeImg from '@/assets/images/ella_nine_arch_bridge.jpg';
+import kandyImg from '@/assets/images/kandy_temple_lake.jpg';
+import galleImg from '@/assets/images/galle_fort_ramparts.jpg';
+import mirissaImg from '@/assets/images/mirissa.jpg';
+import vanImg from '@/assets/images/van.jpg';
 
 import type {
   TourPackage,
@@ -18,7 +18,7 @@ import type {
   TourReview,
   VehicleCompatibilityType,
   TourQuickMetrics,
-} from '@/types/tour'
+} from '@/types/tour';
 
 export type {
   TourPackage,
@@ -28,14 +28,15 @@ export type {
   TourReview,
   VehicleCompatibilityType,
   TourQuickMetrics,
-}
+};
 
 export const TOURS_DATA: TourPackage[] = [
   {
     id: 'cultural-triangle-sigiriya-kandy',
     aliasIds: ['tour-1'],
     title: 'The Ceylon Tea Mist & Cultural Highlands',
-    subtitle: 'Explore Ancient UNESCO Kingdoms, Royal Temples, Mist-Kissed Tea Estates & Iconic Railways',
+    subtitle:
+      'Explore Ancient UNESCO Kingdoms, Royal Temples, Mist-Kissed Tea Estates & Iconic Railways',
     category: 'cultural',
     categoryLabel: 'Highlands & Colonial Heritage',
     badge: 'Signature',
@@ -55,7 +56,7 @@ export const TOURS_DATA: TourPackage[] = [
       'Sacred evening blessing ceremony at Kandy Temple of the Tooth Relic',
       'Iconic observation-class scenic train journey through Ceylon Tea Country',
       'High tea at historic colonial tea plantation bungalow & factory tour',
-      'Guided walk along Ella Nine Arch Bridge & Little Adam\'s Peak summit trek',
+      "Guided walk along Ella Nine Arch Bridge & Little Adam's Peak summit trek",
     ],
     included: [
       'Private Luxury Executive Van / SUV with dedicated licensed Tourist Driver Guide',
@@ -73,7 +74,15 @@ export const TOURS_DATA: TourPackage[] = [
       'Personal expenses, tips for chauffeur & room stewards',
       'Optional hot air balloon ride or zip-lining in Ella',
     ],
-    routeWaypoints: ['Colombo BIA Airport', 'Sigiriya & Dambulla', 'Royal Kandy', 'Nuwara Eliya', 'Ella Highlands', 'Galle Fort', 'Colombo BIA'],
+    routeWaypoints: [
+      'Colombo BIA Airport',
+      'Sigiriya & Dambulla',
+      'Royal Kandy',
+      'Nuwara Eliya',
+      'Ella Highlands',
+      'Galle Fort',
+      'Colombo BIA',
+    ],
     quickMetrics: {
       pace: 'Leisurely & Immersive',
       groupType: '100% Private Chauffeured',
@@ -87,34 +96,68 @@ export const TOURS_DATA: TourPackage[] = [
         day: 1,
         title: 'Arrival in Colombo & Scenic Transfer to Sigiriya',
         subtitle: 'Golden Cave Temples & Tropical Welcome',
-        description: 'Warmly greeted by your private chauffeur guide at Colombo Bandaranaike International Airport (CMB). Enjoy a comfortable transfer through lush countryside towards Dambulla.',
+        description:
+          'Warmly greeted by your private chauffeur guide at Colombo Bandaranaike International Airport (CMB). Enjoy a comfortable transfer through lush countryside towards Dambulla.',
         driveInfo: '148 km · ~3.5 hrs drive in private luxury AC vehicle',
         meals: ['Dinner'],
         accommodation: 'Heritance Kandalama / Amaya Lake Dambulla',
         image: sigiriyaImg,
-        activities: ['Airport luxury pick-up', 'Dambulla Cave Temple visit', 'Welcome dinner at lakefront resort'],
+        activities: [
+          'Airport luxury pick-up',
+          'Dambulla Cave Temple visit',
+          'Welcome dinner at lakefront resort',
+        ],
       },
       {
         day: 2,
         title: 'Sigiriya Lion Rock Fortress & Village Culinary Safari',
         subtitle: '5th-Century Royal Fortress & Traditional Ceylon Feast',
-        description: 'Ascend the iconic UNESCO-listed Sigiriya Lion Rock Fortress in the cool morning air to marvel at ancient frescoes and panoramic jungle views.',
+        description:
+          'Ascend the iconic UNESCO-listed Sigiriya Lion Rock Fortress in the cool morning air to marvel at ancient frescoes and panoramic jungle views.',
         driveInfo: '35 km · Local sightseeing drive',
         meals: ['Breakfast', 'Lunch', 'Dinner'],
         accommodation: 'Heritance Kandalama / Hotel Sigiriya',
         image: sigiriyaSquareImg,
-        activities: ['Sigiriya Lion Rock climb', 'Mirror Wall & Frescoes viewing', 'Traditional village lunch'],
+        activities: [
+          'Sigiriya Lion Rock climb',
+          'Mirror Wall & Frescoes viewing',
+          'Traditional village lunch',
+        ],
       },
     ],
     hotels: [
-      { name: 'Heritance Kandalama', location: 'Dambulla', stars: 5, category: 'Eco-Luxury Forest Resort', image: sigiriyaImg },
-      { name: 'Heritance Tea Factory', location: 'Nuwara Eliya', stars: 5, category: 'Historic Colonial Heritage Hotel', image: teaImg },
+      {
+        name: 'Heritance Kandalama',
+        location: 'Dambulla',
+        stars: 5,
+        category: 'Eco-Luxury Forest Resort',
+        image: sigiriyaImg,
+      },
+      {
+        name: 'Heritance Tea Factory',
+        location: 'Nuwara Eliya',
+        stars: 5,
+        category: 'Historic Colonial Heritage Hotel',
+        image: teaImg,
+      },
     ],
     faqs: [
-      { question: 'Is the vehicle private for just our travel group?', answer: 'Yes! All Wayfarer tours are 100% private with dedicated vehicle and licensed chauffeur.' },
+      {
+        question: 'Is the vehicle private for just our travel group?',
+        answer:
+          'Yes! All Wayfarer tours are 100% private with dedicated vehicle and licensed chauffeur.',
+      },
     ],
     reviews: [
-      { id: 'rev-1', author: 'Eleanor & Marcus Vance', country: 'United Kingdom', date: 'August 2026', rating: 5, title: 'An absolute masterpiece of a tour!', comment: 'Our chauffeur Nalin was incredible.' },
+      {
+        id: 'rev-1',
+        author: 'Eleanor & Marcus Vance',
+        country: 'United Kingdom',
+        date: 'August 2026',
+        rating: 5,
+        title: 'An absolute masterpiece of a tour!',
+        comment: 'Our chauffeur Nalin was incredible.',
+      },
     ],
   },
   {
@@ -186,7 +229,14 @@ export const TOURS_DATA: TourPackage[] = [
     ],
     included: ['Private AC vehicle', '7 Nights luxury stay', 'Yala permits & safari jeeps'],
     excluded: ['International airfare'],
-    routeWaypoints: ['Colombo BIA', 'Udawalawe', 'Yala Safari', 'Mirissa Beach', 'Galle Fort', 'Bentota'],
+    routeWaypoints: [
+      'Colombo BIA',
+      'Udawalawe',
+      'Yala Safari',
+      'Mirissa Beach',
+      'Galle Fort',
+      'Bentota',
+    ],
     quickMetrics: {
       pace: 'Leisurely & Thrilling',
       groupType: 'Private Chauffeured',
@@ -242,7 +292,8 @@ export const TOURS_DATA: TourPackage[] = [
     id: 'colombo-kandy-galle-day-tour',
     aliasIds: ['tour-5'],
     title: 'Kandy Sacred Temple & Spice Gardens Day Escape',
-    subtitle: 'A Quick Day Journey to Sacred Tooth Temple, Royal Botanical Gardens & Scenic Tea Hills',
+    subtitle:
+      'A Quick Day Journey to Sacred Tooth Temple, Royal Botanical Gardens & Scenic Tea Hills',
     category: 'cultural',
     categoryLabel: 'Cultural Heritage',
     badge: 'Day Tour',
@@ -256,7 +307,11 @@ export const TOURS_DATA: TourPackage[] = [
     image: kandyImg,
     galleryImages: [kandyImg, teaImg, vanImg],
     overview: `Perfect single-day excursion from Colombo or airport to the royal city of Kandy.`,
-    highlights: ['Visit Sacred Tooth Relic Temple', 'Walk in Royal Botanical Gardens', 'Spice Garden Tour'],
+    highlights: [
+      'Visit Sacred Tooth Relic Temple',
+      'Walk in Royal Botanical Gardens',
+      'Spice Garden Tour',
+    ],
     included: ['Private AC Sedan/SUV transfer', 'Driver allowance & fuel', 'Temple permits'],
     excluded: ['Personal meals'],
     routeWaypoints: ['Colombo', 'Matale Spice Garden', 'Kandy Temple', 'Colombo'],
@@ -291,8 +346,16 @@ export const TOURS_DATA: TourPackage[] = [
     image: mirissaImg,
     galleryImages: [mirissaImg, galleImg, vanImg],
     overview: `Crafted for newlyweds seeking privacy and coastal elegance. Includes romantic beach dining and private yachting.`,
-    highlights: ['Private beachside candlelit seafood dinner', 'Couples Ayurvedic spa package', 'Private sunset sailboat cruise'],
-    included: ['Luxury private vehicle', '5 Nights 5-Star ocean suite stay', 'All meals & spa session'],
+    highlights: [
+      'Private beachside candlelit seafood dinner',
+      'Couples Ayurvedic spa package',
+      'Private sunset sailboat cruise',
+    ],
+    included: [
+      'Luxury private vehicle',
+      '5 Nights 5-Star ocean suite stay',
+      'All meals & spa session',
+    ],
     excluded: ['Flights'],
     routeWaypoints: ['Colombo BIA', 'Bentota Beach', 'Mirissa', 'Galle Fort', 'Colombo BIA'],
     quickMetrics: {
@@ -326,7 +389,11 @@ export const TOURS_DATA: TourPackage[] = [
     image: sigiriyaSquareImg,
     galleryImages: [sigiriyaSquareImg, sigiriyaImg, vanImg],
     overview: `Experience the crown jewels of Sri Lanka’s ancient Cultural Triangle in a seamless single day.`,
-    highlights: ['Guided climb of Sigiriya Lion Rock', 'Dambulla Cave Temple Murals', 'Traditional Ceylon lunch'],
+    highlights: [
+      'Guided climb of Sigiriya Lion Rock',
+      'Dambulla Cave Temple Murals',
+      'Traditional Ceylon lunch',
+    ],
     included: ['Private AC vehicle & driver', 'All entrance tickets', 'Buffet lunch'],
     excluded: ['Tipping'],
     routeWaypoints: ['Colombo/Negombo', 'Dambulla Caves', 'Sigiriya Rock', 'Colombo/Negombo'],
@@ -361,8 +428,16 @@ export const TOURS_DATA: TourPackage[] = [
     image: nineArchBridgeImg,
     galleryImages: [nineArchBridgeImg, teaImg, nineArchImg],
     overview: `Immense yourself in the cool air and rolling tea gardens of Central Sri Lanka. Includes the world-famous train voyage.`,
-    highlights: ['Observation class train from Kandy to Ella', 'Nine Arch Bridge photo stop', 'Tea factory tasting session'],
-    included: ['Private transfer + reserved train seats', '2 Nights boutique hotel stay', 'Daily breakfasts'],
+    highlights: [
+      'Observation class train from Kandy to Ella',
+      'Nine Arch Bridge photo stop',
+      'Tea factory tasting session',
+    ],
+    included: [
+      'Private transfer + reserved train seats',
+      '2 Nights boutique hotel stay',
+      'Daily breakfasts',
+    ],
     excluded: ['Visas & flights'],
     routeWaypoints: ['Kandy', 'Nuwara Eliya', 'Ella'],
     quickMetrics: {
@@ -396,10 +471,27 @@ export const TOURS_DATA: TourPackage[] = [
     image: vanImg,
     galleryImages: [vanImg, sigiriyaImg, kandyImg, yalaImg, mirissaImg],
     overview: `The complete 10-day Sri Lankan itinerary tailored for families with kids and groups desiring space and comfort.`,
-    highlights: ['Pinnawala Elephant river bath', 'Sigiriya Rock & Kandy Temple', 'Yala 4x4 safari jeep', 'Bentota beach relaxation'],
-    included: ['Spacious Executive Van or Mini-Coach', '9 Nights 4-Star Family Suite stays', 'All entry permits'],
+    highlights: [
+      'Pinnawala Elephant river bath',
+      'Sigiriya Rock & Kandy Temple',
+      'Yala 4x4 safari jeep',
+      'Bentota beach relaxation',
+    ],
+    included: [
+      'Spacious Executive Van or Mini-Coach',
+      '9 Nights 4-Star Family Suite stays',
+      'All entry permits',
+    ],
     excluded: ['International flights'],
-    routeWaypoints: ['Colombo BIA', 'Sigiriya', 'Kandy', 'Nuwara Eliya', 'Yala', 'Bentota', 'Colombo BIA'],
+    routeWaypoints: [
+      'Colombo BIA',
+      'Sigiriya',
+      'Kandy',
+      'Nuwara Eliya',
+      'Yala',
+      'Bentota',
+      'Colombo BIA',
+    ],
     quickMetrics: {
       pace: 'Family Friendly Pace',
       groupType: 'Private Family Group',
@@ -431,8 +523,16 @@ export const TOURS_DATA: TourPackage[] = [
     image: nineArchImg,
     galleryImages: [nineArchImg, teaImg],
     overview: `Venture off the beaten track into the untouched Knuckles Wilderness Sanctuary with experienced trekking guides.`,
-    highlights: ['Guided cloud forest trek in Knuckles Range', 'Swim in natural mountain waterfall pools', 'Traditional village lunch'],
-    included: ['4x4 SUV transfer & trekking guide', '2 Nights eco-lodge stay', 'All meals during trek'],
+    highlights: [
+      'Guided cloud forest trek in Knuckles Range',
+      'Swim in natural mountain waterfall pools',
+      'Traditional village lunch',
+    ],
+    included: [
+      '4x4 SUV transfer & trekking guide',
+      '2 Nights eco-lodge stay',
+      'All meals during trek',
+    ],
     excluded: ['Personal hiking gear'],
     routeWaypoints: ['Kandy', 'Knuckles Range', 'Ella'],
     quickMetrics: {
@@ -452,7 +552,8 @@ export const TOURS_DATA: TourPackage[] = [
     id: 'sinharaja-rainforest-eco-expedition',
     aliasIds: ['tour-11'],
     title: 'Sinharaja UNESCO Rainforest Eco Expedition',
-    subtitle: 'Discover Endemic Bird Species, Giant Trees & Tropical Flora in Sri Lanka\'s Last Virgin Jungle',
+    subtitle:
+      "Discover Endemic Bird Species, Giant Trees & Tropical Flora in Sri Lanka's Last Virgin Jungle",
     category: 'wildlife',
     categoryLabel: 'Eco Wilderness',
     badge: 'Eco Tour',
@@ -466,8 +567,15 @@ export const TOURS_DATA: TourPackage[] = [
     image: yalaAltImg,
     galleryImages: [yalaAltImg, galleImg],
     overview: `Immerse yourself in Sinharaja Forest Reserve, a biodiversity hotspot brimming with endemic wildlife.`,
-    highlights: ['Guided rainforest walking safari with resident naturalist', 'Spotted endemic birds & amphibians'],
-    included: ['Private AC vehicle', '1 Night eco-lodge stay', 'Park entry & naturalist guide fees'],
+    highlights: [
+      'Guided rainforest walking safari with resident naturalist',
+      'Spotted endemic birds & amphibians',
+    ],
+    included: [
+      'Private AC vehicle',
+      '1 Night eco-lodge stay',
+      'Park entry & naturalist guide fees',
+    ],
     excluded: ['Tipping'],
     routeWaypoints: ['Colombo/Galle', 'Sinharaja Reserve', 'Colombo/Galle'],
     quickMetrics: {
@@ -501,8 +609,16 @@ export const TOURS_DATA: TourPackage[] = [
     image: galleImg,
     galleryImages: [galleImg, mirissaImg, vanImg],
     overview: `Explore Sri Lanka’s iconic southern coastline in a single day, including Dutch colonial heritage and palm beaches.`,
-    highlights: ['Guided walking tour of Galle Dutch Fort', 'Photograph traditional Koggala stilt fishermen', 'Kosgoda Sea Turtle Hatchery visit'],
-    included: ['Private AC Sedan/SUV with driver', 'All entrance tickets', 'Expressway tolls & water'],
+    highlights: [
+      'Guided walking tour of Galle Dutch Fort',
+      'Photograph traditional Koggala stilt fishermen',
+      'Kosgoda Sea Turtle Hatchery visit',
+    ],
+    included: [
+      'Private AC Sedan/SUV with driver',
+      'All entrance tickets',
+      'Expressway tolls & water',
+    ],
     excluded: ['Lunch'],
     routeWaypoints: ['Colombo/Bentota', 'Galle Fort', 'Mirissa', 'Colombo/Bentota'],
     quickMetrics: {
@@ -522,7 +638,8 @@ export const TOURS_DATA: TourPackage[] = [
     id: 'royal-kingdoms-heritage-grand-tour',
     aliasIds: ['tour-13'],
     title: 'The Royal Kingdoms & Sacred Heritage Grand Tour',
-    subtitle: 'Comprehensive 12-Day Voyage across Anuradhapura, Polonnaruwa, Sigiriya, Kandy & Yala',
+    subtitle:
+      'Comprehensive 12-Day Voyage across Anuradhapura, Polonnaruwa, Sigiriya, Kandy & Yala',
     category: 'luxury',
     categoryLabel: 'Signature Grand',
     badge: 'Signature Grand',
@@ -536,10 +653,30 @@ export const TOURS_DATA: TourPackage[] = [
     image: sigiriyaImg,
     galleryImages: [sigiriyaImg, kandyImg, teaImg, yalaImg, galleImg],
     overview: `The definitive luxury expedition across all major UNESCO heritage sites, wildlife national parks, and beaches in Sri Lanka.`,
-    highlights: ['Ancient kingdoms of Anuradhapura & Polonnaruwa', 'Sigiriya Rock & Tooth Temple', 'Luxury train ride & Yala safari', 'Galle Fort stay'],
-    included: ['Private Luxury Chauffeur SUV / Van', '11 Nights stay in 5-Star Luxury Estates', 'All entry fees & train tickets'],
+    highlights: [
+      'Ancient kingdoms of Anuradhapura & Polonnaruwa',
+      'Sigiriya Rock & Tooth Temple',
+      'Luxury train ride & Yala safari',
+      'Galle Fort stay',
+    ],
+    included: [
+      'Private Luxury Chauffeur SUV / Van',
+      '11 Nights stay in 5-Star Luxury Estates',
+      'All entry fees & train tickets',
+    ],
     excluded: ['International flights'],
-    routeWaypoints: ['Colombo BIA', 'Anuradhapura', 'Sigiriya', 'Polonnaruwa', 'Kandy', 'Nuwara Eliya', 'Ella', 'Yala', 'Galle', 'Colombo BIA'],
+    routeWaypoints: [
+      'Colombo BIA',
+      'Anuradhapura',
+      'Sigiriya',
+      'Polonnaruwa',
+      'Kandy',
+      'Nuwara Eliya',
+      'Ella',
+      'Yala',
+      'Galle',
+      'Colombo BIA',
+    ],
     quickMetrics: {
       pace: 'Luxury Grand Odyssey',
       groupType: 'Private Chauffeured',
@@ -571,8 +708,16 @@ export const TOURS_DATA: TourPackage[] = [
     image: mirissaImg,
     galleryImages: [mirissaImg, galleImg, vanImg],
     overview: `Unwind on Bentota’s golden sands with thrilling water sports, boat safaris, and beachside relaxation.`,
-    highlights: ['Madu River mangrove boat safari', 'Jet ski & banana boat session in Bentota Lagoon', 'Kosgoda Turtle Conservation visit'],
-    included: ['Private AC vehicle & driver', '3 Nights in 4-Star Beach Resort', 'Watersports voucher'],
+    highlights: [
+      'Madu River mangrove boat safari',
+      'Jet ski & banana boat session in Bentota Lagoon',
+      'Kosgoda Turtle Conservation visit',
+    ],
+    included: [
+      'Private AC vehicle & driver',
+      '3 Nights in 4-Star Beach Resort',
+      'Watersports voucher',
+    ],
     excluded: ['Flights & personal expenses'],
     routeWaypoints: ['Colombo BIA', 'Bentota Lagoon', 'Galle Fort', 'Colombo BIA'],
     quickMetrics: {
@@ -588,12 +733,14 @@ export const TOURS_DATA: TourPackage[] = [
     faqs: [],
     reviews: [],
   },
-]
+];
 
 export const getTourById = (id: string): TourPackage | undefined => {
-  if (!id) return undefined
-  const cleanedId = id.trim().toLowerCase()
+  if (!id) return undefined;
+  const cleanedId = id.trim().toLowerCase();
   return TOURS_DATA.find(
-    (t) => t.id.toLowerCase() === cleanedId || (t.aliasIds && t.aliasIds.some((alias) => alias.toLowerCase() === cleanedId))
-  )
-}
+    (t) =>
+      t.id.toLowerCase() === cleanedId ||
+      (t.aliasIds && t.aliasIds.some((alias) => alias.toLowerCase() === cleanedId)),
+  );
+};

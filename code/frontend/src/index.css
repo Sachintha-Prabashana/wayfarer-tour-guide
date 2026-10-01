@@ -1,24 +1,29 @@
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
-@import "tailwindcss";
+@import 'tailwindcss';
 
 :root {
-  --color-wayfarer-primary: #8069BF;
-  --color-wayfarer-primary-dark: #6752A5;
-  --color-wayfarer-secondary: #7C7296;
-  --color-wayfarer-tertiary: #C9A74D;
-  --color-wayfarer-neutral: #79767D;
-  --color-wayfarer-bg: #F4F3F7;
-  --color-wayfarer-card: #FFFFFF;
-  --color-wayfarer-dark: #1F1B26;
+  --color-wayfarer-primary: #8069bf;
+  --color-wayfarer-primary-dark: #6752a5;
+  --color-wayfarer-secondary: #7c7296;
+  --color-wayfarer-tertiary: #c9a74d;
+  --color-wayfarer-neutral: #79767d;
+  --color-wayfarer-bg: #f4f3f7;
+  --color-wayfarer-card: #ffffff;
+  --color-wayfarer-dark: #1f1b26;
 }
 
 @layer base {
   body {
     font-family: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
-    background-color: #F4F3F7;
-    color: #1F1B26;
+    background-color: #f4f3f7;
+    color: #1f1b26;
   }
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: 'Inter', 'Outfit', system-ui, sans-serif;
   }
 }
@@ -28,23 +33,49 @@
 }
 
 /* Wayfarer Brand Custom Utility Classes */
-.bg-wayfarer-primary { background-color: #8069BF; }
-.text-wayfarer-primary { color: #8069BF; }
-.border-wayfarer-primary { border-color: #8069BF; }
+.bg-wayfarer-primary {
+  background-color: #8069bf;
+}
+.text-wayfarer-primary {
+  color: #8069bf;
+}
+.border-wayfarer-primary {
+  border-color: #8069bf;
+}
 
-.bg-wayfarer-secondary { background-color: #7C7296; }
-.text-wayfarer-secondary { color: #7C7296; }
-.border-wayfarer-secondary { border-color: #7C7296; }
+.bg-wayfarer-secondary {
+  background-color: #7c7296;
+}
+.text-wayfarer-secondary {
+  color: #7c7296;
+}
+.border-wayfarer-secondary {
+  border-color: #7c7296;
+}
 
-.bg-wayfarer-tertiary { background-color: #C9A74D; }
-.text-wayfarer-tertiary { color: #C9A74D; }
-.border-wayfarer-tertiary { border-color: #C9A74D; }
+.bg-wayfarer-tertiary {
+  background-color: #c9a74d;
+}
+.text-wayfarer-tertiary {
+  color: #c9a74d;
+}
+.border-wayfarer-tertiary {
+  border-color: #c9a74d;
+}
 
-.bg-wayfarer-neutral { background-color: #79767D; }
-.text-wayfarer-neutral { color: #79767D; }
-.border-wayfarer-neutral { border-color: #79767D; }
+.bg-wayfarer-neutral {
+  background-color: #79767d;
+}
+.text-wayfarer-neutral {
+  color: #79767d;
+}
+.border-wayfarer-neutral {
+  border-color: #79767d;
+}
 
-.bg-wayfarer-bg { background-color: #F4F3F7; }
+.bg-wayfarer-bg {
+  background-color: #f4f3f7;
+}
 
 /* Custom Glassmorphism & Card Styles */
 .glass-panel {
@@ -70,14 +101,14 @@
   width: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #F4F3F7;
+  background: #f4f3f7;
 }
 ::-webkit-scrollbar-thumb {
-  background: #7C7296;
+  background: #7c7296;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #8069BF;
+  background: #8069bf;
 }
 
 /* Cinematic Ken Burns Effect */

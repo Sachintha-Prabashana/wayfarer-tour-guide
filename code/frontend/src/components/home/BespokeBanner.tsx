@@ -1,14 +1,13 @@
-import React from 'react'
-import { Link } from 'react-router-dom'
-import { PUBLIC_ROUTES } from '@/routes/routePaths'
-import { Pencil, ShieldCheck } from 'lucide-react'
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { PUBLIC_ROUTES } from '@/routes/routePaths';
+import { Pencil, ShieldCheck } from 'lucide-react';
 
 export const BespokeBanner: React.FC = () => {
   return (
     <section id="bespoke" className="bg-[#faf7fc] py-16 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
         <div className="relative rounded-3xl overflow-hidden shadow-2xl shadow-purple-950/10 min-h-[380px] sm:min-h-[420px] flex items-center">
-          
           {/* Background Image */}
           <img
             src="/images/bespoke_banner_bg.jpg"
@@ -22,7 +21,6 @@ export const BespokeBanner: React.FC = () => {
 
           {/* Content Box */}
           <div className="relative z-10 p-8 sm:p-14 lg:p-16 space-y-6 max-w-3xl">
-            
             {/* Top Gold Badge */}
             <div>
               <span className="inline-block px-3.5 py-1.5 rounded-md bg-[#3a301d]/90 border border-[#8a7238]/60 text-[#e0bd58] text-[11px] font-extrabold uppercase tracking-wider shadow-sm">
@@ -32,12 +30,14 @@ export const BespokeBanner: React.FC = () => {
 
             {/* Main Headline */}
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-[1.15]">
-              Don’t see your ideal trip?<br className="hidden sm:inline" /> Let us build it for you.
+              Don’t see your ideal trip?
+              <br className="hidden sm:inline" /> Let us build it for you.
             </h2>
 
             {/* Paragraph */}
             <p className="text-slate-300 text-sm sm:text-base leading-relaxed max-w-xl">
-              Tell us your travel dates, preferred pace, must-see spots, and culinary cravings. Our local team will curate a unique day-by-day itinerary tailored to you within 24 hours.
+              Tell us your travel dates, preferred pace, must-see spots, and culinary cravings. Our
+              local team will curate a unique day-by-day itinerary tailored to you within 24 hours.
             </p>
 
             {/* Action Row */}
@@ -54,11 +54,9 @@ export const BespokeBanner: React.FC = () => {
                 <span>Zero booking pressure • Free revisions</span>
               </div>
             </div>
-
           </div>
-
         </div>
       </div>
     </section>
-  )
-}
+  );
+};

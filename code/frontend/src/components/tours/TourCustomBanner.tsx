@@ -1,19 +1,17 @@
-import React from 'react'
-import { Link } from 'react-router-dom'
-import { Sparkles, ArrowRight, SlidersHorizontal, Compass } from 'lucide-react'
-import { PUBLIC_ROUTES } from '@/routes/routePaths'
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { Sparkles, ArrowRight, SlidersHorizontal, Compass } from 'lucide-react';
+import { PUBLIC_ROUTES } from '@/routes/routePaths';
 
 export const TourCustomBanner: React.FC = () => {
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-14">
       <div className="relative rounded-3xl bg-gradient-to-r from-[#2a1b4e] via-[#412875] to-[#1e1338] p-8 sm:p-12 text-white overflow-hidden shadow-2xl border border-[#8069bf]/30">
-        
         {/* Background Glowing Accents */}
         <div className="absolute right-0 bottom-0 w-96 h-96 bg-[#ca9e48]/15 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -left-10 -top-10 w-72 h-72 bg-[#8069bf]/25 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8 text-center lg:text-left">
-          
           <div className="space-y-4 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#ca9e48]/20 border border-[#ca9e48]/40 text-[#e6bf65] text-xs font-bold uppercase tracking-wider shadow-xs">
               <Sparkles className="w-3.5 h-3.5 text-[#ca9e48]" />
@@ -25,7 +23,9 @@ export const TourCustomBanner: React.FC = () => {
             </h2>
 
             <p className="text-purple-100/90 text-sm sm:text-base font-light leading-relaxed">
-              Design a 100% custom Sri Lanka itinerary tailored to your exact budget, preferred pace, vehicle style, and dream destinations. Our travel specialists will craft every detail for you.
+              Design a 100% custom Sri Lanka itinerary tailored to your exact budget, preferred
+              pace, vehicle style, and dream destinations. Our travel specialists will craft every
+              detail for you.
             </p>
           </div>
 
@@ -48,10 +48,8 @@ export const TourCustomBanner: React.FC = () => {
               <span>Talk to Travel Specialist</span>
             </Link>
           </div>
-
         </div>
-
       </div>
     </section>
-  )
-}
+  );
+};

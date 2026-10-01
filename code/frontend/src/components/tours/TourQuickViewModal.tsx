@@ -1,23 +1,22 @@
-import React from 'react'
-import { X, Clock, Star, CheckCircle, ShieldCheck, ArrowRight } from 'lucide-react'
-import type { TourPackage } from '@/data/toursData'
-import { Link } from 'react-router-dom'
-import { PUBLIC_ROUTES } from '@/routes/routePaths'
-import { useCurrency } from '@/hooks/useCurrency'
+import React from 'react';
+import { X, Clock, Star, CheckCircle, ShieldCheck, ArrowRight } from 'lucide-react';
+import type { TourPackage } from '@/data/toursData';
+import { Link } from 'react-router-dom';
+import { PUBLIC_ROUTES } from '@/routes/routePaths';
+import { useCurrency } from '@/hooks/useCurrency';
 
 interface TourQuickViewModalProps {
-  tour: TourPackage | null
-  onClose: () => void
+  tour: TourPackage | null;
+  onClose: () => void;
 }
 
 export const TourQuickViewModal: React.FC<TourQuickViewModalProps> = ({ tour, onClose }) => {
-  const { formatPrice } = useCurrency()
-  if (!tour) return null
+  const { formatPrice } = useCurrency();
+  if (!tour) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-950/80 backdrop-blur-md animate-fade-in">
       <div className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-[#171c19] border border-stone-800 rounded-3xl shadow-2xl text-slate-100">
-        
         {/* Close Button */}
         <button
           onClick={onClose}
@@ -28,34 +27,28 @@ export const TourQuickViewModal: React.FC<TourQuickViewModalProps> = ({ tour, on
 
         {/* Modal Header Hero */}
         <div className="relative h-64 sm:h-80 w-full overflow-hidden rounded-t-3xl">
-          <img
-            src={tour.image}
-            alt={tour.title}
-            className="w-full h-full object-cover"
-          />
+          <img src={tour.image} alt={tour.title} className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#171c19] via-[#171c19]/40 to-transparent" />
-          
+
           <div className="absolute bottom-6 left-6 right-6 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#c59e4b]/20 text-[#e0bd58] border border-[#c59e4b]/40 backdrop-blur-md capitalize">
                 {tour.category} Tour
               </span>
               <span className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-950/60 text-slate-300 border border-slate-700/60 flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5 text-[#c59e4b]" /> {tour.durationDays} Days / {tour.durationDays - 1} Nights
+                <Clock className="w-3.5 h-3.5 text-[#c59e4b]" /> {tour.durationDays} Days /{' '}
+                {tour.durationDays - 1} Nights
               </span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">
               {tour.title}
             </h2>
-            <p className="text-slate-300 text-sm max-w-2xl">
-              {tour.subtitle}
-            </p>
+            <p className="text-slate-300 text-sm max-w-2xl">{tour.subtitle}</p>
           </div>
         </div>
 
         {/* Modal Body */}
         <div className="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
-          
           {/* Main Info */}
           <div className="lg:col-span-2 space-y-6">
             <div>
@@ -64,7 +57,10 @@ export const TourQuickViewModal: React.FC<TourQuickViewModalProps> = ({ tour, on
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {tour.highlights.map((highlight, idx) => (
-                  <div key={idx} className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-950/60 border border-stone-800/80 text-xs text-slate-300">
+                  <div
+                    key={idx}
+                    className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-950/60 border border-stone-800/80 text-xs text-slate-300"
+                  >
                     <CheckCircle className="w-4 h-4 text-[#c59e4b] shrink-0 mt-0.5" />
                     <span>{highlight}</span>
                   </div>
@@ -73,10 +69,15 @@ export const TourQuickViewModal: React.FC<TourQuickViewModalProps> = ({ tour, on
             </div>
 
             <div>
-              <h3 className="text-lg font-bold text-slate-100 mb-3">Day-by-Day Itinerary Preview</h3>
+              <h3 className="text-lg font-bold text-slate-100 mb-3">
+                Day-by-Day Itinerary Preview
+              </h3>
               <div className="space-y-3">
                 {tour.itinerary.map((dayItem) => (
-                  <div key={dayItem.day} className="p-3.5 rounded-xl bg-slate-950/50 border border-stone-800/60 flex gap-3.5">
+                  <div
+                    key={dayItem.day}
+                    className="p-3.5 rounded-xl bg-slate-950/50 border border-stone-800/60 flex gap-3.5"
+                  >
                     <div className="w-8 h-8 rounded-lg bg-[#c59e4b]/15 border border-[#c59e4b]/30 text-[#e0bd58] font-bold text-xs flex items-center justify-center shrink-0">
                       D{dayItem.day}
                     </div>
@@ -95,8 +96,12 @@ export const TourQuickViewModal: React.FC<TourQuickViewModalProps> = ({ tour, on
             <div className="p-6 rounded-2xl bg-slate-950 border border-stone-800 space-y-5">
               <div className="flex items-baseline justify-between border-b border-stone-800/80 pb-4">
                 <div>
-                  <span className="text-xs text-slate-400 block uppercase font-medium">Starting From</span>
-                  <span className="text-2xl sm:text-3xl font-extrabold text-[#e0bd58]">{formatPrice(tour.priceUSD)}</span>
+                  <span className="text-xs text-slate-400 block uppercase font-medium">
+                    Starting From
+                  </span>
+                  <span className="text-2xl sm:text-3xl font-extrabold text-[#e0bd58]">
+                    {formatPrice(tour.priceUSD)}
+                  </span>
                   <span className="text-xs text-slate-400"> / Person</span>
                 </div>
                 <div className="text-right">
@@ -126,10 +131,8 @@ export const TourQuickViewModal: React.FC<TourQuickViewModalProps> = ({ tour, on
               </Link>
             </div>
           </div>
-
         </div>
-
       </div>
     </div>
-  )
-}
+  );
+};

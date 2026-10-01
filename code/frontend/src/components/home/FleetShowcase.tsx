@@ -1,17 +1,16 @@
-import React from 'react'
-import { FLEET_DATA } from '@/data/fleetData'
-import { Luggage, ArrowRight } from 'lucide-react'
-import { Link } from 'react-router-dom'
-import { buildFleetDetailPath } from '@/routes/routePaths'
-import { useCurrency } from '@/hooks/useCurrency'
+import React from 'react';
+import { FLEET_DATA } from '@/data/fleetData';
+import { Luggage, ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { buildFleetDetailPath } from '@/routes/routePaths';
+import { useCurrency } from '@/hooks/useCurrency';
 
 export const FleetShowcase: React.FC = () => {
-  const { formatPrice } = useCurrency()
+  const { formatPrice } = useCurrency();
 
   return (
     <section id="fleet" className="bg-[#faf7fc] py-20 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto space-y-12">
-        
         {/* Header Section */}
         <div className="text-center space-y-4 max-w-3xl mx-auto">
           <div className="text-xs font-bold uppercase tracking-widest text-[#58448c]">
@@ -21,7 +20,8 @@ export const FleetShowcase: React.FC = () => {
             Travel in Absolute Comfort
           </h2>
           <p className="text-[#5d586c] text-sm sm:text-base leading-relaxed max-w-2xl mx-auto">
-            Every Wayfarer journey includes our verified, English-speaking driver-guides, fully insured modern vehicles, complimentary bottled water, and mobile Wi-Fi onboard.
+            Every Wayfarer journey includes our verified, English-speaking driver-guides, fully
+            insured modern vehicles, complimentary bottled water, and mobile Wi-Fi onboard.
           </p>
         </div>
 
@@ -42,7 +42,7 @@ export const FleetShowcase: React.FC = () => {
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                     loading="lazy"
                   />
-                  
+
                   {/* Top-Left Capacity Badge */}
                   <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md text-slate-800 text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm border border-white/50 flex items-center gap-1.5">
                     <span>{vehicle.guestBadge}</span>
@@ -50,13 +50,15 @@ export const FleetShowcase: React.FC = () => {
 
                   {/* Top-Right Daily Rate */}
                   <div className="absolute top-3 right-3 bg-slate-900/85 backdrop-blur-md border border-slate-700/80 text-[#e0bd58] text-xs font-extrabold px-3 py-1.5 rounded-lg shadow-md">
-                    {formatPrice(vehicle.pricePerDayUSD)} <span className="text-[10px] text-slate-300 font-normal">/ day</span>
+                    {formatPrice(vehicle.pricePerDayUSD)}{' '}
+                    <span className="text-[10px] text-slate-300 font-normal">/ day</span>
                   </div>
 
                   {/* Hover Overlay Hint */}
                   <div className="absolute inset-0 bg-slate-950/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                     <span className="bg-white/90 backdrop-blur-md text-[#1c1924] font-bold text-xs px-4 py-2 rounded-xl shadow-lg flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-transform">
-                      Explore Vehicle Specs & Pricing <ArrowRight className="w-3.5 h-3.5 text-[#ca9e48]" />
+                      Explore Vehicle Specs & Pricing{' '}
+                      <ArrowRight className="w-3.5 h-3.5 text-[#ca9e48]" />
                     </span>
                   </div>
                 </div>
@@ -92,12 +94,10 @@ export const FleetShowcase: React.FC = () => {
                   <Luggage className="w-3.5 h-3.5 text-[#ca9e48]" /> {vehicle.luggageCount} bags max
                 </span>
               </div>
-
             </Link>
           ))}
         </div>
-
       </div>
     </section>
-  )
-}
+  );
+};

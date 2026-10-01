@@ -62,7 +62,8 @@ export const TourAdminTable: React.FC<TourAdminTableProps> = ({
         <div>
           <h3 className="text-base font-bold text-[#1F1B26]">No Tour Packages Found</h3>
           <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-            No tour packages match your active search or filter criteria. Try clearing filters or create a new package.
+            No tour packages match your active search or filter criteria. Try clearing filters or
+            create a new package.
           </p>
         </div>
       </div>
@@ -88,7 +89,8 @@ export const TourAdminTable: React.FC<TourAdminTableProps> = ({
           <tbody className="divide-y divide-slate-100 text-xs">
             {tours.map((tour) => {
               const isPublished = tour.isPublished !== false;
-              const nights = tour.durationNights || (tour.durationDays > 1 ? tour.durationDays - 1 : 1);
+              const nights =
+                tour.durationNights || (tour.durationDays > 1 ? tour.durationDays - 1 : 1);
 
               return (
                 <tr
@@ -132,7 +134,8 @@ export const TourAdminTable: React.FC<TourAdminTableProps> = ({
                     <div className="space-y-1">
                       <span
                         className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold border capitalize ${
-                          CATEGORY_COLORS[tour.category] || 'bg-slate-100 text-slate-700 border-slate-300'
+                          CATEGORY_COLORS[tour.category] ||
+                          'bg-slate-100 text-slate-700 border-slate-300'
                         }`}
                       >
                         {tour.categoryLabel || tour.category}
@@ -151,7 +154,9 @@ export const TourAdminTable: React.FC<TourAdminTableProps> = ({
                     <div className="space-y-1">
                       <div className="inline-flex items-center gap-1 text-slate-800 font-bold text-xs bg-slate-100 px-2 py-0.5 rounded-md">
                         <Clock className="w-3.5 h-3.5 text-[#8069BF]" />
-                        <span>{tour.durationDays} Days / {nights} Nights</span>
+                        <span>
+                          {tour.durationDays} Days / {nights} Nights
+                        </span>
                       </div>
                       {tour.destinations && tour.destinations.length > 0 && (
                         <div className="flex items-center gap-1 text-[10px] text-slate-500 line-clamp-1 max-w-[200px]">
@@ -184,7 +189,11 @@ export const TourAdminTable: React.FC<TourAdminTableProps> = ({
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100'
                           : 'bg-amber-50 text-amber-700 border-amber-300 hover:bg-amber-100'
                       }`}
-                      title={isPublished ? 'Click to unpublish (hide from guests)' : 'Click to publish live'}
+                      title={
+                        isPublished
+                          ? 'Click to unpublish (hide from guests)'
+                          : 'Click to publish live'
+                      }
                     >
                       {isPublished ? (
                         <>
@@ -210,7 +219,11 @@ export const TourAdminTable: React.FC<TourAdminTableProps> = ({
                           ? 'bg-[#C9A74D]/15 text-[#A68832] border-[#C9A74D]/40 hover:bg-[#C9A74D]/25'
                           : 'bg-slate-50 text-slate-300 border-slate-200 hover:text-slate-500 hover:bg-slate-100'
                       }`}
-                      title={tour.featured ? 'Featured on Home/Spotlight' : 'Click to spotlight as Signature Tour'}
+                      title={
+                        tour.featured
+                          ? 'Featured on Home/Spotlight'
+                          : 'Click to spotlight as Signature Tour'
+                      }
                     >
                       <Sparkles className="w-4 h-4" />
                     </button>
@@ -239,7 +252,10 @@ export const TourAdminTable: React.FC<TourAdminTableProps> = ({
                             <MoreVertical className="w-4 h-4" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-44 text-xs font-semibold rounded-2xl p-1.5 shadow-xl">
+                        <DropdownMenuContent
+                          align="end"
+                          className="w-44 text-xs font-semibold rounded-2xl p-1.5 shadow-xl"
+                        >
                           <DropdownMenuItem
                             onClick={() => navigate(buildAdminTourEditPath(tour.id))}
                             className="flex items-center gap-2 cursor-pointer py-2 rounded-xl"
@@ -325,7 +341,9 @@ export const TourAdminTable: React.FC<TourAdminTableProps> = ({
 
                   <div className="text-[11px] text-slate-500 flex items-center gap-1">
                     <Clock className="w-3 h-3 text-[#8069BF]" />
-                    <span>{tour.durationDays}D / {nights}N</span>
+                    <span>
+                      {tour.durationDays}D / {nights}N
+                    </span>
                     <span className="text-slate-300">•</span>
                     <MapPin className="w-3 h-3 text-amber-500" />
                     <span className="truncate">{tour.destinations?.slice(0, 3).join(', ')}</span>

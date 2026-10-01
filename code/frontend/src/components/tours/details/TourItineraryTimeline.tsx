@@ -1,28 +1,28 @@
-import React, { useState } from 'react'
-import { Calendar, ChevronDown, ChevronUp, Utensils, Hotel, Car, Check } from 'lucide-react'
-import type { ItineraryDay } from '@/data/toursData'
+import React, { useState } from 'react';
+import { Calendar, ChevronDown, ChevronUp, Utensils, Hotel, Car, Check } from 'lucide-react';
+import type { ItineraryDay } from '@/data/toursData';
 
 interface TourItineraryTimelineProps {
-  itinerary: ItineraryDay[]
+  itinerary: ItineraryDay[];
 }
 
 export const TourItineraryTimeline: React.FC<TourItineraryTimelineProps> = ({ itinerary }) => {
   // Track open day accordions (default open day 1 & 2)
-  const [openDays, setOpenDays] = useState<number[]>([1, 2])
+  const [openDays, setOpenDays] = useState<number[]>([1, 2]);
 
   const toggleDay = (dayNum: number) => {
     setOpenDays((prev) =>
-      prev.includes(dayNum) ? prev.filter((d) => d !== dayNum) : [...prev, dayNum]
-    )
-  }
+      prev.includes(dayNum) ? prev.filter((d) => d !== dayNum) : [...prev, dayNum],
+    );
+  };
 
   const expandAll = () => {
-    setOpenDays(itinerary.map((d) => d.day))
-  }
+    setOpenDays(itinerary.map((d) => d.day));
+  };
 
   const collapseAll = () => {
-    setOpenDays([])
-  }
+    setOpenDays([]);
+  };
 
   return (
     <div className="space-y-6 p-6 sm:p-8 rounded-3xl bg-white border border-[#ece6d9] shadow-xs">
@@ -60,13 +60,15 @@ export const TourItineraryTimeline: React.FC<TourItineraryTimelineProps> = ({ it
       {/* Days Timeline Accordion List */}
       <div className="space-y-4">
         {itinerary.map((dayItem) => {
-          const isOpen = openDays.includes(dayItem.day)
+          const isOpen = openDays.includes(dayItem.day);
 
           return (
             <div
               key={dayItem.day}
               className={`rounded-2xl border transition-all duration-300 overflow-hidden ${
-                isOpen ? 'border-[#8069bf]/40 shadow-sm bg-white' : 'border-slate-200/80 bg-[#faf8f5]/60 hover:border-slate-300'
+                isOpen
+                  ? 'border-[#8069bf]/40 shadow-sm bg-white'
+                  : 'border-slate-200/80 bg-[#faf8f5]/60 hover:border-slate-300'
               }`}
             >
               {/* Accordion Header */}
@@ -177,9 +179,9 @@ export const TourItineraryTimeline: React.FC<TourItineraryTimelineProps> = ({ it
                 </div>
               )}
             </div>
-          )
+          );
         })}
       </div>
     </div>
-  )
-}
+  );
+};

@@ -1,23 +1,22 @@
-import React from 'react'
-import { Sparkles, ChevronRight, Check } from 'lucide-react'
-import { useItineraryStore } from '@/stores/itineraryStore'
-import { Step01TravelDetails } from './Step01TravelDetails'
-import { Step02DestinationsVehicle } from './Step02DestinationsVehicle'
-import { Step03YourDetails } from './Step03YourDetails'
-import { LiveOverviewSidebar } from './LiveOverviewSidebar'
+import React from 'react';
+import { Sparkles, ChevronRight, Check } from 'lucide-react';
+import { useItineraryStore } from '@/stores/itineraryStore';
+import { Step01TravelDetails } from './Step01TravelDetails';
+import { Step02DestinationsVehicle } from './Step02DestinationsVehicle';
+import { Step03YourDetails } from './Step03YourDetails';
+import { LiveOverviewSidebar } from './LiveOverviewSidebar';
 
 export const CustomTourPlanner: React.FC = () => {
-  const { currentStep, setCurrentStep } = useItineraryStore()
+  const { currentStep, setCurrentStep } = useItineraryStore();
 
   const steps = [
     { number: 1, label: 'STEP 01', title: 'Travel Details' },
     { number: 2, label: 'STEP 02', title: 'Destinations & Vehicle' },
     { number: 3, label: 'STEP 03', title: 'Your Details' },
-  ]
+  ];
 
   return (
     <div className="py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10">
-      
       {/* Top Header Section matching Image 1 */}
       <div className="space-y-4 max-w-3xl">
         {/* Gold Pill Tag */}
@@ -33,7 +32,8 @@ export const CustomTourPlanner: React.FC = () => {
 
         {/* Subtitle */}
         <p className="text-[#79767D] text-sm sm:text-base leading-relaxed max-w-2xl">
-          Tell us what you're looking for and we'll design an authentic, private route around your pacing, passions, and stay preferences.
+          Tell us what you're looking for and we'll design an authentic, private route around your
+          pacing, passions, and stay preferences.
         </p>
       </div>
 
@@ -41,8 +41,8 @@ export const CustomTourPlanner: React.FC = () => {
       <div className="bg-white rounded-3xl p-4 sm:p-6 border border-[#7C7296]/20 shadow-sm">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {steps.map((st, idx) => {
-            const isActive = currentStep === st.number
-            const isCompleted = currentStep > st.number
+            const isActive = currentStep === st.number;
+            const isCompleted = currentStep > st.number;
             return (
               <div key={st.number} className="flex items-center gap-3">
                 <button
@@ -60,8 +60,8 @@ export const CustomTourPlanner: React.FC = () => {
                       isActive
                         ? 'bg-[#8069BF] text-white shadow-md'
                         : isCompleted
-                        ? 'bg-[#C9A74D] text-[#1F1B26]'
-                        : 'bg-[#F4F3F7] border border-[#7C7296]/30 text-[#7C7296]'
+                          ? 'bg-[#C9A74D] text-[#1F1B26]'
+                          : 'bg-[#F4F3F7] border border-[#7C7296]/30 text-[#7C7296]'
                     }`}
                   >
                     {isCompleted ? <Check className="w-5 h-5 stroke-[3]" /> : st.number}
@@ -69,14 +69,18 @@ export const CustomTourPlanner: React.FC = () => {
 
                   {/* Step Titles */}
                   <div className="min-w-0">
-                    <p className={`text-[10px] font-bold uppercase tracking-wider ${
-                      isActive ? 'text-[#8069BF]' : 'text-[#7C7296]'
-                    }`}>
+                    <p
+                      className={`text-[10px] font-bold uppercase tracking-wider ${
+                        isActive ? 'text-[#8069BF]' : 'text-[#7C7296]'
+                      }`}
+                    >
                       {st.label}
                     </p>
-                    <p className={`text-xs font-extrabold truncate ${
-                      isActive ? 'text-[#1F1B26]' : 'text-[#79767D]'
-                    }`}>
+                    <p
+                      className={`text-xs font-extrabold truncate ${
+                        isActive ? 'text-[#1F1B26]' : 'text-[#79767D]'
+                      }`}
+                    >
                       {st.title}
                     </p>
                   </div>
@@ -87,7 +91,7 @@ export const CustomTourPlanner: React.FC = () => {
                   <ChevronRight className="w-4 h-4 text-stone-300 hidden md:block shrink-0" />
                 )}
               </div>
-            )
+            );
           })}
         </div>
       </div>
@@ -106,7 +110,6 @@ export const CustomTourPlanner: React.FC = () => {
           <LiveOverviewSidebar />
         </div>
       </div>
-
     </div>
-  )
-}
+  );
+};

@@ -1,13 +1,6 @@
-import React from 'react'
-import { 
-  Car, 
-  Trash2, 
-  MessageSquare, 
-  ShieldCheck, 
-  Award, 
-  Headphones,
-} from 'lucide-react'
-import { useItineraryStore, VEHICLE_OPTIONS } from '@/stores/itineraryStore'
+import React from 'react';
+import { Car, Trash2, MessageSquare, ShieldCheck, Award, Headphones } from 'lucide-react';
+import { useItineraryStore, VEHICLE_OPTIONS } from '@/stores/itineraryStore';
 
 export const LiveOverviewSidebar: React.FC = () => {
   const {
@@ -19,29 +12,27 @@ export const LiveOverviewSidebar: React.FC = () => {
     getCalculatedDays,
     getFormattedDateRange,
     getRouteCategoryDistribution,
-  } = useItineraryStore()
+  } = useItineraryStore();
 
-  const days = getCalculatedDays()
-  const nights = Math.max(1, days - 1)
-  const dateRangeStr = getFormattedDateRange()
-  const distribution = getRouteCategoryDistribution()
+  const days = getCalculatedDays();
+  const nights = Math.max(1, days - 1);
+  const dateRangeStr = getFormattedDateRange();
+  const distribution = getRouteCategoryDistribution();
 
-  const currentVehicleObj = VEHICLE_OPTIONS.find((v) => v.id === selectedVehicle) || VEHICLE_OPTIONS[0]
+  const currentVehicleObj =
+    VEHICLE_OPTIONS.find((v) => v.id === selectedVehicle) || VEHICLE_OPTIONS[0];
 
   return (
     <div className="space-y-6">
       {/* Main Sidebar Card */}
       <div className="bg-white rounded-3xl p-6 border border-[#7C7296]/20 shadow-md space-y-6 relative overflow-hidden">
-        
         {/* Header */}
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-[11px] font-bold text-[#7C7296] uppercase tracking-wider">
             <span>Live Overview</span>
             <span className="w-2 h-2 rounded-full bg-[#C9A74D] animate-pulse" />
           </div>
-          <h2 className="text-xl font-bold text-[#1F1B26] tracking-tight">
-            Your Curated Journey
-          </h2>
+          <h2 className="text-xl font-bold text-[#1F1B26] tracking-tight">Your Curated Journey</h2>
         </div>
 
         {/* Stats Panel */}
@@ -89,9 +80,7 @@ export const LiveOverviewSidebar: React.FC = () => {
                     <span className="w-4 h-4 rounded-full bg-[#C9A74D]/20 text-[#C9A74D] border border-[#C9A74D]/40 text-[10px] font-extrabold flex items-center justify-center shrink-0">
                       {idx + 1}
                     </span>
-                    <span className="text-xs font-medium text-[#1F1B26] truncate">
-                      {stop.name}
-                    </span>
+                    <span className="text-xs font-medium text-[#1F1B26] truncate">{stop.name}</span>
                   </div>
                   <button
                     onClick={() => removeStop(stop.id)}
@@ -117,9 +106,7 @@ export const LiveOverviewSidebar: React.FC = () => {
             </div>
             <div className="space-y-0.5 text-xs">
               <p className="font-bold text-[#1F1B26]">{currentVehicleObj.title}</p>
-              <p className="text-[11px] text-[#7C7296] font-medium">
-                {currentVehicleObj.subtitle}
-              </p>
+              <p className="text-[11px] text-[#7C7296] font-medium">{currentVehicleObj.subtitle}</p>
             </div>
           </div>
         </div>
@@ -192,7 +179,6 @@ export const LiveOverviewSidebar: React.FC = () => {
             <span>WhatsApp Concierge (+94 11 234 5678)</span>
           </a>
         </div>
-
       </div>
 
       {/* Trust Badges Footer */}
@@ -211,5 +197,5 @@ export const LiveOverviewSidebar: React.FC = () => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};

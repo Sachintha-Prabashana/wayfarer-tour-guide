@@ -28,10 +28,7 @@ const PRESET_BADGES = [
   'Family Choice',
 ];
 
-export const GeneralPricingForm: React.FC<GeneralPricingFormProps> = ({
-  formData,
-  onChange,
-}) => {
+export const GeneralPricingForm: React.FC<GeneralPricingFormProps> = ({ formData, onChange }) => {
   const handleDaysChange = (days: number) => {
     const validDays = Math.max(1, days);
     const defaultNights = validDays > 1 ? validDays - 1 : 1;
@@ -111,7 +108,9 @@ export const GeneralPricingForm: React.FC<GeneralPricingFormProps> = ({
               onChange={(e) =>
                 onChange({
                   category: e.target.value as TourCategory,
-                  categoryLabel: CATEGORIES.find((c) => c.value === e.target.value)?.label.split(' (')[0],
+                  categoryLabel: CATEGORIES.find((c) => c.value === e.target.value)?.label.split(
+                    ' (',
+                  )[0],
                 })
               }
               className="w-full text-xs sm:text-sm font-semibold bg-slate-50/70 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#8069BF]/20 focus:border-[#8069BF]"
@@ -126,9 +125,7 @@ export const GeneralPricingForm: React.FC<GeneralPricingFormProps> = ({
 
           {/* Badge */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-slate-700">
-              Promotional Badge
-            </label>
+            <label className="block text-xs font-bold text-slate-700">Promotional Badge</label>
             <div className="flex gap-2">
               <Input
                 value={formData.badge || ''}
@@ -227,14 +224,18 @@ export const GeneralPricingForm: React.FC<GeneralPricingFormProps> = ({
 
           {/* Duration Nights */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-slate-700">
-              Duration (Nights)
-            </label>
+            <label className="block text-xs font-bold text-slate-700">Duration (Nights)</label>
             <Input
               type="number"
               min="0"
               max="60"
-              value={formData.durationNights !== undefined ? formData.durationNights : (formData.durationDays > 1 ? formData.durationDays - 1 : 1)}
+              value={
+                formData.durationNights !== undefined
+                  ? formData.durationNights
+                  : formData.durationDays > 1
+                    ? formData.durationDays - 1
+                    : 1
+              }
               onChange={(e) => onChange({ durationNights: Number(e.target.value) || 0 })}
               className="text-sm font-bold rounded-xl bg-slate-50/70 focus:bg-white"
             />
@@ -242,9 +243,7 @@ export const GeneralPricingForm: React.FC<GeneralPricingFormProps> = ({
 
           {/* Rating */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-slate-700">
-              Customer Rating
-            </label>
+            <label className="block text-xs font-bold text-slate-700">Customer Rating</label>
             <Input
               type="number"
               min="1.0"
@@ -270,7 +269,9 @@ export const GeneralPricingForm: React.FC<GeneralPricingFormProps> = ({
           >
             <div>
               <div className="text-xs font-extrabold font-outfit">
-                {formData.isPublished !== false ? '🟢 Published (Visible to Public)' : '🟡 Draft (Hidden from Public)'}
+                {formData.isPublished !== false
+                  ? '🟢 Published (Visible to Public)'
+                  : '🟡 Draft (Hidden from Public)'}
               </div>
               <div className="text-[11px] text-slate-600 mt-0.5">
                 {formData.isPublished !== false
@@ -303,7 +304,9 @@ export const GeneralPricingForm: React.FC<GeneralPricingFormProps> = ({
             <div>
               <div className="text-xs font-extrabold font-outfit flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-[#C9A74D]" />
-                <span>{formData.featured ? 'Featured Signature Tour' : 'Standard Catalog Tour'}</span>
+                <span>
+                  {formData.featured ? 'Featured Signature Tour' : 'Standard Catalog Tour'}
+                </span>
               </div>
               <div className="text-[11px] text-slate-500 mt-0.5">
                 Spotlight on Homepage hero recommendations.
@@ -352,7 +355,9 @@ export const GeneralPricingForm: React.FC<GeneralPricingFormProps> = ({
           </div>
 
           <div className="space-y-1">
-            <label className="block text-[11px] font-bold text-slate-600">Group Compatibility</label>
+            <label className="block text-[11px] font-bold text-slate-600">
+              Group Compatibility
+            </label>
             <Input
               value={formData.quickMetrics?.groupType || ''}
               onChange={(e) => handleMetricsChange('groupType', e.target.value)}
@@ -362,7 +367,9 @@ export const GeneralPricingForm: React.FC<GeneralPricingFormProps> = ({
           </div>
 
           <div className="space-y-1">
-            <label className="block text-[11px] font-bold text-slate-600">Accommodations Standard</label>
+            <label className="block text-[11px] font-bold text-slate-600">
+              Accommodations Standard
+            </label>
             <Input
               value={formData.quickMetrics?.accommodations || ''}
               onChange={(e) => handleMetricsChange('accommodations', e.target.value)}
@@ -382,7 +389,9 @@ export const GeneralPricingForm: React.FC<GeneralPricingFormProps> = ({
           </div>
 
           <div className="space-y-1">
-            <label className="block text-[11px] font-bold text-slate-600">Approx Total Driving Distance</label>
+            <label className="block text-[11px] font-bold text-slate-600">
+              Approx Total Driving Distance
+            </label>
             <Input
               value={formData.quickMetrics?.totalDistance || ''}
               onChange={(e) => handleMetricsChange('totalDistance', e.target.value)}
@@ -392,7 +401,9 @@ export const GeneralPricingForm: React.FC<GeneralPricingFormProps> = ({
           </div>
 
           <div className="space-y-1">
-            <label className="block text-[11px] font-bold text-slate-600">Guide & Chauffeur Language</label>
+            <label className="block text-[11px] font-bold text-slate-600">
+              Guide & Chauffeur Language
+            </label>
             <Input
               value={formData.quickMetrics?.language || ''}
               onChange={(e) => handleMetricsChange('language', e.target.value)}

@@ -46,14 +46,12 @@ const PRESET_LIBRARY = [
   { label: 'Private Executive Tourist Van', src: vanImg, tag: 'Fleet Transport' },
 ];
 
-export const MediaGalleryManager: React.FC<MediaGalleryManagerProps> = ({
-  formData,
-  onChange,
-}) => {
+export const MediaGalleryManager: React.FC<MediaGalleryManagerProps> = ({ formData, onChange }) => {
   const [customUrlInput, setCustomUrlInput] = useState('');
-  const gallery = formData.galleryImages && formData.galleryImages.length > 0
-    ? formData.galleryImages
-    : [formData.image].filter(Boolean);
+  const gallery =
+    formData.galleryImages && formData.galleryImages.length > 0
+      ? formData.galleryImages
+      : [formData.image].filter(Boolean);
 
   const handleAddCustomUrl = () => {
     if (!customUrlInput.trim()) return;
@@ -151,7 +149,8 @@ export const MediaGalleryManager: React.FC<MediaGalleryManagerProps> = ({
               />
             </div>
             <p className="text-[11px] text-slate-500">
-              Tip: You can also click any image in the gallery below to designate it as the primary cover.
+              Tip: You can also click any image in the gallery below to designate it as the primary
+              cover.
             </p>
           </div>
         </div>
@@ -209,7 +208,9 @@ export const MediaGalleryManager: React.FC<MediaGalleryManagerProps> = ({
                 <div
                   key={`${imgSrc}-${idx}`}
                   className={`group relative rounded-2xl overflow-hidden bg-slate-100 border-2 transition-all shadow-2xs ${
-                    isCover ? 'border-[#C9A74D] ring-2 ring-[#C9A74D]/30' : 'border-slate-200 hover:border-slate-300'
+                    isCover
+                      ? 'border-[#C9A74D] ring-2 ring-[#C9A74D]/30'
+                      : 'border-slate-200 hover:border-slate-300'
                   }`}
                 >
                   <div className="aspect-4/3 w-full overflow-hidden">
@@ -282,7 +283,8 @@ export const MediaGalleryManager: React.FC<MediaGalleryManagerProps> = ({
           </div>
         ) : (
           <div className="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-300 text-xs text-slate-500">
-            No gallery images added yet. Click images in the Sri Lanka Landmark Preset Library below to add them.
+            No gallery images added yet. Click images in the Sri Lanka Landmark Preset Library below
+            to add them.
           </div>
         )}
       </div>

@@ -23,9 +23,7 @@ export const VehicleQuickMetrics: React.FC<VehicleQuickMetricsProps> = ({ metric
           <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#7e768a] block">
             CAPACITY
           </span>
-          <span className="text-xs font-bold text-[#1c1924]">
-            {metrics.capacity}
-          </span>
+          <span className="text-xs font-bold text-[#1c1924]">{metrics.capacity}</span>
         </div>
       </div>
 
@@ -38,9 +36,7 @@ export const VehicleQuickMetrics: React.FC<VehicleQuickMetricsProps> = ({ metric
           <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#7e768a] block">
             LUGGAGE
           </span>
-          <span className="text-xs font-bold text-[#1c1924]">
-            {metrics.luggage}
-          </span>
+          <span className="text-xs font-bold text-[#1c1924]">{metrics.luggage}</span>
         </div>
       </div>
 
@@ -53,9 +49,7 @@ export const VehicleQuickMetrics: React.FC<VehicleQuickMetricsProps> = ({ metric
           <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#7e768a] block">
             CABIN CLIMATE
           </span>
-          <span className="text-xs font-bold text-[#1c1924]">
-            {metrics.climate}
-          </span>
+          <span className="text-xs font-bold text-[#1c1924]">{metrics.climate}</span>
         </div>
       </div>
 
@@ -68,9 +62,7 @@ export const VehicleQuickMetrics: React.FC<VehicleQuickMetricsProps> = ({ metric
           <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#7e768a] block">
             CAPABILITY
           </span>
-          <span className="text-xs font-bold text-[#1c1924]">
-            {metrics.capability}
-          </span>
+          <span className="text-xs font-bold text-[#1c1924]">{metrics.capability}</span>
         </div>
       </div>
 
@@ -83,9 +75,7 @@ export const VehicleQuickMetrics: React.FC<VehicleQuickMetricsProps> = ({ metric
           <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#7e768a] block">
             SERVICE
           </span>
-          <span className="text-xs font-bold text-[#1c1924]">
-            {metrics.service}
-          </span>
+          <span className="text-xs font-bold text-[#1c1924]">{metrics.service}</span>
         </div>
       </div>
     </div>

@@ -1,44 +1,57 @@
-import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Calendar, Users, Hotel, Car, ArrowRight, ShieldCheck, PhoneCall, Sparkles, MessageCircleQuestion } from 'lucide-react'
-import type { TourPackage } from '@/data/toursData'
-import { useCurrency } from '@/hooks/useCurrency'
-import { PUBLIC_ROUTES } from '@/routes/routePaths'
-import { InquiryModal } from '@/components/inquiry/InquiryModal'
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  Calendar,
+  Users,
+  Hotel,
+  Car,
+  ArrowRight,
+  ShieldCheck,
+  PhoneCall,
+  Sparkles,
+  MessageCircleQuestion,
+} from 'lucide-react';
+import type { TourPackage } from '@/data/toursData';
+import { useCurrency } from '@/hooks/useCurrency';
+import { PUBLIC_ROUTES } from '@/routes/routePaths';
+import { InquiryModal } from '@/components/inquiry/InquiryModal';
 
 interface TourBookingWidgetProps {
-  tour: TourPackage
+  tour: TourPackage;
 }
 
 export const TourBookingWidget: React.FC<TourBookingWidgetProps> = ({ tour }) => {
-  const navigate = useNavigate()
-  const { formatPrice } = useCurrency()
+  const navigate = useNavigate();
+  const { formatPrice } = useCurrency();
 
-  const [isInquiryModalOpen, setIsInquiryModalOpen] = useState(false)
+  const [isInquiryModalOpen, setIsInquiryModalOpen] = useState(false);
 
   // Dynamic booking state
-  const [startDate, setStartDate] = useState<string>('2026-10-15')
-  const [adultsCount, setAdultsCount] = useState<number>(2)
-  const [childrenCount, setChildrenCount] = useState<number>(0)
-  const [hotelTier, setHotelTier] = useState<'luxury-5star' | 'premium-4star'>('luxury-5star')
-  const [vehicleChoice, setVehicleChoice] = useState<'kdh-van' | 'prado-suv'>('kdh-van')
+  const [startDate, setStartDate] = useState<string>('2026-10-15');
+  const [adultsCount, setAdultsCount] = useState<number>(2);
+  const [childrenCount, setChildrenCount] = useState<number>(0);
+  const [hotelTier, setHotelTier] = useState<'luxury-5star' | 'premium-4star'>('luxury-5star');
+  const [vehicleChoice, setVehicleChoice] = useState<'kdh-van' | 'prado-suv'>('kdh-van');
 
   // Calculate End Date
   const calculateEndDate = (startStr: string, days: number): string => {
-    if (!startStr) return ''
-    const start = new Date(startStr)
-    start.setDate(start.getDate() + days - 1)
-    return start.toISOString().split('T')[0]
-  }
+    if (!startStr) return '';
+    const start = new Date(startStr);
+    start.setDate(start.getDate() + days - 1);
+    return start.toISOString().split('T')[0];
+  };
 
-  const endDate = calculateEndDate(startDate, tour.durationDays)
+  const endDate = calculateEndDate(startDate, tour.durationDays);
 
   // Dynamic Total Calculation
-  const basePricePerPerson = hotelTier === 'luxury-5star' ? tour.priceUSD : Math.round(tour.priceUSD * 0.85)
-  const vehicleUpgradePerPerson = vehicleChoice === 'prado-suv' ? 85 : 0
-  const totalPricePerPersonUSD = basePricePerPerson + vehicleUpgradePerPerson
-  const totalTravelers = adultsCount + childrenCount
-  const grandTotalUSD = totalPricePerPersonUSD * adultsCount + (childrenCount > 0 ? Math.round(totalPricePerPersonUSD * 0.6) * childrenCount : 0)
+  const basePricePerPerson =
+    hotelTier === 'luxury-5star' ? tour.priceUSD : Math.round(tour.priceUSD * 0.85);
+  const vehicleUpgradePerPerson = vehicleChoice === 'prado-suv' ? 85 : 0;
+  const totalPricePerPersonUSD = basePricePerPerson + vehicleUpgradePerPerson;
+  const totalTravelers = adultsCount + childrenCount;
+  const grandTotalUSD =
+    totalPricePerPersonUSD * adultsCount +
+    (childrenCount > 0 ? Math.round(totalPricePerPersonUSD * 0.6) * childrenCount : 0);
 
   const handleBookNow = () => {
     navigate(PUBLIC_ROUTES.QUOTE_REQUEST, {
@@ -53,8 +66,8 @@ export const TourBookingWidget: React.FC<TourBookingWidgetProps> = ({ tour }) =>
         vehicleChoice,
         estimatedTotalUSD: grandTotalUSD,
       },
-    })
-  }
+    });
+  };
 
   return (
     <>
@@ -96,7 +109,9 @@ export const TourBookingWidget: React.FC<TourBookingWidgetProps> = ({ tour }) =>
                 />
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block mb-1">End Date ({tour.durationDays} Days)</span>
+                <span className="text-[10px] text-slate-400 block mb-1">
+                  End Date ({tour.durationDays} Days)
+                </span>
                 <input
                   type="date"
                   value={endDate}
@@ -218,8 +233,12 @@ export const TourBookingWidget: React.FC<TourBookingWidgetProps> = ({ tour }) =>
           {/* Dynamic Estimated Total Summary */}
           <div className="pt-4 border-t border-slate-100 space-y-2 bg-[#faf8f5] p-4 rounded-2xl border border-slate-200/80">
             <div className="flex justify-between text-xs text-slate-600">
-              <span>Estimated Package Total ({totalTravelers} guest{totalTravelers > 1 ? 's' : ''}):</span>
-              <span className="font-extrabold text-[#1F1B26] text-lg">{formatPrice(grandTotalUSD)}</span>
+              <span>
+                Estimated Package Total ({totalTravelers} guest{totalTravelers > 1 ? 's' : ''}):
+              </span>
+              <span className="font-extrabold text-[#1F1B26] text-lg">
+                {formatPrice(grandTotalUSD)}
+              </span>
             </div>
             <p className="text-[11px] text-slate-400 font-light">
               Includes all private vehicle transfers, hotels, meals & entry permits specified.
@@ -279,5 +298,5 @@ export const TourBookingWidget: React.FC<TourBookingWidgetProps> = ({ tour }) =>
         tourTitle={tour.title}
       />
     </>
-  )
-}
+  );
+};

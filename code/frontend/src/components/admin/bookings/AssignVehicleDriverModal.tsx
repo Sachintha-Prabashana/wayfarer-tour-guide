@@ -21,7 +21,7 @@ interface AssignVehicleDriverModalProps {
   onConfirmAssignment: (
     bookingId: string,
     vehicle: AssignedVehicle | null,
-    driver: ChauffeurDriver | null
+    driver: ChauffeurDriver | null,
   ) => void;
 }
 
@@ -32,14 +32,14 @@ const AssignVehicleDriverForm: React.FC<{
   onConfirmAssignment: (
     bookingId: string,
     vehicle: AssignedVehicle | null,
-    driver: ChauffeurDriver | null
+    driver: ChauffeurDriver | null,
   ) => void;
 }> = ({ booking, onClose, onConfirmAssignment }) => {
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>(
-    booking.assignedVehicle?.id || ''
+    booking.assignedVehicle?.id || '',
   );
   const [selectedDriverId, setSelectedDriverId] = useState<string>(
-    booking.assignedDriver?.id || ''
+    booking.assignedDriver?.id || '',
   );
 
   // Available vehicles mapped from FLEET_DATA
@@ -51,20 +51,18 @@ const AssignVehicleDriverForm: React.FC<{
       v.id === 'toyota-kdh'
         ? 'WP NC-4521'
         : v.id === 'land-cruiser-prado'
-        ? 'WP CAG-8902'
-        : v.id === 'mercedes-e-class'
-        ? 'WP CBA-1109'
-        : 'WP NB-7734',
+          ? 'WP CAG-8902'
+          : v.id === 'mercedes-e-class'
+            ? 'WP CBA-1109'
+            : 'WP NB-7734',
     model: v.model,
     capacityPax: v.capacityPax,
     image: v.image,
   }));
 
   const handleSave = () => {
-    const chosenVehicle =
-      availableVehicles.find((v) => v.id === selectedVehicleId) || null;
-    const chosenDriver =
-      MOCK_CHAUFFEURS.find((d) => d.id === selectedDriverId) || null;
+    const chosenVehicle = availableVehicles.find((v) => v.id === selectedVehicleId) || null;
+    const chosenDriver = MOCK_CHAUFFEURS.find((d) => d.id === selectedDriverId) || null;
 
     onConfirmAssignment(booking.id, chosenVehicle, chosenDriver);
     onClose();
@@ -80,7 +78,8 @@ const AssignVehicleDriverForm: React.FC<{
           <div>
             <DialogTitle>Vehicle & Chauffeur Assignment</DialogTitle>
             <DialogDescription>
-              Assign operational resources for Booking #{booking.referenceId} ({booking.customerName})
+              Assign operational resources for Booking #{booking.referenceId} (
+              {booking.customerName})
             </DialogDescription>
           </div>
         </div>
@@ -96,7 +95,8 @@ const AssignVehicleDriverForm: React.FC<{
             </label>
             {booking.requestedVehicleType && (
               <span className="text-[11px] text-[#7C7296]">
-                Guest requested: <strong className="text-[#8069BF]">{booking.requestedVehicleType}</strong>
+                Guest requested:{' '}
+                <strong className="text-[#8069BF]">{booking.requestedVehicleType}</strong>
               </span>
             )}
           </div>
@@ -107,9 +107,7 @@ const AssignVehicleDriverForm: React.FC<{
               return (
                 <div
                   key={vehicle.id}
-                  onClick={() =>
-                    setSelectedVehicleId(isSelected ? '' : vehicle.id)
-                  }
+                  onClick={() => setSelectedVehicleId(isSelected ? '' : vehicle.id)}
                   className={`p-3 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
                     isSelected
                       ? 'border-[#8069BF] bg-[#8069BF]/10 ring-2 ring-[#8069BF]/20 shadow-xs'
@@ -160,9 +158,7 @@ const AssignVehicleDriverForm: React.FC<{
               return (
                 <div
                   key={driver.id}
-                  onClick={() =>
-                    setSelectedDriverId(isSelected ? '' : driver.id)
-                  }
+                  onClick={() => setSelectedDriverId(isSelected ? '' : driver.id)}
                   className={`p-3 rounded-xl border transition-all cursor-pointer flex gap-3 ${
                     isSelected
                       ? 'border-[#8069BF] bg-[#8069BF]/10 ring-2 ring-[#8069BF]/20 shadow-xs'

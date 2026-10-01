@@ -75,18 +75,14 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
   const [globalFilter, setGlobalFilter] = useState('');
   const [activeTypeTab, setActiveTypeTab] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [sorting, setSorting] = useState<SortingState>([
-    { id: 'createdAt', desc: true },
-  ]);
+  const [sorting, setSorting] = useState<SortingState>([{ id: 'createdAt', desc: true }]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
   // Filter data by Tab and Status before feeding to TanStack Table
   const filteredData = useMemo(() => {
     return data.filter((item) => {
-      const matchesType =
-        activeTypeTab === 'all' || item.type === activeTypeTab;
-      const matchesStatus =
-        statusFilter === 'all' || item.status === statusFilter;
+      const matchesType = activeTypeTab === 'all' || item.type === activeTypeTab;
+      const matchesStatus = statusFilter === 'all' || item.status === statusFilter;
       return matchesType && matchesStatus;
     });
   }, [data, activeTypeTab, statusFilter]);
@@ -110,7 +106,8 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
           const item = row.original;
           return (
             <div className="space-y-1">
-              <span className="font-mono text-xs font-bold text-[#8069BF] hover:underline cursor-pointer block"
+              <span
+                className="font-mono text-xs font-bold text-[#8069BF] hover:underline cursor-pointer block"
                 onClick={() => onSelectBooking(item)}
               >
                 {item.referenceId}
@@ -147,9 +144,7 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
               >
                 {item.customerName}
               </div>
-              <div className="text-[11px] text-[#79767D] truncate">
-                {item.customerEmail}
-              </div>
+              <div className="text-[11px] text-[#79767D] truncate">{item.customerEmail}</div>
               <div className="text-[10px] text-slate-500 flex items-center gap-1">
                 <Phone className="w-2.5 h-2.5 text-[#8069BF]" />
                 <span>{item.customerPhone}</span>
@@ -245,8 +240,8 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
                   item.paymentStatus === 'fully_paid'
                     ? 'text-emerald-600'
                     : item.paymentStatus === 'deposit_paid'
-                    ? 'text-sky-600'
-                    : 'text-amber-600'
+                      ? 'text-sky-600'
+                      : 'text-amber-600'
                 }`}
               >
                 {item.paymentStatus.replace('_', ' ')}
@@ -323,9 +318,7 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
                         key={st}
                         onClick={() => {
                           onStatusChange(item.id, st);
-                          toast.success(
-                            `Status changed to ${st.replace('_', ' ')}`
-                          );
+                          toast.success(`Status changed to ${st.replace('_', ' ')}`);
                         }}
                         className="capitalize text-xs font-semibold"
                       >
@@ -341,7 +334,7 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
                   onClick={() => {
                     if (
                       window.confirm(
-                        `Are you sure you want to delete booking #${item.referenceId}?`
+                        `Are you sure you want to delete booking #${item.referenceId}?`,
                       )
                     ) {
                       onDeleteBooking(item.id);
@@ -359,7 +352,7 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
         },
       },
     ],
-    [formatPrice, onSelectBooking, onStatusChange, onAssignOpen, onDeleteBooking]
+    [formatPrice, onSelectBooking, onStatusChange, onAssignOpen, onDeleteBooking],
   );
 
   const table = useReactTable({
@@ -389,18 +382,11 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
       {/* Top Filter & Controls Row */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white/90 backdrop-blur-md p-4 rounded-2xl border border-slate-200/80 shadow-xs">
         {/* Tabs for Category Types */}
-        <Tabs
-          value={activeTypeTab}
-          onValueChange={setActiveTypeTab}
-          className="w-full lg:w-auto"
-        >
+        <Tabs value={activeTypeTab} onValueChange={setActiveTypeTab} className="w-full lg:w-auto">
           <TabsList className="grid grid-cols-4 w-full sm:w-auto">
-            <TabsTrigger value="all">
-              All ({data.length})
-            </TabsTrigger>
+            <TabsTrigger value="all">All ({data.length})</TabsTrigger>
             <TabsTrigger value="standard_tour">
-              Standard (
-              {data.filter((d) => d.type === 'standard_tour').length})
+              Standard ({data.filter((d) => d.type === 'standard_tour').length})
             </TabsTrigger>
             <TabsTrigger value="custom_tour">
               Custom ({data.filter((d) => d.type === 'custom_tour').length})
@@ -463,10 +449,7 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
                   <TableHead key={header.id}>
                     {header.isPlaceholder
                       ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
+                      : flexRender(header.column.columnDef.header, header.getContext())}
                   </TableHead>
                 ))}
               </TableRow>
@@ -482,20 +465,14 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext()
-                      )}
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-32 text-center text-slate-400"
-                >
+                <TableCell colSpan={columns.length} className="h-32 text-center text-slate-400">
                   No bookings found matching your search and filter criteria.
                 </TableCell>
               </TableRow>
@@ -509,16 +486,14 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
             <span>
               Showing{' '}
               <strong>
-                {table.getState().pagination.pageIndex *
-                  table.getState().pagination.pageSize +
-                  1}
+                {table.getState().pagination.pageIndex * table.getState().pagination.pageSize + 1}
               </strong>{' '}
               to{' '}
               <strong>
                 {Math.min(
                   (table.getState().pagination.pageIndex + 1) *
                     table.getState().pagination.pageSize,
-                  filteredData.length
+                  filteredData.length,
                 )}
               </strong>{' '}
               of <strong>{filteredData.length}</strong> bookings
@@ -551,8 +526,7 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
               Previous
             </Button>
             <span className="text-xs font-semibold px-2">
-              Page {table.getState().pagination.pageIndex + 1} of{' '}
-              {table.getPageCount() || 1}
+              Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount() || 1}
             </span>
             <Button
               variant="outline"

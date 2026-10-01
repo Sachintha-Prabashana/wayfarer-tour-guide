@@ -1,9 +1,9 @@
-import React from 'react'
-import { Sparkles, CheckCircle2 } from 'lucide-react'
+import React from 'react';
+import { Sparkles, CheckCircle2 } from 'lucide-react';
 
 interface TourOverviewProps {
-  overview: string
-  highlights: string[]
+  overview: string;
+  highlights: string[];
 }
 
 export const TourOverview: React.FC<TourOverviewProps> = ({ overview, highlights }) => {
@@ -44,5 +44,5 @@ export const TourOverview: React.FC<TourOverviewProps> = ({ overview, highlights
         </div>
       </div>
     </div>
-  )
-}
+  );
+};

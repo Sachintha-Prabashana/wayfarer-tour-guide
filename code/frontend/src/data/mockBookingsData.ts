@@ -26,7 +26,8 @@ export const INITIAL_MOCK_BOOKINGS: BookingItem[] = [
     pickupLocation: 'Bandaranaike International Airport (CMB)',
     dropoffLocation: 'Colombo City Hotel',
     flightNumber: 'UL 504 (Arriving 05:45 AM)',
-    specialNotes: 'Traveling with 7-year old child. Requested child booster seat and English-fluent chauffeur with cultural knowledge.',
+    specialNotes:
+      'Traveling with 7-year old child. Requested child booster seat and English-fluent chauffeur with cultural knowledge.',
     dietaryRequirements: 'Vegetarian meals for one guest.',
     quotedPriceUSD: 2450,
     depositPaidUSD: 0,
@@ -65,7 +66,8 @@ export const INITIAL_MOCK_BOOKINGS: BookingItem[] = [
     pickupLocation: 'Colombo Fort / Cinnamon Grand',
     dropoffLocation: 'Galle Fort Boutique Villa',
     flightNumber: 'AF 2108',
-    specialNotes: 'Interested in private photography leopard safari in Block 1 of Yala and Ceylon Pekoe tea factory private walkthrough.',
+    specialNotes:
+      'Interested in private photography leopard safari in Block 1 of Yala and Ceylon Pekoe tea factory private walkthrough.',
     quotedPriceUSD: 4180,
     depositPaidUSD: 0,
     paymentStatus: 'pending',
@@ -110,7 +112,8 @@ export const INITIAL_MOCK_BOOKINGS: BookingItem[] = [
     pickupLocation: 'CMB Airport',
     dropoffLocation: 'CMB Airport',
     flightNumber: 'QR 668',
-    specialNotes: 'Request German-speaking guide if available. Private catamaran whale watching trip.',
+    specialNotes:
+      'Request German-speaking guide if available. Private catamaran whale watching trip.',
     quotedPriceUSD: 1890,
     depositPaidUSD: 0,
     paymentStatus: 'pending',
@@ -154,7 +157,8 @@ export const INITIAL_MOCK_BOOKINGS: BookingItem[] = [
     pickupLocation: 'Bandaranaike International Airport (CMB)',
     dropoffLocation: 'Amanwella Tangalle',
     flightNumber: 'SQ 468',
-    specialNotes: 'Honeymoon couple + parents. Deluxe luggage compartment required. Welcome garlands requested.',
+    specialNotes:
+      'Honeymoon couple + parents. Deluxe luggage compartment required. Welcome garlands requested.',
     quotedPriceUSD: 6850,
     depositPaidUSD: 2000,
     paymentStatus: 'deposit_paid',

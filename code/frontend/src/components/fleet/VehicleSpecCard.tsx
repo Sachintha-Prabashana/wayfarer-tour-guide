@@ -30,13 +30,9 @@ export const VehicleSpecCard: React.FC<VehicleSpecCardProps> = ({ spec }) => {
         <div className="p-2 rounded-lg bg-[#faf6eb] border border-[#f0e6cf]">
           {renderIcon(spec.icon)}
         </div>
-        <h5 className="text-xs font-bold text-[#1c1924] uppercase tracking-wider">
-          {spec.title}
-        </h5>
+        <h5 className="text-xs font-bold text-[#1c1924] uppercase tracking-wider">{spec.title}</h5>
       </div>
-      <p className="text-xs text-[#5d586c] leading-relaxed pl-1">
-        {spec.subtitle}
-      </p>
+      <p className="text-xs text-[#5d586c] leading-relaxed pl-1">{spec.subtitle}</p>
     </div>
   );
 };

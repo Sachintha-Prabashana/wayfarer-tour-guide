@@ -1,18 +1,9 @@
 import React from 'react';
 import type { TourPackage } from '@/types/tour';
-import {
-  Dialog,
-  DialogContent,
-} from '@/components/ui/Dialog';
+import { Dialog, DialogContent } from '@/components/ui/Dialog';
 import { Button } from '@/components/ui/Button';
 import { useCurrency } from '@/hooks/useCurrency';
-import {
-  Clock,
-  Sparkles,
-  CheckCircle,
-  Calendar,
-  X,
-} from 'lucide-react';
+import { Clock, Sparkles, CheckCircle, Calendar, X } from 'lucide-react';
 
 interface TourLivePreviewModalProps {
   isOpen: boolean;
@@ -96,14 +87,18 @@ export const TourLivePreviewModal: React.FC<TourLivePreviewModalProps> = ({
               <div className="text-lg font-black text-[#1F1B26] font-outfit mt-0.5">
                 {formatPrice(tour.priceUSD)}
               </div>
-              <div className="text-[10px] text-slate-500 font-semibold">(${tour.priceUSD} USD / pax)</div>
+              <div className="text-[10px] text-slate-500 font-semibold">
+                (${tour.priceUSD} USD / pax)
+              </div>
             </div>
 
             <div className="p-3.5 bg-white rounded-2xl border border-slate-200 shadow-2xs">
               <div className="text-[10px] font-bold uppercase text-slate-400">Duration</div>
               <div className="text-sm font-black text-[#1F1B26] font-outfit mt-1 flex items-center gap-1">
                 <Clock className="w-4 h-4 text-[#8069BF]" />
-                <span>{tour.durationDays}D / {nights}N</span>
+                <span>
+                  {tour.durationDays}D / {nights}N
+                </span>
               </div>
             </div>
 
@@ -170,10 +165,17 @@ export const TourLivePreviewModal: React.FC<TourLivePreviewModalProps> = ({
               </h4>
               <div className="space-y-3">
                 {tour.itinerary.map((day) => (
-                  <div key={day.day} className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-1">
+                  <div
+                    key={day.day}
+                    className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-1"
+                  >
                     <div className="flex items-center justify-between">
-                      <span className="font-extrabold text-[#8069BF] font-outfit">Day {day.day}: {day.title}</span>
-                      {day.driveInfo && <span className="text-[10px] text-slate-500">{day.driveInfo}</span>}
+                      <span className="font-extrabold text-[#8069BF] font-outfit">
+                        Day {day.day}: {day.title}
+                      </span>
+                      {day.driveInfo && (
+                        <span className="text-[10px] text-slate-500">{day.driveInfo}</span>
+                      )}
                     </div>
                     <p className="text-slate-600 line-clamp-2">{day.description}</p>
                   </div>
@@ -187,9 +189,7 @@ export const TourLivePreviewModal: React.FC<TourLivePreviewModalProps> = ({
         <div className="p-4 bg-white border-t border-slate-200 flex items-center justify-between">
           <div className="text-xs text-slate-500 font-medium">
             Status:{' '}
-            <strong
-              className={tour.isPublished !== false ? 'text-emerald-600' : 'text-amber-600'}
-            >
+            <strong className={tour.isPublished !== false ? 'text-emerald-600' : 'text-amber-600'}>
               {tour.isPublished !== false ? 'Published Live' : 'Draft (Unpublished)'}
             </strong>
           </div>

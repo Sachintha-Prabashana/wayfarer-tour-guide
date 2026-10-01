@@ -24,10 +24,7 @@ interface ItineraryBuilderProps {
 
 const MEAL_OPTIONS = ['Breakfast', 'Lunch', 'Dinner', 'High Tea', 'Picnic Lunch'];
 
-export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
-  formData,
-  onChange,
-}) => {
+export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ formData, onChange }) => {
   const [expandedDay, setExpandedDay] = useState<number | null>(1);
   const [activityInputs, setActivityInputs] = useState<Record<number, string>>({});
 
@@ -52,7 +49,8 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
       day: nextDayNum,
       title: `Day ${nextDayNum}: Scenic Journey & Exploration`,
       subtitle: 'En-route Highlights & Stay',
-      description: 'Morning breakfast followed by chauffeured journey through scenic landscapes, visiting key cultural and natural landmarks.',
+      description:
+        'Morning breakfast followed by chauffeured journey through scenic landscapes, visiting key cultural and natural landmarks.',
       driveInfo: 'Approx 90 km • 2.5 Hours scenic drive',
       meals: ['Breakfast', 'Dinner'],
       accommodation: 'Curated 4★ / 5★ Luxury Boutique Resort',
@@ -92,9 +90,7 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
   const handleToggleMeal = (index: number, meal: string) => {
     const currentMeals = days[index].meals || [];
     const exists = currentMeals.includes(meal);
-    const updatedMeals = exists
-      ? currentMeals.filter((m) => m !== meal)
-      : [...currentMeals, meal];
+    const updatedMeals = exists ? currentMeals.filter((m) => m !== meal) : [...currentMeals, meal];
     handleUpdateDay(index, { meals: updatedMeals });
   };
 
@@ -126,7 +122,8 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
                 Day-by-Day Itinerary Schedule ({days.length} Days Planned)
               </h3>
               <p className="text-xs text-slate-500">
-                Detailed step-by-step program shown on the client-facing interactive itinerary timeline.
+                Detailed step-by-step program shown on the client-facing interactive itinerary
+                timeline.
               </p>
             </div>
           </div>
@@ -190,7 +187,9 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
                           {dayItem.driveInfo && (
                             <>
                               <span>•</span>
-                              <span className="text-[#8069BF] font-semibold">{dayItem.driveInfo}</span>
+                              <span className="text-[#8069BF] font-semibold">
+                                {dayItem.driveInfo}
+                              </span>
                             </>
                           )}
                         </div>
@@ -238,7 +237,11 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
                       </button>
 
                       <div className="text-slate-400 pl-1">
-                        {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                        {isExpanded ? (
+                          <ChevronUp className="w-4 h-4" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4" />
+                        )}
                       </div>
                     </div>
                   </div>
@@ -295,7 +298,9 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
                           </label>
                           <Input
                             value={dayItem.accommodation || ''}
-                            onChange={(e) => handleUpdateDay(idx, { accommodation: e.target.value })}
+                            onChange={(e) =>
+                              handleUpdateDay(idx, { accommodation: e.target.value })
+                            }
                             placeholder="e.g. Heritance Kandalama / 5★ Luxury Eco Resort"
                             className="text-xs rounded-xl"
                           />
@@ -349,7 +354,7 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
                             <Sparkles className="w-3.5 h-3.5 text-[#C9A74D]" />
                             <span>Day Activities & Sightseeing Highlights</span>
                           </label>
-                          
+
                           <div className="flex flex-wrap gap-1.5 mb-2">
                             {dayItem.activities?.map((act, actIdx) => (
                               <span

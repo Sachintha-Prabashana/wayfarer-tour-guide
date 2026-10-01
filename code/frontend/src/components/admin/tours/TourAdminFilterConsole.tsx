@@ -48,7 +48,7 @@ export const TourAdminFilterConsole: React.FC<TourAdminFilterConsoleProps> = ({
 }) => {
   const handleUpdate = <K extends keyof TourAdminFilterState>(
     field: K,
-    value: TourAdminFilterState[K]
+    value: TourAdminFilterState[K],
   ) => {
     onChange({ ...filters, [field]: value });
   };
@@ -131,7 +131,9 @@ export const TourAdminFilterConsole: React.FC<TourAdminFilterConsoleProps> = ({
           </label>
           <select
             value={filters.status}
-            onChange={(e) => handleUpdate('status', e.target.value as TourAdminFilterState['status'])}
+            onChange={(e) =>
+              handleUpdate('status', e.target.value as TourAdminFilterState['status'])
+            }
             className="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#8069BF]/20 focus:border-[#8069BF]"
           >
             <option value="all">All Statuses</option>
@@ -148,7 +150,9 @@ export const TourAdminFilterConsole: React.FC<TourAdminFilterConsoleProps> = ({
           </label>
           <select
             value={filters.duration}
-            onChange={(e) => handleUpdate('duration', e.target.value as TourAdminFilterState['duration'])}
+            onChange={(e) =>
+              handleUpdate('duration', e.target.value as TourAdminFilterState['duration'])
+            }
             className="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#8069BF]/20 focus:border-[#8069BF]"
           >
             <option value="all">Any Duration</option>
@@ -184,7 +188,9 @@ export const TourAdminFilterConsole: React.FC<TourAdminFilterConsoleProps> = ({
           </label>
           <select
             value={filters.sortBy}
-            onChange={(e) => handleUpdate('sortBy', e.target.value as TourAdminFilterState['sortBy'])}
+            onChange={(e) =>
+              handleUpdate('sortBy', e.target.value as TourAdminFilterState['sortBy'])
+            }
             className="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#8069BF]/20 focus:border-[#8069BF]"
           >
             <option value="newest">Recently Added</option>

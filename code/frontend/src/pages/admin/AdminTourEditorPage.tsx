@@ -46,7 +46,8 @@ const DEFAULT_NEW_TOUR: TourPackage = {
   isPublished: true,
   image: sigiriyaImg,
   galleryImages: [sigiriyaImg, teaImg, nineArchImg],
-  overview: 'Experience the magic of Sri Lanka on this tailor-made journey featuring UNESCO World Heritage citadels, lush misty tea hills, and luxury boutique stays with a certified private chauffeur.',
+  overview:
+    'Experience the magic of Sri Lanka on this tailor-made journey featuring UNESCO World Heritage citadels, lush misty tea hills, and luxury boutique stays with a certified private chauffeur.',
   highlights: [
     'Private luxury AC vehicle with dedicated certified tourist chauffeur guide',
     'Sunrise climb of UNESCO 5th-century Sigiriya Lion Rock Citadel',
@@ -57,10 +58,7 @@ const DEFAULT_NEW_TOUR: TourPackage = {
     'All fuel, tolls, parking, and driver allowances',
     '4 Nights stay in luxury boutique hotels with breakfast',
   ],
-  excluded: [
-    'International flights & visa fees',
-    'Personal expenses and alcoholic drinks',
-  ],
+  excluded: ['International flights & visa fees', 'Personal expenses and alcoholic drinks'],
   quickMetrics: {
     pace: 'Curated Leisure Pace',
     groupType: 'Private VIP Group',
@@ -74,7 +72,8 @@ const DEFAULT_NEW_TOUR: TourPackage = {
       day: 1,
       title: 'Day 1: Arrival in Colombo & Transfer to Sigiriya',
       subtitle: 'North Central Cultural Plains',
-      description: 'VIP meet & greet at Bandaranaike International Airport, followed by a comfortable scenic transfer to Sigiriya with optional coconut water stop.',
+      description:
+        'VIP meet & greet at Bandaranaike International Airport, followed by a comfortable scenic transfer to Sigiriya with optional coconut water stop.',
       driveInfo: '145 km • 3.5 Hours Private Drive',
       accommodation: 'Aliya Resort & Spa / Heritance Kandalama',
       meals: ['Dinner'],
@@ -84,7 +83,8 @@ const DEFAULT_NEW_TOUR: TourPackage = {
       day: 2,
       title: 'Day 2: Sunrise Lion Rock Citadel & Village Safari',
       subtitle: 'Ancient Kingdoms of Ceylon',
-      description: 'Ascend the iconic Sigiriya Rock fortress in the cool morning breeze. In the afternoon, enjoy an authentic village catamaran boat ride and traditional rice & curry.',
+      description:
+        'Ascend the iconic Sigiriya Rock fortress in the cool morning breeze. In the afternoon, enjoy an authentic village catamaran boat ride and traditional rice & curry.',
       driveInfo: '30 km Local Sightseeing',
       accommodation: 'Aliya Resort & Spa / Heritance Kandalama',
       meals: ['Breakfast', 'Lunch', 'Dinner'],
@@ -94,9 +94,10 @@ const DEFAULT_NEW_TOUR: TourPackage = {
       day: 3,
       title: 'Day 3: Dambulla Cave Temples & Royal City of Kandy',
       subtitle: 'Sacred Hill Country Gateway',
-      description: 'Visit the Golden Rock Cave Temples in Dambulla, then journey up the winding hills to Kandy to witness the sacred evening Puja blessing at the Temple of the Tooth Relic.',
+      description:
+        'Visit the Golden Rock Cave Temples in Dambulla, then journey up the winding hills to Kandy to witness the sacred evening Puja blessing at the Temple of the Tooth Relic.',
       driveInfo: '90 km • 2.5 Hours Drive',
-      accommodation: 'Grand Kandyan Hotel / Earl\'s Regency',
+      accommodation: "Grand Kandyan Hotel / Earl's Regency",
       meals: ['Breakfast', 'Dinner'],
       activities: ['Dambulla Cave Complex', 'Spices & Herbal Garden', 'Kandy Temple of Tooth'],
     },
@@ -104,7 +105,7 @@ const DEFAULT_NEW_TOUR: TourPackage = {
 };
 
 export const AdminTourEditorPage: React.FC = () => {
-  const { id } = useParams<{ id: string }>()
+  const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const isEditing = Boolean(id && id !== 'new');
 
@@ -115,7 +116,8 @@ export const AdminTourEditorPage: React.FC = () => {
       if (existing) {
         return {
           ...existing,
-          durationNights: existing.durationNights || (existing.durationDays > 1 ? existing.durationDays - 1 : 1),
+          durationNights:
+            existing.durationNights || (existing.durationDays > 1 ? existing.durationDays - 1 : 1),
         };
       }
     }
@@ -132,7 +134,8 @@ export const AdminTourEditorPage: React.FC = () => {
       if (existing) {
         setFormData({
           ...existing,
-          durationNights: existing.durationNights || (existing.durationDays > 1 ? existing.durationDays - 1 : 1),
+          durationNights:
+            existing.durationNights || (existing.durationDays > 1 ? existing.durationDays - 1 : 1),
         });
       } else {
         toast.error(`Tour with ID "${id}" not found.`);
@@ -177,7 +180,8 @@ export const AdminTourEditorPage: React.FC = () => {
       const payload: TourPackage = {
         ...formData,
         isPublished: publishImmediately,
-        durationNights: formData.durationNights || (formData.durationDays > 1 ? formData.durationDays - 1 : 1),
+        durationNights:
+          formData.durationNights || (formData.durationDays > 1 ? formData.durationDays - 1 : 1),
       };
 
       if (isEditing && id) {

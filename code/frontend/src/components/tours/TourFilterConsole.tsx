@@ -1,24 +1,24 @@
-import React from 'react'
-import { Search, ArrowUpDown, X, Filter, Car, MapPin, DollarSign, Calendar } from 'lucide-react'
-import type { VehicleCompatibilityType } from '@/data/toursData'
-import { useCurrency } from '@/hooks/useCurrency'
+import React from 'react';
+import { Search, ArrowUpDown, X, Filter, Car, MapPin, DollarSign, Calendar } from 'lucide-react';
+import type { VehicleCompatibilityType } from '@/data/toursData';
+import { useCurrency } from '@/hooks/useCurrency';
 
 export interface FilterState {
-  searchQuery: string
-  selectedDestination: string
-  selectedDuration: string
-  selectedVehicles: VehicleCompatibilityType[]
-  selectedCategory: string
-  maxPriceUSD: number
-  sortBy: 'recommended' | 'price-asc' | 'price-desc' | 'duration-asc' | 'duration-desc'
+  searchQuery: string;
+  selectedDestination: string;
+  selectedDuration: string;
+  selectedVehicles: VehicleCompatibilityType[];
+  selectedCategory: string;
+  maxPriceUSD: number;
+  sortBy: 'recommended' | 'price-asc' | 'price-desc' | 'duration-asc' | 'duration-desc';
 }
 
 interface TourFilterConsoleProps {
-  filters: FilterState
-  onFilterChange: <K extends keyof FilterState>(key: K, value: FilterState[K]) => void
-  onResetFilters: () => void
-  hasActiveFilters: boolean
-  availableDestinations: string[]
+  filters: FilterState;
+  onFilterChange: <K extends keyof FilterState>(key: K, value: FilterState[K]) => void;
+  onResetFilters: () => void;
+  hasActiveFilters: boolean;
+  availableDestinations: string[];
 }
 
 export const TourFilterConsole: React.FC<TourFilterConsoleProps> = ({
@@ -28,7 +28,7 @@ export const TourFilterConsole: React.FC<TourFilterConsoleProps> = ({
   hasActiveFilters,
   availableDestinations,
 }) => {
-  const { formatPrice } = useCurrency()
+  const { formatPrice } = useCurrency();
 
   const categories = [
     { id: 'all', label: 'All Categories' },
@@ -39,7 +39,7 @@ export const TourFilterConsole: React.FC<TourFilterConsoleProps> = ({
     { id: 'family', label: 'Family & Group' },
     { id: 'beach', label: 'Coastal Retreat' },
     { id: 'luxury', label: 'Signature Grand' },
-  ]
+  ];
 
   const durationOptions = [
     { id: 'all', label: 'Any Duration' },
@@ -47,31 +47,32 @@ export const TourFilterConsole: React.FC<TourFilterConsoleProps> = ({
     { id: 'short', label: '2–3 Days' },
     { id: 'medium', label: '4–7 Days' },
     { id: 'long', label: '8+ Days' },
-  ]
+  ];
 
   const vehicleOptions: { id: VehicleCompatibilityType; label: string; icon: string }[] = [
     { id: 'Sedan', label: 'Sedan (1-3 Pax)', icon: '🚗' },
     { id: 'SUV', label: 'SUV (1-4 Pax)', icon: '🚙' },
     { id: 'Van', label: 'Luxury Van (1-7 Pax)', icon: '🚐' },
     { id: 'Mini-coach', label: 'Mini-Coach (8+ Pax)', icon: '🚌' },
-  ]
+  ];
 
   const toggleVehicle = (vehicle: VehicleCompatibilityType) => {
-    const current = filters.selectedVehicles
+    const current = filters.selectedVehicles;
     if (current.includes(vehicle)) {
-      onFilterChange('selectedVehicles', current.filter((v) => v !== vehicle))
+      onFilterChange(
+        'selectedVehicles',
+        current.filter((v) => v !== vehicle),
+      );
     } else {
-      onFilterChange('selectedVehicles', [...current, vehicle])
+      onFilterChange('selectedVehicles', [...current, vehicle]);
     }
-  }
+  };
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-20">
       <div className="p-5 sm:p-7 rounded-3xl bg-white border border-[#e5dfeb] shadow-xl shadow-slate-900/5 space-y-6">
-        
         {/* Top Control Bar: Search Input + Sort Dropdown */}
         <div className="flex flex-col md:flex-row items-center gap-3">
-          
           {/* Quick Search Input */}
           <div className="relative flex-1 w-full flex items-center">
             <input
@@ -126,7 +127,6 @@ export const TourFilterConsole: React.FC<TourFilterConsoleProps> = ({
               <option value="duration-desc">Duration: Long to Short</option>
             </select>
           </div>
-
         </div>
 
         {/* Categories Chips */}
@@ -137,7 +137,7 @@ export const TourFilterConsole: React.FC<TourFilterConsoleProps> = ({
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {categories.map((cat) => {
-              const isActive = filters.selectedCategory === cat.id
+              const isActive = filters.selectedCategory === cat.id;
               return (
                 <button
                   key={cat.id}
@@ -151,14 +151,13 @@ export const TourFilterConsole: React.FC<TourFilterConsoleProps> = ({
                 >
                   {cat.label}
                 </button>
-              )
+              );
             })}
           </div>
         </div>
 
         {/* Secondary Filter Grid: Duration + Vehicle Compatibility + Price Slider */}
         <div className="pt-4 border-t border-slate-100 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          
           {/* Duration Filter */}
           <div className="lg:col-span-4 space-y-2">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">
@@ -167,7 +166,7 @@ export const TourFilterConsole: React.FC<TourFilterConsoleProps> = ({
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
               {durationOptions.map((dur) => {
-                const isActive = filters.selectedDuration === dur.id
+                const isActive = filters.selectedDuration === dur.id;
                 return (
                   <button
                     key={dur.id}
@@ -181,7 +180,7 @@ export const TourFilterConsole: React.FC<TourFilterConsoleProps> = ({
                   >
                     {dur.label}
                   </button>
-                )
+                );
               })}
             </div>
           </div>
@@ -194,7 +193,7 @@ export const TourFilterConsole: React.FC<TourFilterConsoleProps> = ({
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {vehicleOptions.map((veh) => {
-                const isSelected = filters.selectedVehicles.includes(veh.id)
+                const isSelected = filters.selectedVehicles.includes(veh.id);
                 return (
                   <button
                     key={veh.id}
@@ -209,7 +208,7 @@ export const TourFilterConsole: React.FC<TourFilterConsoleProps> = ({
                     <span>{veh.icon}</span>
                     <span>{veh.label}</span>
                   </button>
-                )
+                );
               })}
             </div>
           </div>
@@ -239,7 +238,6 @@ export const TourFilterConsole: React.FC<TourFilterConsoleProps> = ({
               <span>{formatPrice(2000)}+</span>
             </div>
           </div>
-
         </div>
 
         {/* Active Filters Summary & Reset Button */}
@@ -258,8 +256,7 @@ export const TourFilterConsole: React.FC<TourFilterConsoleProps> = ({
             </button>
           </div>
         )}
-
       </div>
     </section>
-  )
-}
+  );
+};

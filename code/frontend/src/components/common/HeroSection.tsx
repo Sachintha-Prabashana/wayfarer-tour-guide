@@ -1,69 +1,69 @@
-import React, { useState, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { 
-  ChevronLeft, 
-  ChevronRight, 
-  MapPin, 
-  Compass, 
-  DollarSign, 
-  Search, 
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  ChevronLeft,
+  ChevronRight,
+  MapPin,
+  Compass,
+  DollarSign,
+  Search,
   Plane,
-  Eye
-} from 'lucide-react'
-import { HERO_SLIDES, type DestinationHotspot } from '@/data/heroSlidesData'
-import { LocationGoogleModal } from '../home/LocationGoogleModal'
-import { HeroHelicopterGeographicView } from '../home/HeroHelicopterGeographicView'
-import { PUBLIC_ROUTES } from '@/routes/routePaths'
-import { useCurrency } from '@/hooks/useCurrency'
+  Eye,
+} from 'lucide-react';
+import { HERO_SLIDES, type DestinationHotspot } from '@/data/heroSlidesData';
+import { LocationGoogleModal } from '../home/LocationGoogleModal';
+import { HeroHelicopterGeographicView } from '../home/HeroHelicopterGeographicView';
+import { PUBLIC_ROUTES } from '@/routes/routePaths';
+import { useCurrency } from '@/hooks/useCurrency';
 
 export const HeroSection: React.FC = () => {
-  const navigate = useNavigate()
-  const { currentCurrency } = useCurrency()
-  const [currentSlideIndex, setCurrentSlideIndex] = useState(0)
-  const [isHelicopterMode, setIsHelicopterMode] = useState(false)
-  const [activeHotspot, setActiveHotspot] = useState<DestinationHotspot | null>(null)
-  const [hoveredHotspot, setHoveredHotspot] = useState<DestinationHotspot | null>(null)
+  const navigate = useNavigate();
+  const { currentCurrency } = useCurrency();
+  const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
+  const [isHelicopterMode, setIsHelicopterMode] = useState(false);
+  const [activeHotspot, setActiveHotspot] = useState<DestinationHotspot | null>(null);
+  const [hoveredHotspot, setHoveredHotspot] = useState<DestinationHotspot | null>(null);
 
   // Floating search inputs
-  const [selectedRegion, setSelectedRegion] = useState('')
-  const [selectedStyle, setSelectedStyle] = useState('')
-  const [selectedBudget, setSelectedBudget] = useState('')
+  const [selectedRegion, setSelectedRegion] = useState('');
+  const [selectedStyle, setSelectedStyle] = useState('');
+  const [selectedBudget, setSelectedBudget] = useState('');
 
   // Mouse coordinates for gentle 3D parallax
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 })
-  const heroRef = useRef<HTMLDivElement | null>(null)
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const heroRef = useRef<HTMLDivElement | null>(null);
 
-  const currentSlide = HERO_SLIDES[currentSlideIndex]
-  const prevSlideIndex = (currentSlideIndex - 1 + HERO_SLIDES.length) % HERO_SLIDES.length
-  const nextSlideIndex = (currentSlideIndex + 1) % HERO_SLIDES.length
+  const currentSlide = HERO_SLIDES[currentSlideIndex];
+  const prevSlideIndex = (currentSlideIndex - 1 + HERO_SLIDES.length) % HERO_SLIDES.length;
+  const nextSlideIndex = (currentSlideIndex + 1) % HERO_SLIDES.length;
 
-  const prevSlide = HERO_SLIDES[prevSlideIndex]
-  const nextSlide = HERO_SLIDES[nextSlideIndex]
+  const prevSlide = HERO_SLIDES[prevSlideIndex];
+  const nextSlide = HERO_SLIDES[nextSlideIndex];
 
   // Auto-slide every 9 seconds if not in helicopter mode or hovering hotspot
   useEffect(() => {
-    if (isHelicopterMode || activeHotspot || hoveredHotspot) return
+    if (isHelicopterMode || activeHotspot || hoveredHotspot) return;
     const timer = setInterval(() => {
-      setCurrentSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length)
-    }, 9000)
-    return () => clearInterval(timer)
-  }, [isHelicopterMode, activeHotspot, hoveredHotspot])
+      setCurrentSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 9000);
+    return () => clearInterval(timer);
+  }, [isHelicopterMode, activeHotspot, hoveredHotspot]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!heroRef.current) return
-    const rect = heroRef.current.getBoundingClientRect()
-    const x = (e.clientX - rect.left) / rect.width - 0.5
-    const y = (e.clientY - rect.top) / rect.height - 0.5
-    setMousePos({ x, y })
-  }
+    if (!heroRef.current) return;
+    const rect = heroRef.current.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    setMousePos({ x, y });
+  };
 
   const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    navigate(PUBLIC_ROUTES.TOURS)
-  }
+    e.preventDefault();
+    navigate(PUBLIC_ROUTES.TOURS);
+  };
 
   return (
-    <div 
+    <div
       ref={heroRef}
       onMouseMove={handleMouseMove}
       className="relative min-h-[92vh] sm:min-h-screen flex flex-col justify-between overflow-hidden bg-slate-950 text-white select-none"
@@ -105,7 +105,9 @@ export const HeroSection: React.FC = () => {
           }`}
           title="Toggle 3D Helicopter Aerial Perspective"
         >
-          <Plane className={`w-3.5 h-3.5 stroke-[1.75] ${isHelicopterMode ? 'rotate-45 text-slate-950' : 'text-white'}`} />
+          <Plane
+            className={`w-3.5 h-3.5 stroke-[1.75] ${isHelicopterMode ? 'rotate-45 text-slate-950' : 'text-white'}`}
+          />
           <span>{isHelicopterMode ? 'Exit Aerial View' : 'Helicopter Aerial View'}</span>
         </button>
       </div>
@@ -113,7 +115,7 @@ export const HeroSection: React.FC = () => {
       {/* 3. Interactive Cursor Location Hotspots on Landscape */}
       <div className="absolute inset-0 z-20 pointer-events-none">
         {currentSlide.hotspots.map((hotspot) => {
-          const isHovered = hoveredHotspot?.id === hotspot.id
+          const isHovered = hoveredHotspot?.id === hotspot.id;
           return (
             <div
               key={hotspot.id}
@@ -138,20 +140,21 @@ export const HeroSection: React.FC = () => {
                       <MapPin className="w-3 h-3 stroke-[2] text-white" />
                       <span className="truncate">{hotspot.name}</span>
                     </div>
-                    <div className="text-[10px] text-slate-400 mt-0.5">{hotspot.elevation} • Click for Google Maps</div>
+                    <div className="text-[10px] text-slate-400 mt-0.5">
+                      {hotspot.elevation} • Click for Google Maps
+                    </div>
                   </div>
                 )}
               </div>
             </div>
-          )
+          );
         })}
       </div>
 
       {/* 4. Center Hero Typography (Exact Reference Style: Script + Monumental Wordmark + Mirror Reflection) */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex flex-col items-center justify-center text-center py-8 sm:py-12">
-        
         {/* Script Cursive Eyebrow */}
-        <div 
+        <div
           className="font-serif italic text-2xl sm:text-4xl lg:text-5xl text-white/95 tracking-wide drop-shadow-lg mb-[-12px] sm:mb-[-22px] z-20 select-none font-light"
           style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
         >
@@ -165,7 +168,7 @@ export const HeroSection: React.FC = () => {
           </h1>
 
           {/* Inverted Mirror Water Reflection */}
-          <div 
+          <div
             aria-hidden="true"
             className="text-6xl sm:text-8xl md:text-9xl lg:text-[140px] xl:text-[160px] font-extrabold tracking-wider uppercase text-white leading-none font-sans scale-y-[-1] pointer-events-none select-none opacity-20 filter blur-[1px] mt-[-10px] sm:mt-[-20px]"
             style={{
@@ -180,7 +183,7 @@ export const HeroSection: React.FC = () => {
         {/* Slide Numbers (01  02  03  04  05) */}
         <div className="flex items-center gap-6 text-xs sm:text-sm font-semibold tracking-widest text-white/60 mt-2 sm:mt-4 z-20">
           {HERO_SLIDES.map((slide, idx) => {
-            const isActive = idx === currentSlideIndex
+            const isActive = idx === currentSlideIndex;
             return (
               <button
                 key={slide.id}
@@ -194,15 +197,13 @@ export const HeroSection: React.FC = () => {
               >
                 {slide.number}
               </button>
-            )
+            );
           })}
         </div>
-
       </div>
 
       {/* 5. Left & Right Circular Navigation Controls (Matching Reference) */}
       <div className="absolute inset-y-0 left-4 sm:left-8 right-4 sm:right-8 z-20 flex items-center justify-between pointer-events-none">
-        
         {/* Left Circular Prev Button: ( < Kandy ) */}
         <button
           type="button"
@@ -232,21 +233,22 @@ export const HeroSection: React.FC = () => {
             <ChevronRight className="w-5 h-5 stroke-[1.75] text-white" />
           </div>
         </button>
-
       </div>
 
       {/* 6. Floating Frosted-Glass Search Console (Monochrome Outline Icons Matching Reference) */}
       <div className="relative z-20 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 w-full pb-8 sm:pb-10">
-        <form 
+        <form
           onSubmit={handleSearchSubmit}
           className="rounded-2xl sm:rounded-full bg-white/10 hover:bg-white/15 border border-white/20 backdrop-blur-xl shadow-2xl p-2 sm:p-2.5 flex flex-col md:flex-row items-center justify-between gap-2 sm:gap-4 transition-all"
         >
-          
           {/* Field 1: Destination */}
           <div className="flex-1 w-full flex items-center gap-2.5 px-4 py-2 border-b md:border-b-0 md:border-r border-white/15">
             <MapPin className="w-4 h-4 stroke-[1.5] text-white/80 shrink-0" />
             <div className="flex-1 text-left">
-              <label htmlFor="hero-dest" className="block text-[10px] uppercase font-semibold tracking-wider text-white/70">
+              <label
+                htmlFor="hero-dest"
+                className="block text-[10px] uppercase font-semibold tracking-wider text-white/70"
+              >
                 Destination
               </label>
               <select
@@ -269,7 +271,10 @@ export const HeroSection: React.FC = () => {
           <div className="flex-1 w-full flex items-center gap-2.5 px-4 py-2 border-b md:border-b-0 md:border-r border-white/15">
             <Compass className="w-4 h-4 stroke-[1.5] text-white/80 shrink-0" />
             <div className="flex-1 text-left">
-              <label htmlFor="hero-activity" className="block text-[10px] uppercase font-semibold tracking-wider text-white/70">
+              <label
+                htmlFor="hero-activity"
+                className="block text-[10px] uppercase font-semibold tracking-wider text-white/70"
+              >
                 Activities & Themes
               </label>
               <select
@@ -292,7 +297,10 @@ export const HeroSection: React.FC = () => {
           <div className="flex-1 w-full flex items-center gap-2.5 px-4 py-2">
             <DollarSign className="w-4 h-4 stroke-[1.5] text-white/80 shrink-0" />
             <div className="flex-1 text-left">
-              <label htmlFor="hero-price" className="block text-[10px] uppercase font-semibold tracking-wider text-white/70">
+              <label
+                htmlFor="hero-price"
+                className="block text-[10px] uppercase font-semibold tracking-wider text-white/70"
+              >
                 Average Price ({currentCurrency})
               </label>
               <select
@@ -317,22 +325,20 @@ export const HeroSection: React.FC = () => {
             <Search className="w-3.5 h-3.5 stroke-[2.2] text-slate-950" />
             <span>Search</span>
           </button>
-
         </form>
 
         {/* Quick Hint for Location Hotspots & Google Maps */}
         <div className="pt-3 text-center text-[11px] text-white/70 font-light flex items-center justify-center gap-2">
           <Eye className="w-3 h-3 stroke-[1.5] text-white/80" />
-          <span>Move cursor across scenery to inspect landmarks • Click pins for Google Maps satellite & 3D Earth view</span>
+          <span>
+            Move cursor across scenery to inspect landmarks • Click pins for Google Maps satellite &
+            3D Earth view
+          </span>
         </div>
       </div>
 
       {/* 7. Google Maps & Google Earth 3D Modal */}
-      <LocationGoogleModal
-        hotspot={activeHotspot}
-        onClose={() => setActiveHotspot(null)}
-      />
-
+      <LocationGoogleModal hotspot={activeHotspot} onClose={() => setActiveHotspot(null)} />
     </div>
-  )
-}
+  );
+};

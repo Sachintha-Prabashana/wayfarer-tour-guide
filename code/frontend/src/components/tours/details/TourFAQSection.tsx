@@ -1,19 +1,19 @@
-import React, { useState } from 'react'
-import { HelpCircle, ChevronDown, ChevronUp } from 'lucide-react'
-import type { TourFAQ } from '@/data/toursData'
+import React, { useState } from 'react';
+import { HelpCircle, ChevronDown, ChevronUp } from 'lucide-react';
+import type { TourFAQ } from '@/data/toursData';
 
 interface TourFAQSectionProps {
-  faqs: TourFAQ[]
+  faqs: TourFAQ[];
 }
 
 export const TourFAQSection: React.FC<TourFAQSectionProps> = ({ faqs }) => {
-  const [openIdx, setOpenIdx] = useState<number | null>(0)
+  const [openIdx, setOpenIdx] = useState<number | null>(0);
 
-  if (!faqs || faqs.length === 0) return null
+  if (!faqs || faqs.length === 0) return null;
 
   const toggle = (idx: number) => {
-    setOpenIdx(openIdx === idx ? null : idx)
-  }
+    setOpenIdx(openIdx === idx ? null : idx);
+  };
 
   return (
     <div className="space-y-6 p-6 sm:p-8 rounded-3xl bg-white border border-[#ece6d9] shadow-xs">
@@ -22,14 +22,12 @@ export const TourFAQSection: React.FC<TourFAQSectionProps> = ({ faqs }) => {
           <HelpCircle className="w-4 h-4 text-[#8069bf]" />
           <span>ESSENTIAL TRAVEL GUIDANCE</span>
         </div>
-        <h2 className="text-xl sm:text-2xl font-bold text-[#1F1B26]">
-          Frequently Asked Questions
-        </h2>
+        <h2 className="text-xl sm:text-2xl font-bold text-[#1F1B26]">Frequently Asked Questions</h2>
       </div>
 
       <div className="space-y-3">
         {faqs.map((faq, idx) => {
-          const isOpen = openIdx === idx
+          const isOpen = openIdx === idx;
 
           return (
             <div
@@ -55,9 +53,9 @@ export const TourFAQSection: React.FC<TourFAQSectionProps> = ({ faqs }) => {
                 </div>
               )}
             </div>
-          )
+          );
         })}
       </div>
     </div>
-  )
-}
+  );
+};

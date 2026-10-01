@@ -62,9 +62,7 @@ api.interceptors.response.use(
         '/auth/forgot-password',
       ];
 
-      const shouldSkip = skipUrls.some((url) =>
-        originalRequest.url?.includes(url)
-      );
+      const shouldSkip = skipUrls.some((url) => originalRequest.url?.includes(url));
 
       if (shouldSkip) {
         return Promise.reject(error);
@@ -92,7 +90,7 @@ api.interceptors.response.use(
     }
 
     return Promise.reject(error);
-  }
+  },
 );
 
 export default api;

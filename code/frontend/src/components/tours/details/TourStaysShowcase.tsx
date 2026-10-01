@@ -1,13 +1,13 @@
-import React from 'react'
-import { Hotel, Star, MapPin } from 'lucide-react'
-import type { TourHotel } from '@/data/toursData'
+import React from 'react';
+import { Hotel, Star, MapPin } from 'lucide-react';
+import type { TourHotel } from '@/data/toursData';
 
 interface TourStaysShowcaseProps {
-  hotels: TourHotel[]
+  hotels: TourHotel[];
 }
 
 export const TourStaysShowcase: React.FC<TourStaysShowcaseProps> = ({ hotels }) => {
-  if (!hotels || hotels.length === 0) return null
+  if (!hotels || hotels.length === 0) return null;
 
   return (
     <div className="space-y-6 p-6 sm:p-8 rounded-3xl bg-white border border-[#ece6d9] shadow-xs">
@@ -20,7 +20,8 @@ export const TourStaysShowcase: React.FC<TourStaysShowcaseProps> = ({ hotels }) 
           Handpicked Luxury Hotels & Boutique Estates
         </h2>
         <p className="text-xs sm:text-sm text-slate-500 font-light">
-          Enjoy restful nights in Sri Lanka's finest luxury resorts, colonial tea bungalows, and wilderness lodges.
+          Enjoy restful nights in Sri Lanka's finest luxury resorts, colonial tea bungalows, and
+          wilderness lodges.
         </p>
       </div>
 
@@ -63,5 +64,5 @@ export const TourStaysShowcase: React.FC<TourStaysShowcaseProps> = ({ hotels }) 
         ))}
       </div>
     </div>
-  )
-}
+  );
+};
