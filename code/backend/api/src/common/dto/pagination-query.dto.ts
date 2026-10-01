@@ -1,11 +1,7 @@
 import { IsOptional, IsInt, Min, Max, IsString, IsIn } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  DEFAULT_PAGE,
-  DEFAULT_PAGE_SIZE,
-  MAX_PAGE_SIZE,
-} from '../../core/config/constants.js';
+import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from '../../core/config/constants.js';
 
 export class PaginationQueryDto {
   @ApiPropertyOptional({ default: DEFAULT_PAGE, minimum: 1 })

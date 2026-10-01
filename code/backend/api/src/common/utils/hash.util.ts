@@ -10,9 +10,6 @@ export async function hashPassword(password: string): Promise<string> {
 /**
  * Compare a plain text password with a hashed password.
  */
-export async function comparePasswords(
-  plainText: string,
-  hashed: string,
-): Promise<boolean> {
+export async function comparePasswords(plainText: string, hashed: string): Promise<boolean> {
   return bcrypt.compare(plainText, hashed);
 }

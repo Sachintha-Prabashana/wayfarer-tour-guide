@@ -1,7 +1,7 @@
 export class RegisterUserResponseDto {
-    message: string;
+  message: string;
 
-    constructor(partial: Partial<RegisterUserResponseDto>) {
-        Object.assign(this, partial);
-    }
+  constructor(partial: Partial<RegisterUserResponseDto>) {
+    Object.assign(this, partial);
+  }
 }

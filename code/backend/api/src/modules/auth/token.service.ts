@@ -15,7 +15,12 @@ export class TokenService {
   /**
    * Generate both access and refresh tokens for a user session.
    */
-  async generateAuthTokens(payload: { sub: number; email: string; role: string; sessionId?: number }): Promise<AuthTokens> {
+  async generateAuthTokens(payload: {
+    sub: number;
+    email: string;
+    role: string;
+    sessionId?: number;
+  }): Promise<AuthTokens> {
     const accessSecret = this.configService.get<string>('auth.jwtSecret');
     const accessExpiration = this.configService.get<string>('auth.jwtAccessExpiration') || '15m';
     const refreshSecret = this.configService.get<string>('auth.jwtRefreshSecret');

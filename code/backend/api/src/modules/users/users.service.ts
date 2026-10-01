@@ -187,7 +187,10 @@ export class UsersService {
   /**
    * Admin: Update user active status.
    */
-  async updateUserStatus(userId: number, dto: UpdateUserStatusDto): Promise<UserProfileResponseDto> {
+  async updateUserStatus(
+    userId: number,
+    dto: UpdateUserStatusDto,
+  ): Promise<UserProfileResponseDto> {
     const user = await this.usersRepository.findById(userId);
 
     if (!user) {

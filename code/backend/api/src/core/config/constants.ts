@@ -1,9 +1,9 @@
 export enum NodeEnvMode {
-    PRODUCTION = "production",
-    DEVELOPMENT = "development",
-    STAGING = "staging",
-    TEST = "test",
-    LOCAL = "local",
+  PRODUCTION = 'production',
+  DEVELOPMENT = 'development',
+  STAGING = 'staging',
+  TEST = 'test',
+  LOCAL = 'local',
 }
 
 // System Pagination Defaults

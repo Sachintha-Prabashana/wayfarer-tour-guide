@@ -1,10 +1,4 @@
-import {
-  ExceptionFilter,
-  Catch,
-  ArgumentsHost,
-  HttpStatus,
-  Logger,
-} from '@nestjs/common';
+import { ExceptionFilter, Catch, ArgumentsHost, HttpStatus, Logger } from '@nestjs/common';
 import { Prisma } from '../../core/database/prisma/generated/client.js';
 import { Request, Response } from 'express';
 
@@ -43,10 +37,7 @@ export class PrismaClientExceptionFilter implements ExceptionFilter {
         break;
     }
 
-    this.logger.error(
-      `Prisma error [${exception.code}]: ${exception.message}`,
-      exception.stack,
-    );
+    this.logger.error(`Prisma error [${exception.code}]: ${exception.message}`, exception.stack);
 
     response.status(status).json({
       success: false,
