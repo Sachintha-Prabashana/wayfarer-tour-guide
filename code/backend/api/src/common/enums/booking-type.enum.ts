@@ -1,0 +1,5 @@
+export enum BookingType {
+  STANDARD_TOUR = 'STANDARD_TOUR',
+  CUSTOM_TOUR = 'CUSTOM_TOUR',
+  VEHICLE_ONLY = 'VEHICLE_ONLY',
+}

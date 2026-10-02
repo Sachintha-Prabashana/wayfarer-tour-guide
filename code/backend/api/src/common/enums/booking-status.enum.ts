@@ -1,4 +1,5 @@
 export enum BookingStatus {
+  NEW = 'NEW',
   PENDING = 'PENDING',
   CONFIRMED = 'CONFIRMED',
   CANCELLED = 'CANCELLED',

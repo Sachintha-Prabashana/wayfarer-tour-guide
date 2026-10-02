@@ -17,24 +17,25 @@ model User {
   email           String        @unique
   password        String
   name            String
-  role            String        @default("TOURIST")
+  role            String        @default("TOURIST") @db.VarChar(30)
   avatar          String?
   phone           String?
   bio             String?
-  isActive        Boolean       @default(true)
-  isEmailVerified Boolean       @default(false)
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  isActive        Boolean       @default(true) @map("is_active")
+  isEmailVerified Boolean       @default(false) @map("is_email_verified")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
 
   // Relationships
   sessions        UserSession[]
+  bookings        Booking[]
 
   @@map("users")
 }
 
 model UserSession {
   id               Int       @id @default(autoincrement())
-  userId           Int
+  userId           Int       @map("user_id")
   refreshTokenHash String    @unique @map("refresh_token_hash")
   ipAddress        String?   @map("ip_address")
   deviceType       String?   @map("device_type")
@@ -52,4 +53,207 @@ model UserSession {
   @@index([userId, revokedAt])
   @@index([expiresAt])
   @@map("user_sessions")
+}
+
+model Destination {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique
+  slug        String    @unique
+  description String?   @db.Text
+  imageUrl    String?   @map("image_url")
+  region      String?
+  isFeatured  Boolean   @default(false) @map("is_featured")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  // Relationships
+  tours       Tour[]
+
+  @@map("destinations")
+}
+
+model Tour {
+  id             Int          @id @default(autoincrement())
+  title          String
+  slug           String       @unique
+  description    String?      @db.Text
+  durationDays   Int          @map("duration_days")
+  durationNights Int          @default(0) @map("duration_nights")
+  basePrice      Decimal?     @map("base_price") @db.Decimal(10, 2)
+  status         String       @default("DRAFT") @db.VarChar(30)
+  destinationId  Int?         @map("destination_id")
+  imageUrl       String?      @map("image_url")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  // Relationships
+  destination    Destination? @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+  bookings       Booking[]
+
+  @@index([status])
+  @@index([destinationId])
+  @@map("tours")
+}
+
+model VehicleType {
+  id         Int       @id @default(autoincrement())
+  name       String    @unique
+  capacity   Int
+  luggageCap Int       @default(2) @map("luggage_capacity")
+  imageUrl   String?   @map("image_url")
+  isActive   Boolean   @default(true) @map("is_active")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  // Relationships
+  vehicles   Vehicle[]
+  bookings   Booking[]
+
+  @@map("vehicle_types")
+}
+
+model Partner {
+  id          Int       @id @default(autoincrement())
+  name        String
+  phone       String
+  email       String?
+  companyName String?   @map("company_name")
+  address     String?
+  isActive    Boolean   @default(true) @map("is_active")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  // Relationships
+  vehicles    Vehicle[]
+
+  @@map("partners")
+}
+
+model Driver {
+  id            Int       @id @default(autoincrement())
+  name          String
+  phone         String
+  licenseNumber String?   @map("license_number")
+  isActive      Boolean   @default(true) @map("is_active")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  // Relationships
+  bookings      Booking[]
+
+  @@index([isActive])
+  @@map("drivers")
+}
+
+model Vehicle {
+  id            Int              @id @default(autoincrement())
+  vehicleTypeId Int              @map("vehicle_type_id")
+  partnerId     Int?             @map("partner_id")
+  source        String           @default("OWN") @db.VarChar(30)
+  modelName     String           @map("model_name")
+  licensePlate  String           @unique @map("license_plate")
+  capacity      Int
+  images        String[]         @default([])
+  isActive      Boolean          @default(true) @map("is_active")
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
+
+  // Relationships
+  vehicleType   VehicleType      @relation(fields: [vehicleTypeId], references: [id], onDelete: Restrict)
+  partner       Partner?         @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+  bookings      Booking[]
+  requests      VehicleRequest[]
+
+  @@index([source, isActive])
+  @@index([vehicleTypeId])
+  @@map("vehicles")
+}
+
+model Booking {
+  id                Int              @id @default(autoincrement())
+  bookingReference  String           @unique @map("booking_reference") @db.VarChar(20)
+  bookingType       String           @default("STANDARD_TOUR") @map("booking_type") @db.VarChar(30)
+  tourId            Int?             @map("tour_id")
+  vehicleTypeId     Int?             @map("vehicle_type_id")
+  assignedVehicleId Int?             @map("assigned_vehicle_id")
+  assignedDriverId  Int?             @map("assigned_driver_id")
+  userId            Int?             @map("user_id")
+
+  // Customer Details (Supports Guest bookings)
+  customerName      String           @map("customer_name")
+  customerEmail     String           @map("customer_email")
+  customerPhone     String           @map("customer_phone")
+
+  // Trip Requirements
+  startDate         DateTime         @map("start_date")
+  endDate           DateTime?        @map("end_date")
+  adultsCount       Int              @default(1) @map("adults_count")
+  childrenCount     Int              @default(0) @map("children_count")
+  pickupLocation    String?          @map("pickup_location")
+  dropoffLocation   String?          @map("dropoff_location")
+  destinations      String[]         @default([])
+  specialNotes      String?          @map("special_notes") @db.Text
+
+  // Operations
+  status            String           @default("NEW") @db.VarChar(30)
+  quotedAmount      Decimal?         @map("quoted_amount") @db.Decimal(10, 2)
+  quoteNotes        String?          @map("quote_notes") @db.Text
+  createdAt         DateTime         @default(now()) @map("created_at")
+  updatedAt         DateTime         @updatedAt @map("updated_at")
+
+  // Relationships
+  tour              Tour?            @relation(fields: [tourId], references: [id], onDelete: SetNull)
+  vehicleType       VehicleType?     @relation(fields: [vehicleTypeId], references: [id], onDelete: SetNull)
+  assignedVehicle   Vehicle?         @relation(fields: [assignedVehicleId], references: [id], onDelete: SetNull)
+  assignedDriver    Driver?          @relation(fields: [assignedDriverId], references: [id], onDelete: SetNull)
+  user              User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  vehicleRequests   VehicleRequest[]
+  review            Review?
+
+  @@index([bookingReference])
+  @@index([status])
+  @@index([userId, status])
+  @@index([tourId, status])
+  @@index([startDate])
+  @@map("bookings")
+}
+
+model VehicleRequest {
+  id          Int       @id @default(autoincrement())
+  bookingId   Int       @map("booking_id")
+  vehicleId   Int       @map("vehicle_id")
+  token       String    @unique
+  status      String    @default("PENDING") @db.VarChar(30)
+  respondedAt DateTime? @map("responded_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  // Relationships
+  booking     Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  vehicle     Vehicle   @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@index([token])
+  @@index([bookingId, status])
+  @@map("vehicle_requests")
+}
+
+model Review {
+  id           Int       @id @default(autoincrement())
+  bookingId    Int       @unique @map("booking_id")
+  reviewToken  String    @unique @map("review_token")
+  rating       Int       @db.SmallInt
+  reviewerName String    @map("reviewer_name")
+  comment      String    @db.Text
+  photoUrl     String?   @map("photo_url")
+  status       String    @default("PENDING") @db.VarChar(30)
+  approvedAt   DateTime? @map("approved_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  // Relationships
+  booking      Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@map("reviews")
 }
