@@ -1,6 +1,6 @@
 import { plainToInstance } from 'class-transformer';
 import { IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, validateSync } from 'class-validator';
-import { NodeEnvMode } from './constants';
+import { NodeEnvMode } from './constants.js';
 
 class EnvironmentVariables {
   @IsEnum(NodeEnvMode)
@@ -38,6 +38,23 @@ class EnvironmentVariables {
   @IsString()
   @IsOptional()
   JWT_REFRESH_EXPIRATION: string = '7d';
+
+  // Cloudinary Variables
+  @IsString()
+  @IsNotEmpty({ message: 'CLOUDINARY_CLOUD_NAME is required in .env' })
+  CLOUDINARY_CLOUD_NAME!: string;
+
+  @IsString()
+  @IsNotEmpty({ message: 'CLOUDINARY_API_KEY is required in .env' })
+  CLOUDINARY_API_KEY!: string;
+
+  @IsString()
+  @IsNotEmpty({ message: 'CLOUDINARY_API_SECRET is required in .env' })
+  CLOUDINARY_API_SECRET!: string;
+
+  @IsString()
+  @IsOptional()
+  CLOUDINARY_FOLDER: string = 'wayfarer';
 }
 
 export function validate(config: Record<string, unknown>) {
