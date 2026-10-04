@@ -8,6 +8,7 @@ import { CoreModule } from './core/core.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { DestinationsModule } from './modules/destinations/destinations.module.js';
+import { VehicleTypesModule } from './modules/vehicle-types/vehicle-types.module.js';
 import { HealthModule } from './health/health.module.js';
 
 // Guards
@@ -22,6 +23,7 @@ import { JwtAuthGuard, RolesGuard } from './common/guards/index.js';
     AuthModule,
     UsersModule,
     DestinationsModule,
+    VehicleTypesModule,
 
     // Health
     HealthModule,
