@@ -67,30 +67,40 @@ model Destination {
   updatedAt   DateTime  @updatedAt @map("updated_at")
 
   // Relationships
-  tours       Tour[]
+  tours        Tour[]    @relation("DestinationToTours")
+  primaryTours Tour[]    @relation("PrimaryDestination")
 
   @@map("destinations")
 }
 
 model Tour {
-  id             Int          @id @default(autoincrement())
+  id             Int           @id @default(autoincrement())
   title          String
-  slug           String       @unique
-  description    String?      @db.Text
-  durationDays   Int          @map("duration_days")
-  durationNights Int          @default(0) @map("duration_nights")
-  basePrice      Decimal?     @map("base_price") @db.Decimal(10, 2)
-  status         String       @default("DRAFT") @db.VarChar(30)
-  destinationId  Int?         @map("destination_id")
-  imageUrl       String?      @map("image_url")
-  createdAt      DateTime     @default(now()) @map("created_at")
-  updatedAt      DateTime     @updatedAt @map("updated_at")
+  slug           String        @unique
+  tourType       String        @default("STANDARD") @map("tour_type") @db.VarChar(30)
+  description    String?       @db.Text
+  durationDays   Int           @map("duration_days")
+  durationNights Int           @default(0) @map("duration_nights")
+  basePrice      Decimal?      @map("base_price") @db.Decimal(10, 2)
+  status         String        @default("DRAFT") @db.VarChar(30)
+  isFeatured     Boolean       @default(false) @map("is_featured")
+  itinerary      Json?         @default("[]")
+  inclusions     String[]      @default([])
+  exclusions     String[]      @default([])
+  imageUrl       String?       @map("image_url")
+  images         String[]      @default([])
+  destinationId  Int?          @map("destination_id")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
 
   // Relationships
-  destination    Destination? @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+  destination    Destination?  @relation("PrimaryDestination", fields: [destinationId], references: [id], onDelete: SetNull)
+  destinations   Destination[] @relation("DestinationToTours")
   bookings       Booking[]
 
   @@index([status])
+  @@index([tourType])
+  @@index([isFeatured])
   @@index([destinationId])
   @@map("tours")
 }
