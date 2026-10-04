@@ -10,6 +10,9 @@ import { UsersModule } from './modules/users/users.module.js';
 import { DestinationsModule } from './modules/destinations/destinations.module.js';
 import { VehicleTypesModule } from './modules/vehicle-types/vehicle-types.module.js';
 import { ToursModule } from './modules/tours/tours.module.js';
+import { PartnersModule } from './modules/partners/partners.module.js';
+import { DriversModule } from './modules/drivers/drivers.module.js';
+import { VehiclesModule } from './modules/vehicles/vehicles.module.js';
 import { HealthModule } from './health/health.module.js';
 
 // Guards
@@ -26,6 +29,9 @@ import { JwtAuthGuard, RolesGuard } from './common/guards/index.js';
     DestinationsModule,
     VehicleTypesModule,
     ToursModule,
+    PartnersModule,
+    DriversModule,
+    VehiclesModule,
 
     // Health
     HealthModule,
