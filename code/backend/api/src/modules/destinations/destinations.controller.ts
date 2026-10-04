@@ -36,9 +36,7 @@ export class DestinationsController {
 
   @Public()
   @Get()
-  async getAll(
-    @Query() query: DestinationQueryDto,
-  ): Promise<PaginatedDestinationsResponseDto> {
+  async getAll(@Query() query: DestinationQueryDto): Promise<PaginatedDestinationsResponseDto> {
     return this.destinationsService.findAll(query);
   }
 
@@ -60,9 +58,7 @@ export class DestinationsController {
   @Post('upload-image')
   @UseInterceptors(FileInterceptor('image'))
   @HttpCode(HttpStatus.OK)
-  async uploadImage(
-    @UploadedFile() file: Express.Multer.File,
-  ): Promise<UploadImageResponseDto> {
+  async uploadImage(@UploadedFile() file: Express.Multer.File): Promise<UploadImageResponseDto> {
     return this.destinationsService.uploadDestinationImage(file);
   }
 

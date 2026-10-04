@@ -10,7 +10,11 @@ import {
   ParseIntPipe,
   HttpCode,
   HttpStatus,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import 'multer';
 import { UsersService } from './users.service.js';
 import { Public, CurrentUser, Roles } from '../../common/decorators/index.js';
 import {
@@ -45,11 +49,29 @@ export class UsersController {
   }
 
   @Patch('me')
+  @UseInterceptors(FileInterceptor('avatar'))
   async updateMyProfile(
     @CurrentUser('id') userId: number,
     @Body() dto: UpdateProfileDto,
+    @UploadedFile() file?: Express.Multer.File,
   ): Promise<UserProfileResponseDto> {
-    return this.usersService.updateProfile(userId, dto);
+    return this.usersService.updateProfile(userId, dto, file);
+  }
+
+  @Post('me/avatar')
+  @UseInterceptors(FileInterceptor('avatar'))
+  @HttpCode(HttpStatus.OK)
+  async uploadMyAvatar(
+    @CurrentUser('id') userId: number,
+    @UploadedFile() file: Express.Multer.File,
+  ): Promise<UserProfileResponseDto> {
+    return this.usersService.uploadAvatar(userId, file);
+  }
+
+  @Delete('me/avatar')
+  @HttpCode(HttpStatus.OK)
+  async removeMyAvatar(@CurrentUser('id') userId: number): Promise<UserProfileResponseDto> {
+    return this.usersService.removeAvatar(userId);
   }
 
   @Post('change-password')

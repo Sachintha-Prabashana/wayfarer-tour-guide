@@ -9,8 +9,10 @@ import {
 } from '@nestjs/common';
 import { UserRepository } from './users.repository.js';
 import { AuthService } from '../auth/auth.service.js';
+import { CloudinaryService } from '../../core/cloudinary/cloudinary.service.js';
 import { hashPassword, comparePasswords } from '../../common/utils/hash.util.js';
 import { Role } from '../../common/enums/index.js';
+import 'multer';
 import {
   RegisterUserDto,
   UpdateProfileDto,
@@ -34,6 +36,7 @@ export class UsersService {
     private readonly usersRepository: UserRepository,
     @Inject(forwardRef(() => AuthService))
     private readonly authService: AuthService,
+    private readonly cloudinaryService: CloudinaryService,
   ) {}
 
   /**
@@ -77,9 +80,62 @@ export class UsersService {
   }
 
   /**
-   * Update authenticated user's profile.
+   * Update authenticated user's profile with optional avatar image upload.
    */
-  async updateProfile(userId: number, dto: UpdateProfileDto): Promise<UserProfileResponseDto> {
+  async updateProfile(
+    userId: number,
+    dto: UpdateProfileDto,
+    file?: Express.Multer.File,
+  ): Promise<UserProfileResponseDto> {
+    const user = await this.usersRepository.findById(userId);
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    let avatarUrl = dto.avatar;
+    if (file) {
+      const uploadResult = await this.cloudinaryService.uploadImage(file, 'avatars');
+      avatarUrl = uploadResult.url;
+    }
+
+    const updatedUser = await this.usersRepository.update(userId, {
+      name: dto.name,
+      phone: dto.phone,
+      bio: dto.bio,
+      ...(avatarUrl !== undefined && { avatar: avatarUrl }),
+    });
+
+    this.logger.log(`Profile updated for user: ${user.email}`);
+
+    return new UserProfileResponseDto(updatedUser);
+  }
+
+  /**
+   * Upload and update avatar for authenticated user.
+   */
+  async uploadAvatar(userId: number, file: Express.Multer.File): Promise<UserProfileResponseDto> {
+    const user = await this.usersRepository.findById(userId);
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const uploadResult = await this.cloudinaryService.uploadImage(file, 'avatars');
+
+    const updatedUser = await this.usersRepository.update(userId, {
+      avatar: uploadResult.url,
+    });
+
+    this.logger.log(`Avatar updated for user: ${user.email}`);
+
+    return new UserProfileResponseDto(updatedUser);
+  }
+
+  /**
+   * Remove avatar for authenticated user.
+   */
+  async removeAvatar(userId: number): Promise<UserProfileResponseDto> {
     const user = await this.usersRepository.findById(userId);
 
     if (!user) {
@@ -87,11 +143,10 @@ export class UsersService {
     }
 
     const updatedUser = await this.usersRepository.update(userId, {
-      name: dto.name,
-      phone: dto.phone,
-      bio: dto.bio,
-      avatar: dto.avatar,
+      avatar: null,
     });
+
+    this.logger.log(`Avatar removed for user: ${user.email}`);
 
     return new UserProfileResponseDto(updatedUser);
   }

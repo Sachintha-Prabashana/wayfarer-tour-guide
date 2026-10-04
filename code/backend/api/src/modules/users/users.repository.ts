@@ -15,7 +15,7 @@ export interface UpdateUserData {
   name?: string;
   phone?: string;
   bio?: string;
-  avatar?: string;
+  avatar?: string | null;
   password?: string;
   isActive?: boolean;
 }

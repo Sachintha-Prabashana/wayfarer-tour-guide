@@ -52,10 +52,7 @@ export class CloudinaryService {
         {
           folder: destinationFolder,
           resource_type: 'image',
-          transformation: [
-            { quality: 'auto:good' },
-            { fetch_format: 'auto' },
-          ],
+          transformation: [{ quality: 'auto:good' }, { fetch_format: 'auto' }],
         },
         (error: UploadApiErrorResponse | undefined, result: UploadApiResponse | undefined) => {
           if (error || !result) {
