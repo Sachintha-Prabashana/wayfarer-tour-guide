@@ -1,4 +1,10 @@
-import { Injectable, UnauthorizedException, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  UnauthorizedException,
+  Logger,
+  Inject,
+  forwardRef,
+} from '@nestjs/common';
 import { UsersService } from '../users/users.service.js';
 import { AuthRepository } from './auth.repository.js';
 import { TokenService } from './token.service.js';
@@ -12,6 +18,7 @@ export class AuthService {
   private readonly logger = new Logger(AuthService.name);
 
   constructor(
+    @Inject(forwardRef(() => UsersService))
     private readonly usersService: UsersService,
     private readonly authRepository: AuthRepository,
     private readonly tokenService: TokenService,

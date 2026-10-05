@@ -30,11 +30,40 @@ export function setupApp(app: INestApplication): void {
   app.use(compression());
 
   // ─── CORS ──────────────────────────────────────────────────────────────
+  const corsOriginRaw =
+    configService.get<string>('app.corsOrigin') ||
+    configService.get<string>('app.frontendUrl') ||
+    'http://localhost:5173';
+
+  const corsOrigins =
+    corsOriginRaw === '*'
+      ? '*'
+      : corsOriginRaw.split(',').map((origin) => origin.trim().replace(/\/$/, ''));
+
+  const defaultAllowedHeaders = [
+    'Content-Type',
+    'Authorization',
+    'X-Request-Id',
+    'X-Device-Type',
+    'X-Requested-With',
+    'Accept',
+    'Origin',
+    'X-Client-Version',
+    'X-Api-Key',
+  ];
+
+  const customAllowedHeaders = configService.get<string>('app.corsAllowedHeaders');
+  const allowedHeaders = customAllowedHeaders
+    ? customAllowedHeaders.split(',').map((h) => h.trim())
+    : defaultAllowedHeaders;
+
   app.enableCors({
-    origin: frontendUrl,
+    origin: corsOrigins,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id'],
+    allowedHeaders,
+    exposedHeaders: ['X-Request-Id', 'Content-Disposition'],
     credentials: true,
+    maxAge: 86400,
   });
 
   // ─── Global Pipes ──────────────────────────────────────────────────────

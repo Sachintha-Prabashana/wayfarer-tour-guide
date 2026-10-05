@@ -1,5 +1,13 @@
 import { plainToInstance } from 'class-transformer';
-import { IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, validateSync } from 'class-validator';
+import {
+  IsEmail,
+  IsEnum,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  validateSync,
+} from 'class-validator';
 import { NodeEnvMode } from './constants.js';
 
 class EnvironmentVariables {
@@ -9,7 +17,7 @@ class EnvironmentVariables {
 
   @IsNumber()
   @IsOptional()
-  PORT: number = 5000;
+  PORT: number = 3000;
 
   @IsString()
   @IsOptional()
@@ -18,6 +26,14 @@ class EnvironmentVariables {
   @IsString()
   @IsOptional()
   FRONTEND_URL: string = 'http://localhost:5173';
+
+  @IsString()
+  @IsOptional()
+  CORS_ORIGIN?: string;
+
+  @IsString()
+  @IsOptional()
+  CORS_ALLOWED_HEADERS?: string;
 
   @IsString()
   @IsNotEmpty({ message: 'DATABASE_URL is required in .env' })
@@ -55,6 +71,19 @@ class EnvironmentVariables {
   @IsString()
   @IsOptional()
   CLOUDINARY_FOLDER: string = 'wayfarer';
+
+  // Seeder Admin Credentials
+  @IsEmail({}, { message: 'INITIAL_ADMIN_EMAIL must be a valid email address' })
+  @IsOptional()
+  INITIAL_ADMIN_EMAIL?: string;
+
+  @IsString()
+  @IsOptional()
+  INITIAL_ADMIN_NAME?: string;
+
+  @IsString()
+  @IsOptional()
+  INITIAL_ADMIN_PASSWORD?: string;
 }
 
 export function validate(config: Record<string, unknown>) {
