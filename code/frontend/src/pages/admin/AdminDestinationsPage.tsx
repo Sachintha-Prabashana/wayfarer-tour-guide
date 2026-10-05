@@ -17,7 +17,7 @@ import {
 import { DestinationMetricsCards } from '@/components/admin/destinations/DestinationMetricsCards';
 import { DestinationFormDrawer } from '@/components/admin/destinations/DestinationFormDrawer';
 import { DestinationDetailsDrawer } from '@/components/admin/destinations/DestinationDetailsDrawer';
-import { DestinationDeleteDrawer } from '@/components/admin/destinations/DestinationDeleteDrawer';
+import { DestinationDeleteModal } from '@/components/admin/destinations/DestinationDeleteModal';
 import { SRI_LANKA_REGIONS, type Destination } from '@/types/destination';
 
 export const AdminDestinationsPage: React.FC = () => {
@@ -337,7 +337,7 @@ export const AdminDestinationsPage: React.FC = () => {
         }}
       />
 
-      <DestinationDeleteDrawer
+      <DestinationDeleteModal
         isOpen={isDeleteDrawerOpen}
         onClose={() => {
           setIsDeleteDrawerOpen(false);
