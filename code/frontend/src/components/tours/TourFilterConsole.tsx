@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Search, ArrowUpDown, X, Filter, Car, MapPin, DollarSign, Calendar } from 'lucide-react';
-import type { VehicleCompatibilityType } from '@/data/toursData';
+import type { VehicleCompatibilityType } from '@/types/tour';
+import { usePublicVehicleTypesQuery } from '@/hooks/queries/useVehicleTypesQuery';
 import { useCurrency } from '@/hooks/useCurrency';
 
 export interface FilterState {
@@ -29,6 +30,7 @@ export const TourFilterConsole: React.FC<TourFilterConsoleProps> = ({
   availableDestinations,
 }) => {
   const { formatPrice } = useCurrency();
+  const { data: dbVehicleTypes = [] } = usePublicVehicleTypesQuery();
 
   const categories = [
     { id: 'all', label: 'All Categories' },
@@ -49,12 +51,21 @@ export const TourFilterConsole: React.FC<TourFilterConsoleProps> = ({
     { id: 'long', label: '8+ Days' },
   ];
 
-  const vehicleOptions: { id: VehicleCompatibilityType; label: string; icon: string }[] = [
-    { id: 'Sedan', label: 'Sedan (1-3 Pax)', icon: '🚗' },
-    { id: 'SUV', label: 'SUV (1-4 Pax)', icon: '🚙' },
-    { id: 'Van', label: 'Luxury Van (1-7 Pax)', icon: '🚐' },
-    { id: 'Mini-coach', label: 'Mini-Coach (8+ Pax)', icon: '🚌' },
-  ];
+  const vehicleOptions = useMemo(() => {
+    if (dbVehicleTypes.length > 0) {
+      return dbVehicleTypes.map((v) => ({
+        id: v.name as VehicleCompatibilityType,
+        label: `${v.name} (1-${v.capacity} Pax)`,
+        icon: v.capacity >= 8 ? '🚌' : v.capacity >= 5 ? '🚐' : '🚗',
+      }));
+    }
+    return [
+      { id: 'Sedan' as VehicleCompatibilityType, label: 'Sedan (1-3 Pax)', icon: '🚗' },
+      { id: 'SUV' as VehicleCompatibilityType, label: 'SUV (1-4 Pax)', icon: '🚙' },
+      { id: 'Van' as VehicleCompatibilityType, label: 'Luxury Van (1-7 Pax)', icon: '🚐' },
+      { id: 'Mini-coach' as VehicleCompatibilityType, label: 'Mini-Coach (8+ Pax)', icon: '🚌' },
+    ];
+  }, [dbVehicleTypes]);
 
   const toggleVehicle = (vehicle: VehicleCompatibilityType) => {
     const current = filters.selectedVehicles;

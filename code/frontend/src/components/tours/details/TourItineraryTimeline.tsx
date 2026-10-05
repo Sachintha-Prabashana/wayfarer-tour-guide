@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Calendar, ChevronDown, ChevronUp, Utensils, Hotel, Car, Check } from 'lucide-react';
-import type { ItineraryDay } from '@/data/toursData';
+import type { ItineraryDay } from '@/types/tour';
 
 interface TourItineraryTimelineProps {
   itinerary: ItineraryDay[];

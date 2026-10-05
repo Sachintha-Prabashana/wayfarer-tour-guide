@@ -1,8 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { PUBLIC_ROUTES } from '@/routes/routePaths';
-import { Star, Clock, ShieldCheck, MapPin, Share2, Heart, ArrowLeft } from 'lucide-react';
-import type { TourPackage } from '@/data/toursData';
+import { Clock, ShieldCheck, ArrowLeft, Star, MapPin, Share2, Heart } from 'lucide-react';
+import type { TourPackage } from '@/types/tour';
 
 interface TourDetailsHeaderProps {
   tour: TourPackage;
@@ -77,9 +77,9 @@ export const TourDetailsHeader: React.FC<TourDetailsHeaderProps> = ({ tour }) =>
         <div className="flex items-center gap-4 text-xs sm:text-sm">
           <div className="flex items-center gap-1.5 font-bold text-[#1F1B26] bg-white px-3 py-1.5 rounded-xl border border-slate-200/80 shadow-2xs">
             <Star className="w-4 h-4 text-[#C9A74D] fill-[#C9A74D]" />
-            <span>{tour.rating.toFixed(2)}</span>
+            <span>{(tour.rating || 5.0).toFixed(2)}</span>
             <span className="text-slate-400 font-normal">
-              ({tour.reviewsCount} verified guest reviews)
+              ({tour.reviewsCount || 0} verified guest reviews)
             </span>
           </div>
 

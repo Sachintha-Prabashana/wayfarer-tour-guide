@@ -1,6 +1,6 @@
 import React from 'react';
 import { Compass, Car, Hotel, Calendar, Route, Languages } from 'lucide-react';
-import type { TourPackage } from '@/data/toursData';
+import type { TourPackage } from '@/types/tour';
 
 interface TourQuickMetricsProps {
   metrics: TourPackage['quickMetrics'];

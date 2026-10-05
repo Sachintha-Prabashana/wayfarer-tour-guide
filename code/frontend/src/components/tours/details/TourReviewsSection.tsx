@@ -1,6 +1,6 @@
 import React from 'react';
 import { Star, MessageSquareQuote } from 'lucide-react';
-import type { TourReview } from '@/data/toursData';
+import type { TourReview } from '@/types/tour';
 
 interface TourReviewsSectionProps {
   reviews: TourReview[];

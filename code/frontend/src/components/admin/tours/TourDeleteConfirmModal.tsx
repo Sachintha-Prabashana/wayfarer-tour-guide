@@ -1,5 +1,4 @@
 import React from 'react';
-import type { TourPackage } from '@/types/tour';
 import {
   Dialog,
   DialogContent,
@@ -9,11 +8,13 @@ import {
   DialogFooter,
 } from '@/components/ui/Dialog';
 import { Button } from '@/components/ui/Button';
-import { AlertTriangle, Trash2 } from 'lucide-react';
+import { AlertTriangle, Trash2, Loader2 } from 'lucide-react';
+
+import type { TourSummary } from '@/types/tour';
 
 interface TourDeleteConfirmModalProps {
   isOpen: boolean;
-  tour: TourPackage | null;
+  tour: TourSummary | null;
   onClose: () => void;
   onConfirm: () => void;
   isDeleting?: boolean;
@@ -27,6 +28,8 @@ export const TourDeleteConfirmModal: React.FC<TourDeleteConfirmModalProps> = ({
   isDeleting = false,
 }) => {
   if (!tour) return null;
+
+  const isPublished = tour.status === 'PUBLISHED';
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -61,10 +64,10 @@ export const TourDeleteConfirmModal: React.FC<TourDeleteConfirmModalProps> = ({
             <span className="text-slate-500">Status:</span>
             <span
               className={`font-bold ${
-                tour.isPublished !== false ? 'text-emerald-600' : 'text-amber-600'
+                isPublished ? 'text-emerald-600' : 'text-amber-600'
               }`}
             >
-              {tour.isPublished !== false ? 'Published (Live)' : 'Draft'}
+              {isPublished ? 'Published (Live)' : 'Draft'}
             </span>
           </div>
         </div>
@@ -85,8 +88,17 @@ export const TourDeleteConfirmModal: React.FC<TourDeleteConfirmModalProps> = ({
             disabled={isDeleting}
             className="w-full sm:w-auto rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm flex items-center justify-center gap-1.5"
           >
-            <Trash2 className="w-4 h-4" />
-            {isDeleting ? 'Deleting...' : 'Yes, Delete Package'}
+            {isDeleting ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Deleting...</span>
+              </>
+            ) : (
+              <>
+                <Trash2 className="w-4 h-4" />
+                <span>Yes, Delete Package</span>
+              </>
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>

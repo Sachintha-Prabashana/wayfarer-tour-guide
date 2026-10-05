@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Clock, Star, MapPin, Check, Eye, ArrowRight, Car, CalendarCheck } from 'lucide-react';
-import type { TourPackage, VehicleCompatibilityType } from '@/data/toursData';
+import type { TourPackage, VehicleCompatibilityType } from '@/types/tour';
 import { useCurrency } from '@/hooks/useCurrency';
 import { PUBLIC_ROUTES, buildTourDetailPath } from '@/routes/routePaths';
 
@@ -51,7 +51,7 @@ export const TourCard: React.FC<TourCardProps> = ({ tour, imageSrc }) => {
     <div className="group rounded-3xl bg-white border border-[#e5dfeb]/90 overflow-hidden shadow-xs hover:shadow-xl hover:shadow-slate-950/8 transition-all duration-300 flex flex-col justify-between hover:-translate-y-1">
       {/* Image & Badges Container */}
       <Link
-        to={buildTourDetailPath(tour.id)}
+        to={buildTourDetailPath(String(tour.id))}
         className="relative aspect-[16/10] overflow-hidden bg-slate-100 block"
       >
         <img
@@ -97,8 +97,8 @@ export const TourCard: React.FC<TourCardProps> = ({ tour, imageSrc }) => {
 
           <div className="flex items-center gap-1 bg-slate-950/70 px-2.5 py-1 rounded-lg backdrop-blur-md font-bold">
             <Star className="w-3.5 h-3.5 text-[#ca9e48] fill-[#ca9e48]" />
-            <span>{tour.rating.toFixed(2)}</span>
-            <span className="text-slate-300 font-normal">({tour.reviewsCount})</span>
+            <span>{(tour.rating || 5.0).toFixed(2)}</span>
+            <span className="text-slate-300 font-normal">({tour.reviewsCount || 0})</span>
           </div>
         </div>
       </Link>
@@ -107,7 +107,7 @@ export const TourCard: React.FC<TourCardProps> = ({ tour, imageSrc }) => {
       <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
         {/* Title & Subtitle */}
         <div className="space-y-1.5">
-          <Link to={buildTourDetailPath(tour.id)} className="block">
+          <Link to={buildTourDetailPath(String(tour.id))} className="block">
             <h3 className="font-bold text-lg sm:text-xl text-slate-900 group-hover:text-[#1b3829] transition-colors line-clamp-1">
               {tour.title}
             </h3>
@@ -126,14 +126,16 @@ export const TourCard: React.FC<TourCardProps> = ({ tour, imageSrc }) => {
         )}
 
         {/* Highlights List */}
-        <div className="space-y-1 pt-1">
-          {tour.highlights.slice(0, 2).map((highlight, i) => (
-            <div key={i} className="flex items-start gap-2 text-xs text-slate-600">
-              <Check className="w-3.5 h-3.5 text-[#ca9e48] shrink-0 mt-0.5" />
-              <span className="line-clamp-1">{highlight}</span>
-            </div>
-          ))}
-        </div>
+        {tour.highlights && (
+          <div className="space-y-1 pt-1">
+            {tour.highlights.slice(0, 2).map((highlight, i) => (
+              <div key={i} className="flex items-start gap-2 text-xs text-slate-600">
+                <Check className="w-3.5 h-3.5 text-[#ca9e48] shrink-0 mt-0.5" />
+                <span className="line-clamp-1">{highlight}</span>
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Vehicle Compatibility Badges */}
         {tour.supportedVehicles && tour.supportedVehicles.length > 0 && (
@@ -169,7 +171,7 @@ export const TourCard: React.FC<TourCardProps> = ({ tour, imageSrc }) => {
 
             {/* Eye Icon Link Navigating to Tour Details */}
             <Link
-              to={buildTourDetailPath(tour.id)}
+              to={buildTourDetailPath(String(tour.id))}
               className="p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:text-[#8069bf] hover:bg-slate-50 transition cursor-pointer"
               title="View Tour Details"
               aria-label="View Tour Details"
@@ -181,7 +183,7 @@ export const TourCard: React.FC<TourCardProps> = ({ tour, imageSrc }) => {
           {/* Dual Action Buttons: View Details & Book Now */}
           <div className="grid grid-cols-2 gap-2">
             <Link
-              to={buildTourDetailPath(tour.id)}
+              to={buildTourDetailPath(String(tour.id))}
               className="inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold hover:bg-slate-100 transition cursor-pointer"
             >
               <span>View Details</span>

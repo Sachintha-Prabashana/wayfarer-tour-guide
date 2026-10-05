@@ -44,9 +44,9 @@ export const ROUTE_PATHS = {
 } as const;
 
 // Helper functions for dynamic parameterized path construction
-export const buildTourDetailPath = (id: string): string => `/tours/${id}`;
-export const buildFleetDetailPath = (id: string): string => `/fleet/${id}`;
-export const buildDestinationDetailPath = (id: string): string => `/destinations/${id}`;
-export const buildAdminBookingDetailPath = (id: string): string => `/admin/bookings/${id}`;
-export const buildAdminTourEditPath = (id: string): string => `/admin/tours/${id}/edit`;
-export const buildAdminFleetDetailPath = (id: string): string => `/admin/fleet/${id}`;
+export const buildTourDetailPath = (id: string | number): string => `/tours/${id}`;
+export const buildFleetDetailPath = (id: string | number): string => `/fleet/${id}`;
+export const buildDestinationDetailPath = (id: string | number): string => `/destinations/${id}`;
+export const buildAdminBookingDetailPath = (id: string | number): string => `/admin/bookings/${id}`;
+export const buildAdminTourEditPath = (id: string | number): string => `/admin/tours/${id}/edit`;
+export const buildAdminFleetDetailPath = (id: string | number): string => `/admin/fleet/${id}`;

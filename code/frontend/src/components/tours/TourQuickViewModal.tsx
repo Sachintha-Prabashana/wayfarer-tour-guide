@@ -1,6 +1,6 @@
 import React from 'react';
 import { X, Clock, Star, CheckCircle, ShieldCheck, ArrowRight } from 'lucide-react';
-import type { TourPackage } from '@/data/toursData';
+import type { TourPackage } from '@/types/tour';
 import { Link } from 'react-router-dom';
 import { PUBLIC_ROUTES } from '@/routes/routePaths';
 import { useCurrency } from '@/hooks/useCurrency';
@@ -56,7 +56,7 @@ export const TourQuickViewModal: React.FC<TourQuickViewModalProps> = ({ tour, on
                 <Star className="w-5 h-5 text-[#c59e4b] fill-[#c59e4b]" /> Key Highlights
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {tour.highlights.map((highlight, idx) => (
+                {(tour.highlights || []).map((highlight, idx) => (
                   <div
                     key={idx}
                     className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-950/60 border border-stone-800/80 text-xs text-slate-300"
@@ -73,7 +73,7 @@ export const TourQuickViewModal: React.FC<TourQuickViewModalProps> = ({ tour, on
                 Day-by-Day Itinerary Preview
               </h3>
               <div className="space-y-3">
-                {tour.itinerary.map((dayItem) => (
+                {(tour.itinerary || []).map((dayItem) => (
                   <div
                     key={dayItem.day}
                     className="p-3.5 rounded-xl bg-slate-950/50 border border-stone-800/60 flex gap-3.5"
@@ -100,21 +100,21 @@ export const TourQuickViewModal: React.FC<TourQuickViewModalProps> = ({ tour, on
                     Starting From
                   </span>
                   <span className="text-2xl sm:text-3xl font-extrabold text-[#e0bd58]">
-                    {formatPrice(tour.priceUSD)}
+                    {formatPrice(tour.priceUSD || 0)}
                   </span>
                   <span className="text-xs text-slate-400"> / Person</span>
                 </div>
                 <div className="text-right">
                   <div className="flex items-center gap-1 text-[#c59e4b] text-sm font-bold justify-end">
-                    <Star className="w-4 h-4 fill-[#c59e4b]" /> {tour.rating}
+                    <Star className="w-4 h-4 fill-[#c59e4b]" /> {tour.rating || 5.0}
                   </div>
-                  <span className="text-[11px] text-slate-400">({tour.reviewsCount} reviews)</span>
+                  <span className="text-[11px] text-slate-400">({tour.reviewsCount || 0} reviews)</span>
                 </div>
               </div>
 
               <div className="space-y-2 text-xs text-slate-300">
                 <span className="font-semibold text-slate-200 block mb-1">What's Included:</span>
-                {tour.included.map((inc, i) => (
+                {(tour.included || []).map((inc, i) => (
                   <div key={i} className="flex items-center gap-2 text-slate-300">
                     <ShieldCheck className="w-3.5 h-3.5 text-[#c59e4b] shrink-0" />
                     <span>{inc}</span>

@@ -1,64 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Eye } from 'lucide-react';
+import { ArrowRight, Eye, Sparkles } from 'lucide-react';
 import { PUBLIC_ROUTES, buildTourDetailPath } from '@/routes/routePaths';
-import { TOURS_DATA } from '@/data/toursData';
+import { useFeaturedToursQuery } from '@/hooks/queries/useToursQuery';
 import { useCurrency } from '@/hooks/useCurrency';
-
-import teaImg from '@/assets/images/ceylon_tea_highlands.jpg';
 import sigiriyaImg from '@/assets/images/sigiriya_hero_bg.jpg';
-import yalaImg from '@/assets/images/yala_leopards_safari.jpg';
 
 export const FeaturedTours: React.FC = () => {
   const { formatPrice } = useCurrency();
-
-  const curatedTours = [
-    {
-      id: 'cultural-triangle-sigiriya-kandy',
-      aliasId: 'tour-1',
-      title: 'The Ceylon Tea Mist & Cultural Highlands',
-      duration: '7 Days / 6 Nights',
-      badge: 'Signature',
-      badgeStyle: 'bg-white/90 text-[#8069bf] font-semibold',
-      category: 'Highlands & Colonial Heritage',
-      routes: 'Kandy • Nuwara Eliya • Ella Gap • Nine Arch Bridge',
-      description:
-        'Private first-class scenic train journeys, boutique bungalow stays amidst mist-kissed estates, and...',
-      priceUSD: 640,
-      image: teaImg,
-      rawTour: TOURS_DATA[0],
-    },
-    {
-      id: 'ella-hill-country-scenic',
-      aliasId: 'tour-2',
-      title: 'The Royal Cultural Triangle Odyssey',
-      duration: '5 Days / 4 Nights',
-      badge: null,
-      badgeStyle: '',
-      category: 'Ancient Civilizations',
-      routes: 'Sigiriya • Dambulla Caves • Polonnaruwa • Kandy',
-      description:
-        'Climb the UNESCO Lion Rock at dusk, receive blessings at the Golden Cave Temple, and cycle...',
-      priceUSD: 480,
-      image: sigiriyaImg,
-      rawTour: TOURS_DATA[1],
-    },
-    {
-      id: 'southern-beach-whale-watching',
-      aliasId: 'tour-3',
-      title: 'Wild Yala Leopards & South Coast Breezes',
-      duration: '8 Days / 7 Nights',
-      badge: 'Wildlife & Coast',
-      badgeStyle: 'bg-[#c9a74d]/15 text-[#9e7d2e] font-semibold',
-      category: 'Wilderness & Ocean Sanctuary',
-      routes: 'Yala National Park • Mirissa • Galle Fort • Bentota',
-      description:
-        'Open-top customized 4x4 safaris tracked by veteran naturalists followed by historic rampart...',
-      priceUSD: 790,
-      image: yalaImg,
-      rawTour: TOURS_DATA[2],
-    },
-  ];
+  const { data: featuredTours = [], isLoading } = useFeaturedToursQuery(3);
 
   return (
     <section id="tours" className="bg-[#f4eff6]/95 py-20 px-4 sm:px-6 lg:px-8 transition-colors">
@@ -89,91 +39,118 @@ export const FeaturedTours: React.FC = () => {
         </div>
 
         {/* Tour Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {curatedTours.map((tour) => (
-            <div
-              key={tour.id}
-              className="group flex flex-col rounded-2xl bg-white border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
-            >
-              {/* Image Container */}
-              <Link
-                to={buildTourDetailPath(tour.id)}
-                className="relative h-64 w-full overflow-hidden bg-slate-100 block"
+        {isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {[1, 2, 3].map((n) => (
+              <div
+                key={n}
+                className="rounded-2xl bg-white border border-slate-200/80 p-6 space-y-4 animate-pulse h-96"
               >
-                <img
-                  src={tour.image}
-                  alt={tour.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
+                <div className="h-48 bg-slate-100 rounded-xl w-full" />
+                <div className="h-4 bg-slate-100 rounded w-1/3" />
+                <div className="h-6 bg-slate-100 rounded w-3/4" />
+                <div className="h-4 bg-slate-100 rounded w-full" />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {featuredTours.map((tour) => {
+              const image = tour.imageUrl || sigiriyaImg;
+              const duration = `${tour.durationDays} Days / ${tour.durationNights || Math.max(0, tour.durationDays - 1)} Nights`;
+              const priceUSD = tour.basePrice ? Number(tour.basePrice) : 450;
+              const destinationNames =
+                tour.destinations && tour.destinations.length > 0
+                  ? tour.destinations.map((d) => d.name).join(' • ')
+                  : tour.destination?.name || 'Sri Lanka Highlights';
+              const tourPath = buildTourDetailPath(tour.slug || String(tour.id));
 
-                {/* Duration Badge (Top Left) */}
-                <div className="absolute top-4 left-4">
-                  <span className="px-3 py-1 rounded-md text-xs font-semibold bg-slate-950/80 backdrop-blur-md text-white shadow-xs">
-                    {tour.duration}
-                  </span>
-                </div>
+              return (
+                <div
+                  key={tour.id}
+                  className="group flex flex-col rounded-2xl bg-white border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
+                >
+                  {/* Image Container */}
+                  <Link to={tourPath} className="relative h-64 w-full overflow-hidden bg-slate-100 block">
+                    <img
+                      src={image}
+                      alt={tour.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
 
-                {/* Optional Right Badge */}
-                {tour.badge && (
-                  <div className="absolute top-4 right-4">
-                    <span
-                      className={`px-3 py-1 rounded-md text-xs backdrop-blur-md shadow-xs ${tour.badgeStyle}`}
-                    >
-                      {tour.badge}
-                    </span>
-                  </div>
-                )}
-              </Link>
+                    {/* Duration Badge (Top Left) */}
+                    <div className="absolute top-4 left-4">
+                      <span className="px-3 py-1 rounded-md text-xs font-semibold bg-slate-950/80 backdrop-blur-md text-white shadow-xs">
+                        {duration}
+                      </span>
+                    </div>
 
-              {/* Card Body */}
-              <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
-                <div className="space-y-2">
-                  <span className="text-xs font-medium text-[#8069bf] block">{tour.category}</span>
-                  <Link to={buildTourDetailPath(tour.id)} className="block">
-                    <h3 className="text-xl font-bold text-slate-900 group-hover:text-[#8069bf] transition-colors leading-snug">
-                      {tour.title}
-                    </h3>
+                    {/* Featured Badge */}
+                    {tour.isFeatured && (
+                      <div className="absolute top-4 right-4">
+                        <span className="px-3 py-1 rounded-md text-xs backdrop-blur-md shadow-xs bg-[#c9a74d]/90 text-white font-bold flex items-center gap-1">
+                          <Sparkles className="w-3 h-3" />
+                          <span>Featured</span>
+                        </span>
+                      </div>
+                    )}
                   </Link>
-                  <p className="text-xs text-slate-400 font-medium">{tour.routes}</p>
-                  <p className="text-xs text-slate-600 leading-relaxed line-clamp-2 pt-1">
-                    {tour.description}
-                  </p>
-                </div>
 
-                {/* Bottom Pricing & Action Link */}
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-                  <div>
-                    <span className="text-[11px] text-slate-400 block font-medium">
-                      Starting from
-                    </span>
-                    <div className="text-slate-900 font-extrabold text-base">
-                      From {formatPrice(tour.priceUSD)}{' '}
-                      <span className="text-slate-500 font-normal text-xs">/ person</span>
+                  {/* Card Body */}
+                  <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
+                    <div className="space-y-2">
+                      <span className="text-xs font-medium text-[#8069bf] block">
+                        {tour.tourType || 'Curated Signature Tour'}
+                      </span>
+                      <Link to={tourPath} className="block">
+                        <h3 className="text-xl font-bold text-slate-900 group-hover:text-[#8069bf] transition-colors leading-snug">
+                          {tour.title}
+                        </h3>
+                      </Link>
+                      <p className="text-xs text-slate-400 font-medium">{destinationNames}</p>
+                      {tour.description && (
+                        <p className="text-xs text-slate-600 leading-relaxed line-clamp-2 pt-1">
+                          {tour.description}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Bottom Pricing & Action Link */}
+                    <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
+                      <div>
+                        <span className="text-[11px] text-slate-400 block font-medium">
+                          Starting from
+                        </span>
+                        <div className="text-slate-900 font-extrabold text-base">
+                          From {formatPrice(priceUSD)}{' '}
+                          <span className="text-slate-500 font-normal text-xs">/ person</span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <Link
+                          to={tourPath}
+                          className="p-2 rounded-lg text-slate-400 hover:text-[#8069bf] hover:bg-slate-100 transition cursor-pointer"
+                          title="View Tour Details"
+                        >
+                          <Eye className="w-4 h-4" />
+                        </Link>
+
+                        <Link
+                          to={tourPath}
+                          className="inline-flex items-center gap-1 text-[#8069bf] hover:text-[#6b46c1] text-xs font-bold transition-colors cursor-pointer"
+                        >
+                          <span>View Tour</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </Link>
+                      </div>
                     </div>
                   </div>
-
-                  <div className="flex items-center gap-2">
-                    <Link
-                      to={buildTourDetailPath(tour.id)}
-                      className="p-2 rounded-lg text-slate-400 hover:text-[#8069bf] hover:bg-slate-100 transition cursor-pointer"
-                      title="View Tour Details"
-                    >
-                      <Eye className="w-4 h-4" />
-                    </Link>
-
-                    <Link
-                      to={buildTourDetailPath(tour.id)}
-                      className="inline-flex items-center gap-1 text-[#8069bf] hover:text-[#6b46c1] text-xs font-bold transition-colors cursor-pointer"
-                    >
-                      <span>View Tour</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
                 </div>
-              </div>
-            </div>
-          ))}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );

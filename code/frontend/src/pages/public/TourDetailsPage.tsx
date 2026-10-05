@@ -1,46 +1,50 @@
-import React, { useEffect, useState, useMemo } from 'react'
-import { useParams, Link } from 'react-router-dom'
-import { tourService } from '@/services/tourService'
-import { getTourById as getStaticTourById, TOURS_DATA } from '@/data/toursData'
-import type { TourPackage } from '@/types/tour'
-import { PUBLIC_ROUTES } from '@/routes/routePaths'
+import React, { useEffect } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import { usePublicTourDetailQuery } from '@/hooks/queries/useToursQuery';
+import { PUBLIC_ROUTES } from '@/routes/routePaths';
+import { Loader2 } from 'lucide-react';
 
 // Modular Components
-import { TourDetailsHeader } from '@/components/tours/details/TourDetailsHeader'
-import { TourGallery } from '@/components/tours/details/TourGallery'
-import { TourQuickMetrics } from '@/components/tours/details/TourQuickMetrics'
-import { TourOverview } from '@/components/tours/details/TourOverview'
-import { TourItineraryTimeline } from '@/components/tours/details/TourItineraryTimeline'
-import { TourInclusionsExclusions } from '@/components/tours/details/TourInclusionsExclusions'
-import { TourStaysShowcase } from '@/components/tours/details/TourStaysShowcase'
-import { TourVehicleGuideInfo } from '@/components/tours/details/TourVehicleGuideInfo'
-import { TourBookingWidget } from '@/components/tours/details/TourBookingWidget'
-import { TourFAQSection } from '@/components/tours/details/TourFAQSection'
-import { TourReviewsSection } from '@/components/tours/details/TourReviewsSection'
-import { RelatedToursSection } from '@/components/tours/details/RelatedToursSection'
+import { TourDetailsHeader } from '@/components/tours/details/TourDetailsHeader';
+import { TourGallery } from '@/components/tours/details/TourGallery';
+import { TourQuickMetrics } from '@/components/tours/details/TourQuickMetrics';
+import { TourOverview } from '@/components/tours/details/TourOverview';
+import { TourItineraryTimeline } from '@/components/tours/details/TourItineraryTimeline';
+import { TourInclusionsExclusions } from '@/components/tours/details/TourInclusionsExclusions';
+import { TourStaysShowcase } from '@/components/tours/details/TourStaysShowcase';
+import { TourVehicleGuideInfo } from '@/components/tours/details/TourVehicleGuideInfo';
+import { TourBookingWidget } from '@/components/tours/details/TourBookingWidget';
+import { TourFAQSection } from '@/components/tours/details/TourFAQSection';
+import { TourReviewsSection } from '@/components/tours/details/TourReviewsSection';
+import { RelatedToursSection } from '@/components/tours/details/RelatedToursSection';
 
 export const TourDetailsPage: React.FC = () => {
-  const { id } = useParams<{ id: string }>()
-  const [activeId, setActiveId] = useState<string>(id || '')
+  const { id } = useParams<{ id: string }>();
 
   // Scroll to top on ID change
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-    setActiveId(id || '')
-  }, [id])
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [id]);
 
-  // Lookup tour dynamically from tourService (or static fallback)
-  const tour: TourPackage | undefined = useMemo(() => {
-    return tourService.getTourById(activeId) || getStaticTourById(activeId) || TOURS_DATA[0]
-  }, [activeId])
+  // Lookup tour dynamically from backend API
+  const { data: tour, isLoading, isError } = usePublicTourDetailQuery(id);
 
-  if (!tour) {
+  if (isLoading) {
+    return (
+      <div className="min-h-[70vh] flex flex-col items-center justify-center text-center p-6 bg-[#faf8f5] gap-3">
+        <Loader2 className="w-8 h-8 animate-spin text-[#8069bf]" />
+        <p className="text-sm font-semibold text-slate-600">Loading tour package details...</p>
+      </div>
+    );
+  }
+
+  if (isError || !tour) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center text-center p-6 bg-[#faf8f5]">
         <span className="text-6xl mb-4">🧭</span>
         <h1 className="text-2xl font-bold text-[#1F1B26]">Tour Package Not Found</h1>
         <p className="text-slate-500 max-w-md mt-2 text-sm">
-          The requested tour package does not exist or may have been updated.
+          The requested tour package does not exist or may have been archived.
         </p>
         <Link
           to={PUBLIC_ROUTES.TOURS}
@@ -49,7 +53,7 @@ export const TourDetailsPage: React.FC = () => {
           Explore All Curated Tours
         </Link>
       </div>
-    )
+    );
   }
 
   return (
@@ -60,7 +64,7 @@ export const TourDetailsPage: React.FC = () => {
         <TourDetailsHeader tour={tour} />
 
         {/* 2. Photo Gallery Collage */}
-        <TourGallery images={tour.galleryImages} title={tour.title} />
+        <TourGallery images={tour.galleryImages || []} title={tour.title} />
 
         {/* 3. Quick Metrics Bar */}
         <TourQuickMetrics metrics={tour.quickMetrics} />
@@ -71,13 +75,19 @@ export const TourDetailsPage: React.FC = () => {
           {/* Main Content Area (8 Cols) */}
           <div className="lg:col-span-8 space-y-8">
             {/* Overview & Story */}
-            <TourOverview overview={tour.overview} highlights={tour.highlights} />
+            <TourOverview
+              overview={tour.overview || tour.description || ''}
+              highlights={tour.highlights || []}
+            />
 
             {/* Day-by-Day Timeline */}
-            <TourItineraryTimeline itinerary={tour.itinerary} />
+            <TourItineraryTimeline itinerary={tour.itinerary || []} />
 
             {/* Inclusions & Exclusions */}
-            <TourInclusionsExclusions included={tour.included} excluded={tour.excluded} />
+            <TourInclusionsExclusions
+              included={tour.included || tour.inclusions || []}
+              excluded={tour.excluded || tour.exclusions || []}
+            />
 
             {/* Curated Hotel Stays */}
             <TourStaysShowcase hotels={tour.hotels || []} />
@@ -89,7 +99,11 @@ export const TourDetailsPage: React.FC = () => {
             <TourFAQSection faqs={tour.faqs || []} />
 
             {/* Verified Reviews */}
-            <TourReviewsSection reviews={tour.reviews || []} rating={tour.rating} reviewsCount={tour.reviewsCount} />
+            <TourReviewsSection
+              reviews={tour.reviews || []}
+              rating={tour.rating || 5.0}
+              reviewsCount={tour.reviewsCount || 0}
+            />
           </div>
 
           {/* Sticky Booking Sidebar (4 Cols) */}
@@ -100,7 +114,7 @@ export const TourDetailsPage: React.FC = () => {
         </div>
 
         {/* 5. Related Alternative Curated Tours */}
-        <RelatedToursSection currentTourId={tour.id} />
+        <RelatedToursSection currentTourId={String(tour.id)} />
 
       </div>
     </div>

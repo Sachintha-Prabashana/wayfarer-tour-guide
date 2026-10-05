@@ -11,7 +11,7 @@ import {
   Sparkles,
   MessageCircleQuestion,
 } from 'lucide-react';
-import type { TourPackage } from '@/data/toursData';
+import type { TourPackage } from '@/types/tour';
 import { useCurrency } from '@/hooks/useCurrency';
 import { PUBLIC_ROUTES } from '@/routes/routePaths';
 import { InquiryModal } from '@/components/inquiry/InquiryModal';
@@ -294,7 +294,7 @@ export const TourBookingWidget: React.FC<TourBookingWidgetProps> = ({ tour }) =>
       <InquiryModal
         isOpen={isInquiryModalOpen}
         onClose={() => setIsInquiryModalOpen(false)}
-        tourId={tour.id}
+        tourId={String(tour.id)}
         tourTitle={tour.title}
       />
     </>

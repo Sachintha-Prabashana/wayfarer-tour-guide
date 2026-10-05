@@ -1,26 +1,32 @@
 import React, { useMemo } from 'react';
-import type { TourPackage } from '@/types/tour';
 import { Card, CardContent } from '@/components/ui/Card';
 import { useCurrency } from '@/hooks/useCurrency';
 import { Compass, CheckCircle2, FileEdit, Sparkles, DollarSign } from 'lucide-react';
+import type { TourSummary } from '@/types/tour';
+
+export type TourAdminMetricItem = TourSummary;
 
 interface TourMetricsCardsProps {
-  tours: TourPackage[];
+  tours: TourAdminMetricItem[];
+  totalCount?: number;
 }
 
-export const TourMetricsCards: React.FC<TourMetricsCardsProps> = ({ tours }) => {
+export const TourMetricsCards: React.FC<TourMetricsCardsProps> = ({ tours, totalCount }) => {
   const { formatPrice } = useCurrency();
 
   const metrics = useMemo(() => {
-    const total = tours.length;
-    const published = tours.filter((t) => t.isPublished !== false).length;
-    const drafts = tours.filter((t) => t.isPublished === false).length;
-    const featured = tours.filter((t) => t.featured).length;
-    const totalPrice = tours.reduce((acc, t) => acc + (t.priceUSD || 0), 0);
-    const avgPrice = total > 0 ? Math.round(totalPrice / total) : 0;
+    const total = totalCount !== undefined ? totalCount : tours.length;
+    const published = tours.filter((t) => t.status === 'PUBLISHED').length;
+    const drafts = tours.filter((t) => t.status === 'DRAFT').length;
+    const featured = tours.filter((t) => t.isFeatured).length;
+    const totalPrice = tours.reduce(
+      (acc, t) => acc + (t.basePrice ? Number(t.basePrice) : 0),
+      0,
+    );
+    const avgPrice = tours.length > 0 ? Math.round(totalPrice / tours.length) : 0;
 
     return { total, published, drafts, featured, avgPrice };
-  }, [tours]);
+  }, [tours, totalCount]);
 
   const cards = [
     {

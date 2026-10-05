@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { HelpCircle, ChevronDown, ChevronUp } from 'lucide-react';
-import type { TourFAQ } from '@/data/toursData';
+import type { TourFAQ } from '@/types/tour';
 
 interface TourFAQSectionProps {
   faqs: TourFAQ[];

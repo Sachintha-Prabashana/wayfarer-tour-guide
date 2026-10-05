@@ -85,10 +85,10 @@ export const TourLivePreviewModal: React.FC<TourLivePreviewModalProps> = ({
             <div className="p-3.5 bg-white rounded-2xl border border-slate-200 shadow-2xs">
               <div className="text-[10px] font-bold uppercase text-slate-400">Total Price</div>
               <div className="text-lg font-black text-[#1F1B26] font-outfit mt-0.5">
-                {formatPrice(tour.priceUSD)}
+                {formatPrice(tour.priceUSD || tour.basePrice || 0)}
               </div>
               <div className="text-[10px] text-slate-500 font-semibold">
-                (${tour.priceUSD} USD / pax)
+                (${tour.priceUSD || tour.basePrice || 0} USD / pax)
               </div>
             </div>
 

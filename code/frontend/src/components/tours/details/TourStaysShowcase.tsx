@@ -1,6 +1,6 @@
 import React from 'react';
 import { Hotel, Star, MapPin } from 'lucide-react';
-import type { TourHotel } from '@/data/toursData';
+import type { TourHotel } from '@/types/tour';
 
 interface TourStaysShowcaseProps {
   hotels: TourHotel[];
