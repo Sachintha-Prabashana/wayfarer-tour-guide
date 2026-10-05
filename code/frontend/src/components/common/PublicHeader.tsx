@@ -1,15 +1,18 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, Compass, User } from 'lucide-react';
-import { PUBLIC_ROUTES } from '@/routes/routePaths';
+import { Menu, X, Compass, User, LogOut, LayoutDashboard, ShieldCheck } from 'lucide-react';
+import { toast } from 'sonner';
+import { PUBLIC_ROUTES, ADMIN_ROUTES } from '@/routes/routePaths';
 import { CountryCurrencyPicker } from './CountryCurrencyPicker';
 import { AuthDrawer } from '@/components/auth/AuthDrawer';
+import { useAuthStore } from '@/stores/authStore';
 
 export const PublicHeader: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isAuthDrawerOpen, setIsAuthDrawerOpen] = useState(false);
   const [authDefaultTab, setAuthDefaultTab] = useState<'login' | 'register'>('login');
 
+  const { user, isAuthenticated, logout } = useAuthStore();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -48,6 +51,14 @@ export const PublicHeader: React.FC = () => {
     setMobileMenuOpen(false);
   };
 
+  const handleLogout = () => {
+    logout();
+    toast.info('You have been signed out.');
+    navigate(PUBLIC_ROUTES.HOME);
+  };
+
+  const isStaff = user?.role === 'ADMIN' || user?.role === 'GUIDE';
+
   return (
     <>
       <header className="sticky top-0 z-50 bg-[#F4F3F7]/95 backdrop-blur-md border-b border-[#7C7296]/20 transition-all shadow-xs">
@@ -82,18 +93,55 @@ export const PublicHeader: React.FC = () => {
 
           {/* Right CTA Actions */}
           <div className="hidden sm:flex items-center gap-2.5">
-            {/* Account / Sign In Expandable Icon Button */}
-            <button
-              type="button"
-              onClick={() => openAuthDrawer('login')}
-              className="group relative flex items-center h-10 px-3 rounded-full bg-white/80 hover:bg-white border border-stone-300/80 hover:border-stone-400 text-[#1F1B26] shadow-2xs transition-all duration-300 overflow-hidden cursor-pointer"
-              title="Account / Sign In"
-            >
-              <User className="w-4 h-4 text-[#1F1B26] shrink-0 group-hover:scale-110 transition-transform duration-300" />
-              <span className="max-w-0 overflow-hidden group-hover:max-w-xs whitespace-nowrap text-xs font-bold uppercase tracking-wider text-[#1F1B26] transition-all duration-300 ease-in-out opacity-0 group-hover:opacity-100 group-hover:ml-2">
-                Account
-              </span>
-            </button>
+            {isAuthenticated && user ? (
+              <div className="flex items-center gap-2">
+                {/* Staff Dashboard Link */}
+                {isStaff && (
+                  <Link
+                    to={user.role === 'ADMIN' ? ADMIN_ROUTES.DASHBOARD : ADMIN_ROUTES.TOURS}
+                    className="flex items-center gap-1.5 h-10 px-3.5 rounded-full bg-[#8069BF] hover:bg-[#6752A5] text-white text-xs font-bold shadow-xs transition"
+                    title="Go to Admin Management Portal"
+                  >
+                    <LayoutDashboard className="w-3.5 h-3.5" />
+                    <span>Dashboard</span>
+                  </Link>
+                )}
+
+                {/* User Pill with Role Indicator */}
+                <div className="flex items-center gap-2 h-10 pl-3 pr-2 rounded-full bg-white/80 border border-stone-300/80 shadow-2xs">
+                  <div className="flex flex-col text-left">
+                    <span className="text-xs font-bold text-[#1F1B26] leading-tight truncate max-w-[120px]">
+                      {user.name}
+                    </span>
+                    <span className="text-[9px] font-extrabold uppercase text-[#C9A74D] flex items-center gap-0.5">
+                      {isStaff && <ShieldCheck className="w-2.5 h-2.5 inline" />}
+                      {user.role}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="p-1.5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                    title="Sign Out"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ) : (
+              /* Sign In Expandable Icon Button */
+              <button
+                type="button"
+                onClick={() => openAuthDrawer('login')}
+                className="group relative flex items-center h-10 px-3 rounded-full bg-white/80 hover:bg-white border border-stone-300/80 hover:border-stone-400 text-[#1F1B26] shadow-2xs transition-all duration-300 overflow-hidden cursor-pointer"
+                title="Account / Sign In"
+              >
+                <User className="w-4 h-4 text-[#1F1B26] shrink-0 group-hover:scale-110 transition-transform duration-300" />
+                <span className="max-w-0 overflow-hidden group-hover:max-w-xs whitespace-nowrap text-xs font-bold uppercase tracking-wider text-[#1F1B26] transition-all duration-300 ease-in-out opacity-0 group-hover:opacity-100 group-hover:ml-2">
+                  Account
+                </span>
+              </button>
+            )}
 
             {/* Plan a Tour Expandable Compass Icon Button */}
             <Link
@@ -143,6 +191,43 @@ export const PublicHeader: React.FC = () => {
               ))}
             </nav>
             <div className="pt-4 border-t border-stone-200 flex flex-col gap-2.5">
+              {isAuthenticated && user ? (
+                <>
+                  <div className="flex items-center justify-between px-3 py-2 bg-white rounded-xl">
+                    <div>
+                      <div className="text-xs font-bold text-[#1F1B26]">{user.name}</div>
+                      <div className="text-[10px] text-[#C9A74D] font-bold">{user.role}</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="text-xs text-rose-600 font-semibold"
+                    >
+                      Sign Out
+                    </button>
+                  </div>
+                  {isStaff && (
+                    <Link
+                      to={user.role === 'ADMIN' ? ADMIN_ROUTES.DASHBOARD : ADMIN_ROUTES.TOURS}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex items-center justify-center gap-2 py-3 rounded-xl bg-[#8069BF] text-white text-xs font-bold shadow-md"
+                    >
+                      <LayoutDashboard className="w-4 h-4" />
+                      <span>Staff Dashboard</span>
+                    </Link>
+                  )}
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => openAuthDrawer('login')}
+                  className="flex items-center justify-center gap-2 py-2.5 rounded-xl bg-white border border-stone-300 text-[#1F1B26] text-xs font-bold shadow-xs transition uppercase tracking-wider cursor-pointer"
+                >
+                  <User className="w-4 h-4" />
+                  <span>Sign In / Account</span>
+                </button>
+              )}
+
               <Link
                 to={PUBLIC_ROUTES.CUSTOM_TOUR}
                 onClick={() => setMobileMenuOpen(false)}
@@ -151,14 +236,6 @@ export const PublicHeader: React.FC = () => {
                 <Compass className="w-4 h-4" />
                 <span>Plan a Tour</span>
               </Link>
-              <button
-                type="button"
-                onClick={() => openAuthDrawer('login')}
-                className="flex items-center justify-center gap-2 py-2.5 rounded-xl bg-white border border-stone-300 text-[#1F1B26] text-xs font-bold shadow-xs transition uppercase tracking-wider cursor-pointer"
-              >
-                <User className="w-4 h-4" />
-                <span>Sign In / Account</span>
-              </button>
             </div>
           </div>
         )}

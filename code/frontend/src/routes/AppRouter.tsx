@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import { PUBLIC_ROUTES, ADMIN_ROUTES } from './routePaths';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { AdminLayout } from '@/layouts/AdminLayout';
+import { ProtectedRoute } from './ProtectedRoute';
 
 // Public Page Components
 import { HomePage } from '@/pages/public/HomePage';
@@ -17,6 +18,7 @@ import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage';
 import { AdminBookingsPage } from '@/pages/admin/AdminBookingsPage';
 import { AdminToursPage } from '@/pages/admin/AdminToursPage';
 import { AdminTourEditorPage } from '@/pages/admin/AdminTourEditorPage';
+import { AdminDestinationsPage } from '@/pages/admin/AdminDestinationsPage';
 
 const NotFoundPage: React.FC = () => (
   <div className="min-h-[60vh] flex flex-col items-center justify-center text-center p-6 space-y-4">
@@ -55,20 +57,22 @@ export const AppRouter: React.FC = () => {
           <Route path={PUBLIC_ROUTES.LOGIN} element={<QuoteRequestPage />} />
         </Route>
 
-        {/* Admin Back-Office Management Routes with Admin Layout */}
-        <Route element={<AdminLayout />}>
-          <Route path={ADMIN_ROUTES.ROOT} element={<AdminDashboardPage />} />
-          <Route path={ADMIN_ROUTES.DASHBOARD} element={<AdminDashboardPage />} />
-          <Route path={ADMIN_ROUTES.BOOKINGS} element={<AdminBookingsPage />} />
-          <Route path={ADMIN_ROUTES.BOOKING_DETAILS} element={<AdminBookingsPage />} />
-          <Route path={ADMIN_ROUTES.QUOTES} element={<AdminBookingsPage />} />
-          <Route path={ADMIN_ROUTES.TOURS} element={<AdminToursPage />} />
-          <Route path={ADMIN_ROUTES.TOUR_CREATE} element={<AdminTourEditorPage />} />
-          <Route path={ADMIN_ROUTES.TOUR_EDIT} element={<AdminTourEditorPage />} />
-          <Route path={ADMIN_ROUTES.FLEET} element={<AdminBookingsPage />} />
-          <Route path={ADMIN_ROUTES.DESTINATIONS} element={<AdminBookingsPage />} />
-          <Route path={ADMIN_ROUTES.REVIEWS} element={<AdminBookingsPage />} />
-          <Route path={ADMIN_ROUTES.SETTINGS} element={<AdminBookingsPage />} />
+        {/* Protected Admin Back-Office Management Routes */}
+        <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'GUIDE']} />}>
+          <Route element={<AdminLayout />}>
+            <Route path={ADMIN_ROUTES.ROOT} element={<AdminDashboardPage />} />
+            <Route path={ADMIN_ROUTES.DASHBOARD} element={<AdminDashboardPage />} />
+            <Route path={ADMIN_ROUTES.BOOKINGS} element={<AdminBookingsPage />} />
+            <Route path={ADMIN_ROUTES.BOOKING_DETAILS} element={<AdminBookingsPage />} />
+            <Route path={ADMIN_ROUTES.QUOTES} element={<AdminBookingsPage />} />
+            <Route path={ADMIN_ROUTES.TOURS} element={<AdminToursPage />} />
+            <Route path={ADMIN_ROUTES.TOUR_CREATE} element={<AdminTourEditorPage />} />
+            <Route path={ADMIN_ROUTES.TOUR_EDIT} element={<AdminTourEditorPage />} />
+            <Route path={ADMIN_ROUTES.FLEET} element={<AdminBookingsPage />} />
+            <Route path={ADMIN_ROUTES.DESTINATIONS} element={<AdminDestinationsPage />} />
+            <Route path={ADMIN_ROUTES.REVIEWS} element={<AdminBookingsPage />} />
+            <Route path={ADMIN_ROUTES.SETTINGS} element={<AdminBookingsPage />} />
+          </Route>
         </Route>
 
         {/* 404 Fallback */}

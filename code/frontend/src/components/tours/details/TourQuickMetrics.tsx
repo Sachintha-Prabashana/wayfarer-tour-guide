@@ -7,36 +7,38 @@ interface TourQuickMetricsProps {
 }
 
 export const TourQuickMetrics: React.FC<TourQuickMetricsProps> = ({ metrics }) => {
+  if (!metrics) return null;
+
   const metricItems = [
     {
       icon: Compass,
       label: 'Journey Pace',
-      value: metrics.pace,
+      value: metrics.pace || 'Moderate',
     },
     {
       icon: Car,
       label: 'Transport Format',
-      value: metrics.groupType,
+      value: metrics.groupType || 'Private Chauffeured',
     },
     {
       icon: Hotel,
       label: 'Stay Category',
-      value: metrics.accommodations,
+      value: metrics.accommodations || 'Boutique & 5-Star',
     },
     {
       icon: Calendar,
       label: 'Best Season',
-      value: metrics.bestSeason,
+      value: metrics.bestSeason || 'Year-Round',
     },
     {
       icon: Route,
       label: 'Total Distance',
-      value: metrics.totalDistance,
+      value: metrics.totalDistance || 'Varies',
     },
     {
       icon: Languages,
       label: 'Guide & Driver',
-      value: metrics.language,
+      value: metrics.language || 'English / Custom',
     },
   ];
 

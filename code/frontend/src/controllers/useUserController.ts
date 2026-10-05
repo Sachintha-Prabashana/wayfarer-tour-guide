@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 
-import { useRegisterMutation } from '../hooks/queries/useRegisterMutation';
+import { useRegisterMutation } from '../hooks/queries/useAuthQuery';
 import { validateInput } from '../utils/validator';
 import { registerUserSchema } from '../validations/user.schema';
 import type { RegisterUserInput } from '../types/user';

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { ADMIN_ROUTES } from '@/routes/routePaths';
 import { tourService } from '@/services/tourService';
-import type { TourPackage, TourCategory } from '@/types/tour';
+import type { TourPackage } from '@/types/tour';
 import { GeneralPricingForm } from '@/components/admin/tours/editor/GeneralPricingForm';
 import { MediaGalleryManager } from '@/components/admin/tours/editor/MediaGalleryManager';
 import { ItineraryBuilder } from '@/components/admin/tours/editor/ItineraryBuilder';

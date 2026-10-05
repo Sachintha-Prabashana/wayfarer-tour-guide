@@ -100,7 +100,7 @@ export const ToursPage: React.FC = () => {
         const matchesSubtitle = tour.subtitle.toLowerCase().includes(q)
         const matchesHighlights = tour.highlights.some((h) => h.toLowerCase().includes(q))
         const matchesDestinations = tour.destinations?.some((d) => d.toLowerCase().includes(q))
-        const matchesWaypoints = tour.routeWaypoints.some((w) => w.toLowerCase().includes(q))
+        const matchesWaypoints = tour.routeWaypoints?.some((w) => w.toLowerCase().includes(q)) ?? false
         if (!matchesTitle && !matchesSubtitle && !matchesHighlights && !matchesDestinations && !matchesWaypoints) {
           return false
         }
@@ -170,7 +170,7 @@ export const ToursPage: React.FC = () => {
       
       {/* 1. Header & Quick Stats Bar */}
       <TourHeaderStats
-        totalPublishedCount={TOURS_DATA.length}
+        totalPublishedCount={tours.length}
         filteredCount={filteredTours.length}
       />
 

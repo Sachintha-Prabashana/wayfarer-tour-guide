@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
-import { ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowRight, Eye, EyeOff, Loader2 } from 'lucide-react';
 
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/Sheet';
 import { useUserController } from '@/controllers/useUserController';
+import { useLoginMutation } from '@/hooks/queries/useAuthQuery';
+import { ADMIN_ROUTES, PUBLIC_ROUTES } from '@/routes/routePaths';
 
 interface AuthDrawerProps {
   isOpen: boolean;
@@ -15,6 +18,7 @@ export const AuthDrawer: React.FC<AuthDrawerProps> = ({
   onClose,
   defaultTab = 'login',
 }) => {
+  const navigate = useNavigate();
   const [tab, setTab] = useState<'login' | 'register'>(defaultTab);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -26,8 +30,30 @@ export const AuthDrawer: React.FC<AuthDrawerProps> = ({
     phone: '',
   });
 
-  // User Controller Hook
-  const { loading, errors, registerUser, clearErrors } = useUserController();
+  // User Registration Controller Hook
+  const { loading: registerLoading, errors, registerUser, clearErrors } = useUserController();
+
+  // Login Mutation Hook with Role-Based Redirection
+  const loginMutation = useLoginMutation({
+    onSuccessCallback: (data) => {
+      setFormData({ name: '', email: '', password: '', phone: '' });
+      onClose();
+
+      // Role-Based Navigation
+      if (data.user.role === 'ADMIN') {
+        navigate(ADMIN_ROUTES.DASHBOARD);
+      } else if (data.user.role === 'GUIDE') {
+        navigate(ADMIN_ROUTES.TOURS);
+      } else {
+        // Tourist stays on current page / closes drawer
+        if (window.location.pathname === '/login') {
+          navigate(PUBLIC_ROUTES.HOME);
+        }
+      }
+    },
+  });
+
+  const isSubmitting = registerLoading || loginMutation.isPending;
 
   // Synchronize tab with defaultTab when drawer opens or defaultTab changes
   const [prevProps, setPrevProps] = useState({ isOpen, defaultTab });
@@ -57,8 +83,10 @@ export const AuthDrawer: React.FC<AuthDrawerProps> = ({
         onClose();
       }
     } else {
-      // Mock login handling or existing auth handler
-      onClose();
+      loginMutation.mutate({
+        email: formData.email,
+        password: formData.password,
+      });
     }
   };
 
@@ -98,10 +126,10 @@ export const AuthDrawer: React.FC<AuthDrawerProps> = ({
               <button
                 type="button"
                 onClick={() => handleTabSwitch('login')}
-                className={`flex-1 py-2.5 text-xs font-bold rounded-lg transition-all cursor-pointer relative ${
+                className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                   tab === 'login'
-                    ? 'bg-white text-[#1C3326] shadow-xs border-b-2 border-[#C4923E]'
-                    : 'text-[#6B665E] hover:text-[#1C3326] font-semibold'
+                    ? 'bg-white text-[#1C3326] shadow-xs'
+                    : 'text-[#857F74] hover:text-[#1C3326]'
                 }`}
               >
                 Sign In
@@ -109,61 +137,14 @@ export const AuthDrawer: React.FC<AuthDrawerProps> = ({
               <button
                 type="button"
                 onClick={() => handleTabSwitch('register')}
-                className={`flex-1 py-2.5 text-xs font-bold rounded-lg transition-all cursor-pointer relative ${
+                className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                   tab === 'register'
-                    ? 'bg-white text-[#1C3326] shadow-xs border-b-2 border-[#C4923E]'
-                    : 'text-[#6B665E] hover:text-[#1C3326] font-semibold'
+                    ? 'bg-white text-[#1C3326] shadow-xs'
+                    : 'text-[#857F74] hover:text-[#1C3326]'
                 }`}
               >
-                Create Account
+                Register
               </button>
-            </div>
-
-            {/* Social Logins */}
-            <div className="space-y-3 mb-6">
-              <button
-                type="button"
-                className="w-full flex items-center justify-center gap-2.5 py-3 px-4 border border-[#E6E1D7] rounded-xl bg-white hover:bg-[#F9F8F5] transition-all text-xs font-bold text-[#2C2823] shadow-xs cursor-pointer"
-              >
-                <svg className="w-4 h-4" viewBox="0 0 24 24">
-                  <path
-                    fill="#4285F4"
-                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-                  />
-                  <path
-                    fill="#EA4335"
-                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-                  />
-                </svg>
-                <span>Continue with Google</span>
-              </button>
-
-              <button
-                type="button"
-                className="w-full flex items-center justify-center gap-2.5 py-3 px-4 border border-[#E6E1D7] rounded-xl bg-white hover:bg-[#F9F8F5] transition-all text-xs font-bold text-[#2C2823] shadow-xs cursor-pointer"
-              >
-                <svg className="w-4 h-4 fill-current text-black" viewBox="0 0 170 170">
-                  <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.34.13-9.16-1.9-14.49-6.07-3.26-2.62-7.14-7.24-11.64-13.85-5.99-8.7-10.74-18.66-14.26-29.88-3.52-11.22-5.28-21.84-5.28-31.85 0-13.06 3.44-23.95 10.33-32.66 6.88-8.7 15.66-13.17 26.33-13.4 4.58 0 9.7 1.16 15.37 3.49 5.66 2.33 9.49 3.49 11.49 3.49 1.78 0 5.82-1.22 12.12-3.67 6.3-2.44 11.66-3.55 16.08-3.32 11.96.94 21.43 5.43 28.4 13.48-10.63 6.44-15.82 15.22-15.58 26.35.25 8.7 3.52 16.03 9.8 22 6.28 5.97 13.9 9.38 22.86 10.23-2.58 7.55-5.95 14.9-10.1 22.05zM119.22 31.85c0-6.62 2.45-12.92 7.35-18.9 4.9-5.98 10.98-9.76 18.24-11.35.49 1.1.74 2.21.74 3.35 0 6.55-2.51 12.87-7.53 18.96-5.02 6.09-11.08 9.93-18.18 11.53-.25-.97-.62-2.16-.62-3.59z" />
-                </svg>
-                <span>Continue with Apple</span>
-              </button>
-            </div>
-
-            {/* Divider */}
-            <div className="relative flex items-center justify-center my-6">
-              <div className="grow border-t border-[#E6E1D7]"></div>
-              <span className="shrink mx-3 text-[10px] font-extrabold tracking-[0.14em] text-[#857F74] uppercase">
-                Or Continue with Email
-              </span>
-              <div className="grow border-t border-[#E6E1D7]"></div>
             </div>
 
             {/* Form Fields */}
@@ -171,15 +152,16 @@ export const AuthDrawer: React.FC<AuthDrawerProps> = ({
               {tab === 'register' && (
                 <div>
                   <label htmlFor="name" className="text-xs font-bold text-[#2C2823] mb-1.5 block">
-                    Full Name
+                    Full Name *
                   </label>
                   <input
                     id="name"
                     name="name"
                     type="text"
+                    required
                     value={formData.name}
                     onChange={handleInputChange}
-                    placeholder="John Doe"
+                    placeholder="e.g. Sachi Prabashana"
                     className="w-full bg-[#F9F8F5] border border-[#E6E1D7] focus:border-[#C4923E] focus:bg-white text-xs font-medium text-[#1C3326] placeholder-[#9C9588] rounded-xl px-4 py-3 outline-none transition-all"
                   />
                   {errors.name && (
@@ -190,12 +172,13 @@ export const AuthDrawer: React.FC<AuthDrawerProps> = ({
 
               <div>
                 <label htmlFor="email" className="text-xs font-bold text-[#2C2823] mb-1.5 block">
-                  Email Address
+                  Email Address *
                 </label>
                 <input
                   id="email"
                   name="email"
                   type="email"
+                  required
                   value={formData.email}
                   onChange={handleInputChange}
                   placeholder="guest@wayfarer.lk"
@@ -209,7 +192,7 @@ export const AuthDrawer: React.FC<AuthDrawerProps> = ({
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label htmlFor="password" className="text-xs font-bold text-[#2C2823]">
-                    Password
+                    Password *
                   </label>
                   {tab === 'login' && (
                     <button
@@ -225,6 +208,7 @@ export const AuthDrawer: React.FC<AuthDrawerProps> = ({
                     id="password"
                     name="password"
                     type={showPassword ? 'text' : 'password'}
+                    required
                     value={formData.password}
                     onChange={handleInputChange}
                     placeholder="••••••••••••"
@@ -264,11 +248,14 @@ export const AuthDrawer: React.FC<AuthDrawerProps> = ({
               {/* Submit CTA Button */}
               <button
                 type="submit"
-                disabled={loading}
+                disabled={isSubmitting}
                 className="w-full mt-4 bg-[#C4923E] hover:bg-[#B3822E] active:scale-[0.99] text-white text-xs font-bold py-3.5 px-4 rounded-xl shadow-md shadow-[#C4923E]/20 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
               >
-                {loading ? (
-                  <span>Processing...</span>
+                {isSubmitting ? (
+                  <div className="flex items-center gap-2">
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Processing...</span>
+                  </div>
                 ) : (
                   <>
                     <span>

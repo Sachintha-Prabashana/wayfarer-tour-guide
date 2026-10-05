@@ -8,7 +8,7 @@ const BASE_URL = env?.VITE_APP_API_BASE_URL || 'http://localhost:3000/api/v1';
 // Industrial Axios instance configuration
 export const api = axios.create({
   baseURL: BASE_URL,
-  timeout: 10000,
+  timeout: 15000,
   headers: {
     'Content-Type': 'application/json',
     'X-Device-Type': 'Web',
@@ -44,8 +44,9 @@ api.interceptors.response.use(
         errMessage.includes('is_approved') ||
         errMessage.includes('approval')
       ) {
-        localStorage.clear();
-        window.location.href = '/login?error=account_blocked';
+        localStorage.removeItem(TOKEN_KEYS.ACCESS_TOKEN);
+        localStorage.removeItem(TOKEN_KEYS.REFRESH_TOKEN);
+        window.location.href = '/?error=account_blocked';
         return Promise.reject(error);
       }
     }
@@ -57,9 +58,9 @@ api.interceptors.response.use(
       const skipUrls = [
         '/auth/login',
         '/users/register',
-        '/auth/verify-otp',
-        '/auth/reset-password',
+        '/auth/refresh',
         '/auth/forgot-password',
+        '/auth/reset-password',
       ];
 
       const shouldSkip = skipUrls.some((url) => originalRequest.url?.includes(url));
@@ -70,22 +71,32 @@ api.interceptors.response.use(
 
       try {
         const refreshToken = localStorage.getItem(TOKEN_KEYS.REFRESH_TOKEN);
+        if (!refreshToken) {
+          throw new Error('No refresh token available');
+        }
 
-        const res = await axios.post(`${BASE_URL}/auth/refresh-token`, {
-          refresh_token: refreshToken,
+        const res = await axios.post(`${BASE_URL}/auth/refresh`, {
+          refreshToken,
         });
 
-        const newAccessToken = res.data?.data?.access_token;
+        const newAccessToken = res.data?.data?.accessToken;
+        const newRefreshToken = res.data?.data?.refreshToken;
 
-        if (!newAccessToken) throw new Error('No access token returned');
+        if (!newAccessToken) {
+          throw new Error('No access token returned by refresh');
+        }
 
         localStorage.setItem(TOKEN_KEYS.ACCESS_TOKEN, newAccessToken);
-        originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+        if (newRefreshToken) {
+          localStorage.setItem(TOKEN_KEYS.REFRESH_TOKEN, newRefreshToken);
+        }
 
+        originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
         return api(originalRequest);
-      } catch {
-        localStorage.clear();
-        window.location.href = '/login';
+      } catch (refreshError) {
+        localStorage.removeItem(TOKEN_KEYS.ACCESS_TOKEN);
+        localStorage.removeItem(TOKEN_KEYS.REFRESH_TOKEN);
+        return Promise.reject(refreshError);
       }
     }
 

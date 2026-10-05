@@ -80,16 +80,16 @@ export const TourDetailsPage: React.FC = () => {
             <TourInclusionsExclusions included={tour.included} excluded={tour.excluded} />
 
             {/* Curated Hotel Stays */}
-            <TourStaysShowcase hotels={tour.hotels} />
+            <TourStaysShowcase hotels={tour.hotels || []} />
 
             {/* Chauffeured Fleet & Guide */}
             <TourVehicleGuideInfo />
 
             {/* Essential FAQs */}
-            <TourFAQSection faqs={tour.faqs} />
+            <TourFAQSection faqs={tour.faqs || []} />
 
             {/* Verified Reviews */}
-            <TourReviewsSection reviews={tour.reviews} rating={tour.rating} reviewsCount={tour.reviewsCount} />
+            <TourReviewsSection reviews={tour.reviews || []} rating={tour.rating} reviewsCount={tour.reviewsCount} />
           </div>
 
           {/* Sticky Booking Sidebar (4 Cols) */}

@@ -83,10 +83,12 @@ export const TourDetailsHeader: React.FC<TourDetailsHeaderProps> = ({ tour }) =>
             </span>
           </div>
 
-          <div className="hidden sm:flex items-center gap-1 text-slate-500 text-xs">
-            <MapPin className="w-3.5 h-3.5 text-[#C9A74D]" />
-            <span>Route: {tour.routeWaypoints.join(' → ')}</span>
-          </div>
+          {tour.routeWaypoints && tour.routeWaypoints.length > 0 && (
+            <div className="hidden sm:flex items-center gap-1 text-slate-500 text-xs">
+              <MapPin className="w-3.5 h-3.5 text-[#C9A74D]" />
+              <span>Route: {tour.routeWaypoints.join(' → ')}</span>
+            </div>
+          )}
         </div>
 
         {/* Wishlist & Share buttons */}
