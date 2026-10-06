@@ -29,7 +29,13 @@ export const AdminFleetPage: React.FC = () => {
       </div>
 
       {/* Tabs Navigation */}
-      <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as any)} className="space-y-6">
+      <Tabs
+        value={activeTab}
+        onValueChange={(val) =>
+          setActiveTab(val as 'vehicles' | 'partners' | 'drivers' | 'guides' | 'types')
+        }
+        className="space-y-6"
+      >
         <TabsList className="bg-white p-1 rounded-2xl border border-slate-200 shadow-sm inline-flex flex-wrap gap-1">
           <TabsTrigger
             value="vehicles"

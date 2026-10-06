@@ -119,9 +119,8 @@ export const TourDetailsPage: React.FC = () => {
 
             {/* Verified Reviews */}
             <TourReviewsSection
-              reviews={tour.reviews || []}
-              rating={tour.rating || 5.0}
-              reviewsCount={tour.reviewsCount || 0}
+              tourId={tour.id}
+              tourTitle={tour.title}
             />
           </div>
 

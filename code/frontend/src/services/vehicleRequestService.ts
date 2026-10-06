@@ -42,11 +42,10 @@ export const vehicleRequestService = {
   async respondToRequest(
     token: string,
     data: RespondVehicleRequestInput,
-  ): Promise<{ message: string; request: any }> {
-    const response = await api.patch<ApiResponse<{ message: string; request: any }>>(
-      `/vehicle-requests/respond/${token}`,
-      data,
-    );
+  ): Promise<{ message: string; request: VehicleRequestPublicDetail }> {
+    const response = await api.patch<
+      ApiResponse<{ message: string; request: VehicleRequestPublicDetail }>
+    >(`/vehicle-requests/respond/${token}`, data);
     return response.data.data;
   },
 };

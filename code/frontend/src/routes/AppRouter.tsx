@@ -20,6 +20,7 @@ import { AdminToursPage } from '@/pages/admin/AdminToursPage';
 import { AdminTourEditorPage } from '@/pages/admin/AdminTourEditorPage';
 import { AdminDestinationsPage } from '@/pages/admin/AdminDestinationsPage';
 import { AdminFleetPage } from '@/pages/admin/AdminFleetPage';
+import { AdminReviewsPage } from '@/pages/admin/AdminReviewsPage';
 
 const NotFoundPage: React.FC = () => (
   <div className="min-h-[60vh] flex flex-col items-center justify-center text-center p-6 space-y-4">
@@ -72,7 +73,7 @@ export const AppRouter: React.FC = () => {
             <Route path={ADMIN_ROUTES.FLEET} element={<AdminFleetPage />} />
             <Route path={ADMIN_ROUTES.PARTNERS} element={<AdminFleetPage />} />
             <Route path={ADMIN_ROUTES.DESTINATIONS} element={<AdminDestinationsPage />} />
-            <Route path={ADMIN_ROUTES.REVIEWS} element={<AdminBookingsPage />} />
+            <Route path={ADMIN_ROUTES.REVIEWS} element={<AdminReviewsPage />} />
             <Route path={ADMIN_ROUTES.SETTINGS} element={<AdminBookingsPage />} />
           </Route>
         </Route>

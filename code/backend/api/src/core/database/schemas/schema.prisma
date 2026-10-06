@@ -97,6 +97,7 @@ model Tour {
   destination    Destination?  @relation("PrimaryDestination", fields: [destinationId], references: [id], onDelete: SetNull)
   destinations   Destination[] @relation("DestinationToTours")
   bookings       Booking[]
+  reviews        Review[]
 
   @@index([status])
   @@index([tourType])
@@ -247,7 +248,7 @@ model Booking {
   user              User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   vehicleRequests   VehicleRequest[]
-  review            Review?
+  reviews           Review[]
 
   @@index([bookingReference])
   @@index([status])
@@ -277,21 +278,36 @@ model VehicleRequest {
 }
 
 model Review {
-  id           Int       @id @default(autoincrement())
-  bookingId    Int       @unique @map("booking_id")
-  reviewToken  String    @unique @map("review_token")
-  rating       Int       @db.SmallInt
-  reviewerName String    @map("reviewer_name")
-  comment      String    @db.Text
-  photoUrl     String?   @map("photo_url")
-  status       String    @default("PENDING") @db.VarChar(30)
-  approvedAt   DateTime? @map("approved_at")
-  createdAt    DateTime  @default(now()) @map("created_at")
-  updatedAt    DateTime  @updatedAt @map("updated_at")
+  id            Int       @id @default(autoincrement())
+  tourId        Int?      @map("tour_id")
+  bookingId     Int?      @unique @map("booking_id")
+  bookingRef    String?   @map("booking_ref") @db.VarChar(50)
+  reviewToken   String?   @unique @map("review_token")
+  rating        Int       @db.SmallInt
+  title         String?   @db.VarChar(200)
+  reviewerName  String    @map("reviewer_name")
+  authorEmail   String?   @map("author_email") @db.VarChar(150)
+  authorCountry String?   @map("author_country") @db.VarChar(100)
+  authorAvatar  String?   @map("author_avatar")
+  comment       String    @db.Text
+  photoUrl      String?   @map("photo_url")
+  images        String[]  @default([])
+  subRatings    Json?     @default("{}")
+  status        String    @default("PENDING") @db.VarChar(30)
+  isFeatured    Boolean   @default(false) @map("is_featured")
+  isVerified    Boolean   @default(false) @map("is_verified")
+  adminReply    String?   @map("admin_reply") @db.Text
+  adminRepliedAt DateTime? @map("admin_replied_at")
+  approvedAt    DateTime? @map("approved_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
 
   // Relationships
-  booking      Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  tour          Tour?     @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  booking       Booking?  @relation(fields: [bookingId], references: [id], onDelete: SetNull)
 
+  @@index([tourId, status])
   @@index([status])
+  @@index([isFeatured])
   @@map("reviews")
 }
