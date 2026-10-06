@@ -114,13 +114,7 @@ export const ALL_AVAILABLE_DESTINATIONS: DestinationStop[] = [
   },
 ];
 
-export const DEFAULT_SELECTED_STOPS: DestinationStop[] = [
-  ALL_AVAILABLE_DESTINATIONS[0], // Sigiriya
-  ALL_AVAILABLE_DESTINATIONS[1], // Kandy
-  ALL_AVAILABLE_DESTINATIONS[2], // Ella
-  ALL_AVAILABLE_DESTINATIONS[3], // Galle
-  ALL_AVAILABLE_DESTINATIONS[4], // Yala
-];
+export const DEFAULT_SELECTED_STOPS: DestinationStop[] = [];
 
 export interface CustomerContactInfo {
   fullName: string;
@@ -137,7 +131,11 @@ export interface CustomTourState {
   childrenCount: number;
   pickupPoint: string;
   dropoffPoint: string;
-  selectedVehicle: VehicleType;
+  selectedVehicle: VehicleType | string;
+  selectedVehicleName?: string;
+  selectedVehicleCapacity?: number;
+  selectedVehicleLuggage?: number;
+  selectedVehicleTypeId?: number;
   stops: DestinationStop[];
   contactInfo: CustomerContactInfo;
 
@@ -149,7 +147,14 @@ export interface CustomTourState {
   setChildrenCount: (count: number) => void;
   setPickupPoint: (pickup: string) => void;
   setDropoffPoint: (dropoff: string) => void;
-  setSelectedVehicle: (vehicle: VehicleType) => void;
+  setSelectedVehicle: (vehicle: VehicleType | string) => void;
+  setSelectedVehicleTypeId: (id: number) => void;
+  setSelectedVehicleDetails: (details: {
+    id: number;
+    name: string;
+    capacity?: number;
+    luggageCap?: number;
+  }) => void;
   addStop: (stop: DestinationStop) => void;
   removeStop: (id: string) => void;
   reorderStops: (stops: DestinationStop[]) => void;
@@ -173,7 +178,11 @@ export const useItineraryStore = create<CustomTourState>()(
       pickupPoint: 'Bandaranaike International Airport (CMB)',
       dropoffPoint: 'Bandaranaike International Airport (CMB)',
       selectedVehicle: 'suv',
-      stops: DEFAULT_SELECTED_STOPS,
+      selectedVehicleName: 'Luxury 4x4 SUV',
+      selectedVehicleCapacity: 4,
+      selectedVehicleLuggage: 3,
+      selectedVehicleTypeId: 1,
+      stops: [],
       contactInfo: {
         fullName: '',
         email: '',
@@ -189,6 +198,15 @@ export const useItineraryStore = create<CustomTourState>()(
       setPickupPoint: (pickupPoint) => set({ pickupPoint }),
       setDropoffPoint: (dropoffPoint) => set({ dropoffPoint }),
       setSelectedVehicle: (selectedVehicle) => set({ selectedVehicle }),
+      setSelectedVehicleTypeId: (selectedVehicleTypeId) => set({ selectedVehicleTypeId }),
+      setSelectedVehicleDetails: (details) =>
+        set({
+          selectedVehicleTypeId: details.id,
+          selectedVehicle: details.name,
+          selectedVehicleName: details.name,
+          selectedVehicleCapacity: details.capacity,
+          selectedVehicleLuggage: details.luggageCap,
+        }),
 
       addStop: (stop) =>
         set((state) => {
@@ -218,7 +236,11 @@ export const useItineraryStore = create<CustomTourState>()(
           pickupPoint: 'Bandaranaike International Airport (CMB)',
           dropoffPoint: 'Bandaranaike International Airport (CMB)',
           selectedVehicle: 'suv',
-          stops: DEFAULT_SELECTED_STOPS,
+          selectedVehicleName: 'Luxury 4x4 SUV',
+          selectedVehicleCapacity: 4,
+          selectedVehicleLuggage: 3,
+          selectedVehicleTypeId: 1,
+          stops: [],
           contactInfo: {
             fullName: '',
             email: '',
@@ -258,7 +280,7 @@ export const useItineraryStore = create<CustomTourState>()(
 
       getRouteCategoryDistribution: () => {
         const { stops } = get();
-        if (!stops.length) return { heritage: 33, nature: 33, coast: 34 };
+        if (!stops.length) return { heritage: 0, nature: 0, coast: 0 };
         let heritage = 0;
         let nature = 0;
         let coast = 0;
@@ -277,6 +299,7 @@ export const useItineraryStore = create<CustomTourState>()(
     }),
     {
       name: 'wayfarer_custom_tour_builder_state',
+      version: 2,
     },
   ),
 );

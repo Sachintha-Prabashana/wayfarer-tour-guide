@@ -25,6 +25,8 @@ export const usePublicVehicleTypesQuery = () => {
   });
 };
 
+export const useVehicleTypesQuery = usePublicVehicleTypesQuery;
+
 export const useAdminVehicleTypesQuery = (params?: VehicleTypeQueryParams) => {
   return useQuery({
     queryKey: VEHICLE_TYPE_KEYS.adminList(params),

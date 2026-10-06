@@ -22,13 +22,24 @@ export const Step01TravelDetails: React.FC = () => {
 
   const estimatedDays = getCalculatedDays();
 
-  const pickupOptions = [
+  const STANDARD_HUBS = [
     'Bandaranaike International Airport (CMB)',
     'Mattala Rajapaksa International Airport (HRI)',
     'Colombo City Hotel / Residence',
     'Negombo Beach Hotel',
     'Bentota / Coastal Resort',
+    'Kandy City Hotel',
+    'Galle Fort / Southern Coast Hotel',
   ];
+
+  const CUSTOM_OPTION_VALUE = '__CUSTOM__';
+
+  const [isCustomPickup, setIsCustomPickup] = React.useState(
+    () => !STANDARD_HUBS.includes(pickupPoint) && pickupPoint !== '',
+  );
+  const [isCustomDropoff, setIsCustomDropoff] = React.useState(
+    () => !STANDARD_HUBS.includes(dropoffPoint) && dropoffPoint !== '',
+  );
 
   return (
     <div className="space-y-8">
@@ -45,7 +56,7 @@ export const Step01TravelDetails: React.FC = () => {
             </p>
           </div>
           <span className="self-start sm:self-auto inline-flex items-center px-3 py-1 rounded-full bg-[#C9A74D]/15 text-[#96742a] border border-[#C9A74D]/30 text-[10px] font-bold uppercase tracking-wider">
-            PHASE 1 OF 2
+            STEP 01 OF 03
           </span>
         </div>
 
@@ -161,45 +172,125 @@ export const Step01TravelDetails: React.FC = () => {
         {/* Pickup & Drop-off Points */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* Pickup Point */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-[#1F1B26] uppercase tracking-wider block">
-              Pickup Point
-            </label>
-            <div className="relative">
-              <select
-                value={pickupPoint}
-                onChange={(e) => setPickupPoint(e.target.value)}
-                className="w-full bg-[#F4F3F7] border border-[#7C7296]/25 rounded-2xl pl-10 pr-4 py-3.5 text-xs font-semibold text-[#1F1B26] focus:outline-none focus:border-[#8069BF] focus:bg-white transition appearance-none"
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-bold text-[#1F1B26] uppercase tracking-wider block">
+                Pickup Point
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  if (isCustomPickup) {
+                    setIsCustomPickup(false);
+                    setPickupPoint(STANDARD_HUBS[0]);
+                  } else {
+                    setIsCustomPickup(true);
+                    setPickupPoint('');
+                  }
+                }}
+                className="text-[11px] font-semibold text-[#8069BF] hover:underline cursor-pointer"
               >
-                {pickupOptions.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
-              <Plane className="w-4 h-4 text-[#8069BF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                {isCustomPickup ? '← Select Standard Hub' : '+ Custom Location'}
+              </button>
             </div>
+
+            {isCustomPickup ? (
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="Enter custom hotel, villa, or city address..."
+                  value={pickupPoint}
+                  onChange={(e) => setPickupPoint(e.target.value)}
+                  className="w-full bg-[#F4F3F7] border border-[#7C7296]/25 rounded-2xl pl-10 pr-4 py-3.5 text-xs font-semibold text-[#1F1B26] focus:outline-none focus:border-[#8069BF] focus:bg-white transition"
+                  autoFocus
+                />
+                <Plane className="w-4 h-4 text-[#8069BF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+            ) : (
+              <div className="relative">
+                <select
+                  value={STANDARD_HUBS.includes(pickupPoint) ? pickupPoint : CUSTOM_OPTION_VALUE}
+                  onChange={(e) => {
+                    if (e.target.value === CUSTOM_OPTION_VALUE) {
+                      setIsCustomPickup(true);
+                      setPickupPoint('');
+                    } else {
+                      setPickupPoint(e.target.value);
+                    }
+                  }}
+                  className="w-full bg-[#F4F3F7] border border-[#7C7296]/25 rounded-2xl pl-10 pr-4 py-3.5 text-xs font-semibold text-[#1F1B26] focus:outline-none focus:border-[#8069BF] focus:bg-white transition appearance-none"
+                >
+                  {STANDARD_HUBS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                  <option value={CUSTOM_OPTION_VALUE}>+ Custom Location / Other Address...</option>
+                </select>
+                <Plane className="w-4 h-4 text-[#8069BF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+            )}
           </div>
 
           {/* Drop-off Point */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-[#1F1B26] uppercase tracking-wider block">
-              Drop-off Point
-            </label>
-            <div className="relative">
-              <select
-                value={dropoffPoint}
-                onChange={(e) => setDropoffPoint(e.target.value)}
-                className="w-full bg-[#F4F3F7] border border-[#7C7296]/25 rounded-2xl pl-10 pr-4 py-3.5 text-xs font-semibold text-[#1F1B26] focus:outline-none focus:border-[#8069BF] focus:bg-white transition appearance-none"
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-bold text-[#1F1B26] uppercase tracking-wider block">
+                Drop-off Point
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  if (isCustomDropoff) {
+                    setIsCustomDropoff(false);
+                    setDropoffPoint(STANDARD_HUBS[0]);
+                  } else {
+                    setIsCustomDropoff(true);
+                    setDropoffPoint('');
+                  }
+                }}
+                className="text-[11px] font-semibold text-[#8069BF] hover:underline cursor-pointer"
               >
-                {pickupOptions.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
-              <Plane className="w-4 h-4 text-[#8069BF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transform rotate-90" />
+                {isCustomDropoff ? '← Select Standard Hub' : '+ Custom Location'}
+              </button>
             </div>
+
+            {isCustomDropoff ? (
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="Enter custom hotel, villa, or city address..."
+                  value={dropoffPoint}
+                  onChange={(e) => setDropoffPoint(e.target.value)}
+                  className="w-full bg-[#F4F3F7] border border-[#7C7296]/25 rounded-2xl pl-10 pr-4 py-3.5 text-xs font-semibold text-[#1F1B26] focus:outline-none focus:border-[#8069BF] focus:bg-white transition"
+                  autoFocus
+                />
+                <Plane className="w-4 h-4 text-[#8069BF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transform rotate-90" />
+              </div>
+            ) : (
+              <div className="relative">
+                <select
+                  value={STANDARD_HUBS.includes(dropoffPoint) ? dropoffPoint : CUSTOM_OPTION_VALUE}
+                  onChange={(e) => {
+                    if (e.target.value === CUSTOM_OPTION_VALUE) {
+                      setIsCustomDropoff(true);
+                      setDropoffPoint('');
+                    } else {
+                      setDropoffPoint(e.target.value);
+                    }
+                  }}
+                  className="w-full bg-[#F4F3F7] border border-[#7C7296]/25 rounded-2xl pl-10 pr-4 py-3.5 text-xs font-semibold text-[#1F1B26] focus:outline-none focus:border-[#8069BF] focus:bg-white transition appearance-none"
+                >
+                  {STANDARD_HUBS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                  <option value={CUSTOM_OPTION_VALUE}>+ Custom Location / Other Address...</option>
+                </select>
+                <Plane className="w-4 h-4 text-[#8069BF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transform rotate-90" />
+              </div>
+            )}
           </div>
         </div>
 

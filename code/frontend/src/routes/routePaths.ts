@@ -29,6 +29,7 @@ export const ADMIN_ROUTES = {
   TOUR_CREATE: '/admin/tours/new',
   TOUR_EDIT: '/admin/tours/:id/edit',
   FLEET: '/admin/fleet',
+  DRIVERS: '/admin/fleet',
   VEHICLE_DETAILS: '/admin/fleet/:id',
   DESTINATIONS: '/admin/destinations',
   REVIEWS: '/admin/reviews',

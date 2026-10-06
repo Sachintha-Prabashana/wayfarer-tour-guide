@@ -57,9 +57,9 @@ import { toast } from 'sonner';
 interface BookingsTableProps {
   data: BookingItem[];
   onSelectBooking: (booking: BookingItem) => void;
-  onStatusChange: (id: string, status: BookingStatus) => void;
+  onStatusChange: (id: string | number, status: BookingStatus) => void;
   onAssignOpen: (booking: BookingItem) => void;
-  onDeleteBooking: (id: string) => void;
+  onDeleteBooking: (id: string | number) => void;
   onRefresh: () => void;
 }
 
@@ -244,7 +244,7 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
                       : 'text-amber-600'
                 }`}
               >
-                {item.paymentStatus.replace('_', ' ')}
+                {(item.paymentStatus || 'pending').replace('_', ' ')}
               </span>
             </div>
           );

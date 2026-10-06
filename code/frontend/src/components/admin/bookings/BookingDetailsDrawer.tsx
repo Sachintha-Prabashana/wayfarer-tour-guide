@@ -30,9 +30,9 @@ interface BookingDetailsDrawerProps {
   booking: BookingItem | null;
   isOpen: boolean;
   onClose: () => void;
-  onStatusChange: (id: string, status: BookingStatus) => void;
-  onAssign: (id: string, vehicle: AssignedVehicle | null, driver: ChauffeurDriver | null) => void;
-  onAddNote?: (id: string, note: string) => void;
+  onStatusChange: (id: string | number, status: BookingStatus) => void;
+  onAssign: (id: string | number, vehicle: AssignedVehicle | null, driver: ChauffeurDriver | null) => void;
+  onAddNote?: (id: string | number, note: string) => void;
 }
 
 export const BookingDetailsDrawer: React.FC<BookingDetailsDrawerProps> = ({
@@ -480,7 +480,7 @@ Quote: $${booking.quotedPriceUSD} USD`;
                     Payment Status
                   </span>
                   <span className="text-xs font-extrabold capitalize text-slate-700 block mt-1">
-                    {booking.paymentStatus.replace('_', ' ')}
+                    {(booking.paymentStatus || 'pending').replace('_', ' ')}
                   </span>
                 </div>
               </div>

@@ -7,6 +7,9 @@ export const LiveOverviewSidebar: React.FC = () => {
     stops,
     removeStop,
     selectedVehicle,
+    selectedVehicleName,
+    selectedVehicleCapacity,
+    selectedVehicleLuggage,
     adultsCount,
     childrenCount,
     getCalculatedDays,
@@ -19,8 +22,15 @@ export const LiveOverviewSidebar: React.FC = () => {
   const dateRangeStr = getFormattedDateRange();
   const distribution = getRouteCategoryDistribution();
 
-  const currentVehicleObj =
+  const fallbackVehicleObj =
     VEHICLE_OPTIONS.find((v) => v.id === selectedVehicle) || VEHICLE_OPTIONS[0];
+
+  const displayVehicleTitle =
+    selectedVehicleName || fallbackVehicleObj?.title || selectedVehicle || 'Private Chauffeured Fleet';
+
+  const displayVehicleSubtitle = selectedVehicleCapacity
+    ? `Up to ${selectedVehicleCapacity} Guests • ${selectedVehicleLuggage || 2} Luggage Bags`
+    : fallbackVehicleObj?.subtitle || 'Dedicated Chauffeur & Island Fuel included';
 
   return (
     <div className="space-y-6">
@@ -105,8 +115,8 @@ export const LiveOverviewSidebar: React.FC = () => {
               <Car className="w-4 h-4" />
             </div>
             <div className="space-y-0.5 text-xs">
-              <p className="font-bold text-[#1F1B26]">{currentVehicleObj.title}</p>
-              <p className="text-[11px] text-[#7C7296] font-medium">{currentVehicleObj.subtitle}</p>
+              <p className="font-bold text-[#1F1B26]">{displayVehicleTitle}</p>
+              <p className="text-[11px] text-[#7C7296] font-medium">{displayVehicleSubtitle}</p>
             </div>
           </div>
         </div>

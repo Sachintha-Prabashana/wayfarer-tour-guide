@@ -1,208 +1,128 @@
+import { api } from './apiClient';
+import type { ApiResponse } from '@/types/types';
 import type {
-  BookingItem,
-  BookingStatus,
-  AssignedVehicle,
-  ChauffeurDriver,
-  BookingActivityLog,
+  CreateBookingPayload,
+  BookingResponse,
+  BookingDetailResponse,
+  PaginatedBookingsResponse,
+  BookingQueryParams,
+  GuestLookupQueryParams,
+  GuestCancelPayload,
+  AdminQuotePayload,
+  AdminAssignFleetPayload,
+  AdminUpdateStatusPayload,
 } from '@/types/booking';
-import { INITIAL_MOCK_BOOKINGS } from '@/data/mockBookingsData';
 
-const BOOKINGS_STORAGE_KEY = 'wayfarer_admin_bookings_data_v1';
-const EVENT_BOOKINGS_UPDATED = 'wayfarer_bookings_updated';
-
-class BookingService {
-  /**
-   * Retrieve all bookings from localStorage or initialize with seed data
-   */
-  getAllBookings(): BookingItem[] {
-    try {
-      const stored = localStorage.getItem(BOOKINGS_STORAGE_KEY);
-      if (stored) {
-        return JSON.parse(stored);
-      }
-    } catch {
-      // Storage unavailable or parsing error
-    }
-    // Seed initial dataset
-    this.saveBookings(INITIAL_MOCK_BOOKINGS);
-    return INITIAL_MOCK_BOOKINGS;
-  }
+export const bookingService = {
+  // =========================================================================
+  // 1. Public & Tourist Endpoints
+  // =========================================================================
 
   /**
-   * Save array of bookings and notify listeners
+   * Create a new booking inquiry (Guest or Authenticated User)
    */
-  private saveBookings(items: BookingItem[]): void {
-    try {
-      localStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify(items));
-      window.dispatchEvent(new CustomEvent(EVENT_BOOKINGS_UPDATED));
-    } catch (e) {
-      console.error('Failed to save bookings to localStorage', e);
-    }
-  }
+  createBooking: async (payload: CreateBookingPayload): Promise<BookingDetailResponse> => {
+    const response = await api.post<ApiResponse<BookingDetailResponse>>('/bookings', payload);
+    return response.data.data;
+  },
 
   /**
-   * Get single booking by ID
+   * Guest lookup of booking by Reference & Email
    */
-  getBookingById(id: string): BookingItem | undefined {
-    const all = this.getAllBookings();
-    return all.find((b) => b.id === id || b.referenceId === id);
-  }
+  lookupGuestBooking: async (params: GuestLookupQueryParams): Promise<BookingDetailResponse> => {
+    const response = await api.get<ApiResponse<BookingDetailResponse>>('/bookings/lookup', {
+      params,
+    });
+    return response.data.data;
+  },
 
   /**
-   * Update workflow status of a booking
+   * Cancel booking as a Guest
    */
-  updateBookingStatus(
-    id: string,
-    newStatus: BookingStatus,
-    performedBy: string = 'Admin Operations',
-    note?: string,
-  ): BookingItem | null {
-    const all = this.getAllBookings();
-    const index = all.findIndex((b) => b.id === id);
-    if (index === -1) return null;
-
-    const oldStatus = all[index].status;
-    const newLog: BookingActivityLog = {
-      id: `log-${Date.now()}`,
-      timestamp: new Date().toISOString(),
-      action: `Status changed from "${this.formatStatusName(oldStatus)}" to "${this.formatStatusName(newStatus)}"`,
-      performedBy,
-      note,
-    };
-
-    const updatedItem: BookingItem = {
-      ...all[index],
-      status: newStatus,
-      activityLogs: [newLog, ...(all[index].activityLogs || [])],
-    };
-
-    all[index] = updatedItem;
-    this.saveBookings(all);
-    return updatedItem;
-  }
+  cancelGuestBooking: async (payload: GuestCancelPayload): Promise<BookingDetailResponse> => {
+    const response = await api.patch<ApiResponse<BookingDetailResponse>>('/bookings/guest-cancel', payload);
+    return response.data.data;
+  },
 
   /**
-   * Assign Vehicle & Chauffeur Driver
+   * Get all bookings for authenticated tourist
    */
-  assignVehicleAndDriver(
-    id: string,
-    vehicle?: AssignedVehicle | null,
-    driver?: ChauffeurDriver | null,
-    performedBy: string = 'Fleet & Logistics Concierge',
-  ): BookingItem | null {
-    const all = this.getAllBookings();
-    const index = all.findIndex((b) => b.id === id);
-    if (index === -1) return null;
-
-    const booking = all[index];
-    let autoStatus: BookingStatus = booking.status;
-
-    if (
-      driver &&
-      vehicle &&
-      (booking.status === 'new' ||
-        booking.status === 'contacted' ||
-        booking.status === 'quoted' ||
-        booking.status === 'confirmed')
-    ) {
-      autoStatus = 'driver_assigned';
-    } else if (
-      vehicle &&
-      !driver &&
-      (booking.status === 'new' ||
-        booking.status === 'contacted' ||
-        booking.status === 'quoted' ||
-        booking.status === 'confirmed')
-    ) {
-      autoStatus = 'vehicle_assigned';
-    }
-
-    const logMessage = `Assignments updated: Vehicle [${vehicle ? vehicle.name : 'None'}], Chauffeur [${driver ? driver.name : 'None'}]`;
-
-    const newLog: BookingActivityLog = {
-      id: `log-${Date.now()}`,
-      timestamp: new Date().toISOString(),
-      action: logMessage,
-      performedBy,
-    };
-
-    const updatedItem: BookingItem = {
-      ...booking,
-      assignedVehicle: vehicle !== undefined ? vehicle : booking.assignedVehicle,
-      assignedDriver: driver !== undefined ? driver : booking.assignedDriver,
-      status: autoStatus,
-      activityLogs: [newLog, ...(booking.activityLogs || [])],
-    };
-
-    all[index] = updatedItem;
-    this.saveBookings(all);
-    return updatedItem;
-  }
+  getMyBookings: async (): Promise<BookingResponse[]> => {
+    const response = await api.get<ApiResponse<BookingResponse[]>>('/bookings/my-bookings');
+    return response.data.data;
+  },
 
   /**
-   * Add a custom note / log entry
+   * Cancel booking as an authenticated tourist
    */
-  addActivityNote(id: string, note: string, performedBy: string = 'Admin'): BookingItem | null {
-    const all = this.getAllBookings();
-    const index = all.findIndex((b) => b.id === id);
-    if (index === -1) return null;
+  cancelByTourist: async (id: number): Promise<BookingDetailResponse> => {
+    const response = await api.patch<ApiResponse<BookingDetailResponse>>(`/bookings/${id}/cancel`);
+    return response.data.data;
+  },
 
-    const newLog: BookingActivityLog = {
-      id: `log-${Date.now()}`,
-      timestamp: new Date().toISOString(),
-      action: 'Internal Note Added',
-      performedBy,
-      note,
-    };
-
-    all[index].activityLogs = [newLog, ...(all[index].activityLogs || [])];
-    this.saveBookings(all);
-    return all[index];
-  }
+  // =========================================================================
+  // 2. Admin Operations Endpoints
+  // =========================================================================
 
   /**
-   * Delete or archive a booking
+   * Admin: Get paginated bookings list with search and filters
    */
-  deleteBooking(id: string): boolean {
-    const all = this.getAllBookings();
-    const filtered = all.filter((b) => b.id !== id);
-    if (filtered.length === all.length) return false;
-    this.saveBookings(filtered);
-    return true;
-  }
+  getAllAdmin: async (params?: BookingQueryParams): Promise<PaginatedBookingsResponse> => {
+    const response = await api.get<ApiResponse<PaginatedBookingsResponse>>('/bookings/admin/all', {
+      params,
+    });
+    return response.data.data;
+  },
 
   /**
-   * Reset to mock data
+   * Admin: Get single booking details by ID
    */
-  resetToDefault(): void {
-    this.saveBookings(INITIAL_MOCK_BOOKINGS);
-  }
+  getByIdAdmin: async (id: number): Promise<BookingDetailResponse> => {
+    const response = await api.get<ApiResponse<BookingDetailResponse>>(`/bookings/admin/${id}`);
+    return response.data.data;
+  },
 
   /**
-   * Subscribe to booking changes
+   * Admin: Submit official quote price and notes
    */
-  subscribe(callback: () => void): () => void {
-    const handler = () => callback();
-    window.addEventListener(EVENT_BOOKINGS_UPDATED, handler);
-    return () => window.removeEventListener(EVENT_BOOKINGS_UPDATED, handler);
-  }
+  quoteBooking: async (id: number, payload: AdminQuotePayload): Promise<BookingDetailResponse> => {
+    const response = await api.patch<ApiResponse<BookingDetailResponse>>(`/bookings/admin/${id}/quote`, payload);
+    return response.data.data;
+  },
 
   /**
-   * Helper to format status text nicely
+   * Admin: Confirm booking
    */
-  formatStatusName(status: BookingStatus): string {
-    const map: Record<BookingStatus, string> = {
-      new: 'New',
-      contacted: 'Contacted',
-      quoted: 'Quoted',
-      confirmed: 'Confirmed',
-      vehicle_assigned: 'Vehicle Assigned',
-      driver_assigned: 'Driver Assigned',
-      completed: 'Completed',
-      cancelled: 'Cancelled',
-    };
-    return map[status] || status;
-  }
-}
+  confirmBooking: async (id: number): Promise<BookingDetailResponse> => {
+    const response = await api.patch<ApiResponse<BookingDetailResponse>>(`/bookings/admin/${id}/confirm`);
+    return response.data.data;
+  },
 
-export const bookingService = new BookingService();
+  /**
+   * Admin: Assign vehicle and driver to booking
+   */
+  assignFleet: async (
+    id: number,
+    payload: AdminAssignFleetPayload,
+  ): Promise<BookingDetailResponse> => {
+    const response = await api.patch<ApiResponse<BookingDetailResponse>>(
+      `/bookings/admin/${id}/assign-fleet`,
+      payload,
+    );
+    return response.data.data;
+  },
+
+  /**
+   * Admin: Update booking status
+   */
+  updateStatus: async (
+    id: number,
+    payload: AdminUpdateStatusPayload,
+  ): Promise<BookingDetailResponse> => {
+    const response = await api.patch<ApiResponse<BookingDetailResponse>>(
+      `/bookings/admin/${id}/status`,
+      payload,
+    );
+    return response.data.data;
+  },
+};
