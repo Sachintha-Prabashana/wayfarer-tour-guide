@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Car, Upload, X, Loader2, Users, Building2, ShieldCheck } from 'lucide-react';
 import {
   Sheet,
@@ -11,10 +13,15 @@ import {
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Label } from '@/components/ui/Label';
+import { FormMessage } from '@/components/ui/FormMessage';
 import { useCreateVehicleMutation, useUpdateVehicleMutation } from '@/hooks/queries/useVehiclesQuery';
 import { useAdminVehicleTypesQuery } from '@/hooks/queries/useVehicleTypesQuery';
 import { usePartnersQuery } from '@/hooks/queries/usePartnersQuery';
-import type { Vehicle, VehicleSource } from '@/types/vehicle';
+import type { Vehicle } from '@/types/vehicle';
+import {
+  createVehicleSchema,
+  type CreateVehicleSchemaInput,
+} from '@/validations/vehicle.schema';
 
 interface VehicleFormDrawerProps {
   isOpen: boolean;
@@ -37,27 +44,41 @@ const VehicleFormContent: React.FC<VehicleFormContentProps> = ({
   const { data: vehicleTypes } = useAdminVehicleTypesQuery();
   const { data: partnersData } = usePartnersQuery({ limit: 100 });
 
-  // Form State
-  const [modelName, setModelName] = useState(vehicle?.modelName || '');
-  const [licensePlate, setLicensePlate] = useState(vehicle?.licensePlate || '');
-  const [capacity, setCapacity] = useState<number>(vehicle?.capacity ?? 4);
-  const [source, setSource] = useState<VehicleSource>(vehicle?.source || 'OWN');
-  const [vehicleTypeId, setVehicleTypeId] = useState<number>(
-    vehicle?.vehicleTypeId || (vehicleTypes && vehicleTypes.length > 0 ? vehicleTypes[0].id : 1)
-  );
-  const [partnerId, setPartnerId] = useState<number | undefined>(vehicle?.partnerId || undefined);
-  const [isActive] = useState(vehicle?.isActive ?? true);
-
   // Images state
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const [existingImages, setExistingImages] = useState<string[]>(vehicle?.images || []);
 
-  const [errors, setErrors] = useState<Record<string, string>>({});
-
   const createMutation = useCreateVehicleMutation(() => onClose());
   const updateMutation = useUpdateVehicleMutation(() => onClose());
   const isPending = createMutation.isPending || updateMutation.isPending;
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm<CreateVehicleSchemaInput>({
+    resolver: zodResolver(createVehicleSchema),
+    defaultValues: {
+      modelName: vehicle?.modelName || '',
+      licensePlate: vehicle?.licensePlate || '',
+      capacity: vehicle?.capacity ?? 4,
+      source: vehicle?.source || 'OWN',
+      vehicleTypeId: vehicle?.vehicleTypeId || (vehicleTypes?.[0]?.id ?? 1),
+      partnerId: vehicle?.partnerId || null,
+      isActive: vehicle?.isActive ?? true,
+    },
+  });
+
+  const watchedSource = watch('source');
+
+  useEffect(() => {
+    if (vehicleTypes && vehicleTypes.length > 0 && !vehicle) {
+      setValue('vehicleTypeId', vehicleTypes[0].id);
+    }
+  }, [vehicleTypes, vehicle, setValue]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
@@ -77,44 +98,30 @@ const VehicleFormContent: React.FC<VehicleFormContentProps> = ({
     setExistingImages((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const newErrors: Record<string, string> = {};
-
-    if (!modelName.trim()) newErrors.modelName = 'Model name is required';
-    if (!licensePlate.trim()) newErrors.licensePlate = 'License plate is required';
-    if (!capacity || capacity < 1) newErrors.capacity = 'Capacity must be at least 1 passenger';
-    if (!vehicleTypeId) newErrors.vehicleTypeId = 'Please select a vehicle category';
-    if (source === 'PARTNER' && !partnerId) newErrors.partnerId = 'Please link a partner for partner-sourced vehicles';
-
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      return;
-    }
-
+  const onFormSubmit = (data: CreateVehicleSchemaInput) => {
     if (isEditing && vehicle) {
       updateMutation.mutate({
         id: vehicle.id,
         data: {
-          modelName: modelName.trim(),
-          licensePlate: licensePlate.trim().toUpperCase(),
-          capacity: Number(capacity),
-          source,
-          vehicleTypeId: Number(vehicleTypeId),
-          partnerId: source === 'PARTNER' ? Number(partnerId) : undefined,
-          isActive,
+          modelName: data.modelName,
+          licensePlate: data.licensePlate,
+          capacity: data.capacity,
+          source: data.source,
+          vehicleTypeId: data.vehicleTypeId,
+          partnerId: data.source === 'PARTNER' ? (data.partnerId ?? undefined) : undefined,
+          isActive: data.isActive,
           images: imageFiles.length > 0 ? imageFiles : undefined,
         },
       });
     } else {
       createMutation.mutate({
-        modelName: modelName.trim(),
-        licensePlate: licensePlate.trim().toUpperCase(),
-        capacity: Number(capacity),
-        source,
-        vehicleTypeId: Number(vehicleTypeId),
-        partnerId: source === 'PARTNER' ? Number(partnerId) : undefined,
-        isActive,
+        modelName: data.modelName,
+        licensePlate: data.licensePlate,
+        capacity: data.capacity,
+        source: data.source,
+        vehicleTypeId: data.vehicleTypeId,
+        partnerId: data.source === 'PARTNER' ? (data.partnerId ?? undefined) : undefined,
+        isActive: data.isActive,
         images: imageFiles,
       });
     }
@@ -138,16 +145,19 @@ const VehicleFormContent: React.FC<VehicleFormContentProps> = ({
         </div>
       </SheetHeader>
 
-      <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-4">
+      <form onSubmit={handleSubmit(onFormSubmit)} className="flex-1 overflow-y-auto p-6 space-y-4">
         {/* Source Selector Pills */}
         <div className="space-y-1.5">
           <Label className="text-xs font-bold text-slate-700">Vehicle Sourcing *</Label>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
-              onClick={() => setSource('OWN')}
+              onClick={() => {
+                setValue('source', 'OWN', { shouldValidate: true });
+                setValue('partnerId', null, { shouldValidate: true });
+              }}
               className={`py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition ${
-                source === 'OWN'
+                watchedSource === 'OWN'
                   ? 'bg-indigo-50 border-indigo-300 text-indigo-700 shadow-sm'
                   : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
               }`}
@@ -158,9 +168,9 @@ const VehicleFormContent: React.FC<VehicleFormContentProps> = ({
 
             <button
               type="button"
-              onClick={() => setSource('PARTNER')}
+              onClick={() => setValue('source', 'PARTNER', { shouldValidate: true })}
               className={`py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition ${
-                source === 'PARTNER'
+                watchedSource === 'PARTNER'
                   ? 'bg-[#C9A74D]/15 border-[#C9A74D]/40 text-[#917122] shadow-sm'
                   : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
               }`}
@@ -172,16 +182,19 @@ const VehicleFormContent: React.FC<VehicleFormContentProps> = ({
         </div>
 
         {/* If Partner, select partner */}
-        {source === 'PARTNER' && (
+        {watchedSource === 'PARTNER' && (
           <div className="space-y-1.5 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
             <Label htmlFor="partnerId" className="text-xs font-bold text-amber-900">
               Select Fleet Partner *
             </Label>
             <select
               id="partnerId"
-              value={partnerId || ''}
-              onChange={(e) => setPartnerId(Number(e.target.value) || undefined)}
-              className="w-full text-xs font-semibold px-3 py-2 rounded-lg border border-amber-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#8069BF]"
+              {...register('partnerId', {
+                setValueAs: (v) => (v === '' || v === null ? null : Number(v)),
+              })}
+              className={`w-full text-xs font-semibold px-3 py-2 rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-[#8069BF] ${
+                errors.partnerId ? 'border-rose-500 bg-rose-50/50' : 'border-amber-300'
+              }`}
             >
               <option value="">-- Choose Partner --</option>
               {partnersData?.data.map((p) => (
@@ -190,52 +203,53 @@ const VehicleFormContent: React.FC<VehicleFormContentProps> = ({
                 </option>
               ))}
             </select>
-            {errors.partnerId && <p className="text-rose-600 text-xs font-medium">{errors.partnerId}</p>}
+            <FormMessage error={errors.partnerId?.message} />
           </div>
         )}
 
         {/* Model Name & License Plate */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label htmlFor="modelName" className="text-xs font-bold text-slate-700">
-              Model Name *
+            <Label htmlFor="modelName" required>
+              Model Name
             </Label>
             <Input
               id="modelName"
               placeholder="e.g. Toyota KDH Super GL"
-              value={modelName}
-              onChange={(e) => setModelName(e.target.value)}
+              {...register('modelName')}
+              error={Boolean(errors.modelName)}
               className="rounded-xl text-xs"
             />
-            {errors.modelName && <p className="text-rose-600 text-xs font-medium">{errors.modelName}</p>}
+            <FormMessage error={errors.modelName?.message} />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="licensePlate" className="text-xs font-bold text-slate-700">
-              License Plate *
+            <Label htmlFor="licensePlate" required>
+              License Plate
             </Label>
             <Input
               id="licensePlate"
               placeholder="WP CAC-1234"
-              value={licensePlate}
-              onChange={(e) => setLicensePlate(e.target.value)}
+              {...register('licensePlate')}
+              error={Boolean(errors.licensePlate)}
               className="rounded-xl text-xs font-mono uppercase"
             />
-            {errors.licensePlate && <p className="text-rose-600 text-xs font-medium">{errors.licensePlate}</p>}
+            <FormMessage error={errors.licensePlate?.message} />
           </div>
         </div>
 
         {/* Vehicle Category & Passenger Capacity */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label htmlFor="vehicleTypeId" className="text-xs font-bold text-slate-700">
-              Category / Vehicle Type *
+            <Label htmlFor="vehicleTypeId" required>
+              Category / Vehicle Type
             </Label>
             <select
               id="vehicleTypeId"
-              value={vehicleTypeId}
-              onChange={(e) => setVehicleTypeId(Number(e.target.value))}
-              className="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#8069BF]"
+              {...register('vehicleTypeId', { valueAsNumber: true })}
+              className={`w-full text-xs font-semibold px-3 py-2 rounded-xl border bg-white focus:outline-none focus:ring-2 focus:ring-[#8069BF] ${
+                errors.vehicleTypeId ? 'border-rose-500 bg-rose-50/50' : 'border-slate-200'
+              }`}
             >
               {vehicleTypes?.map((vt) => (
                 <option key={vt.id} value={vt.id}>
@@ -243,26 +257,26 @@ const VehicleFormContent: React.FC<VehicleFormContentProps> = ({
                 </option>
               ))}
             </select>
-            {errors.vehicleTypeId && <p className="text-rose-600 text-xs font-medium">{errors.vehicleTypeId}</p>}
+            <FormMessage error={errors.vehicleTypeId?.message} />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="capacity" className="text-xs font-bold text-slate-700">
-              Seat Capacity (Pax) *
+            <Label htmlFor="capacity" required>
+              Seat Capacity (Pax)
             </Label>
             <div className="relative">
-              <Users className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+              <Users className="w-4 h-4 text-slate-400 absolute left-3 top-3.5 pointer-events-none" />
               <Input
                 id="capacity"
                 type="number"
                 min="1"
                 max="70"
-                value={capacity}
-                onChange={(e) => setCapacity(Number(e.target.value))}
+                {...register('capacity', { valueAsNumber: true })}
+                error={Boolean(errors.capacity)}
                 className="pl-9 rounded-xl text-xs font-bold"
               />
             </div>
-            {errors.capacity && <p className="text-rose-600 text-xs font-medium">{errors.capacity}</p>}
+            <FormMessage error={errors.capacity?.message} />
           </div>
         </div>
 
@@ -321,7 +335,7 @@ const VehicleFormContent: React.FC<VehicleFormContentProps> = ({
         </Button>
         <Button
           type="button"
-          onClick={handleSubmit}
+          onClick={handleSubmit(onFormSubmit)}
           disabled={isPending}
           className="rounded-xl bg-[#8069BF] hover:bg-[#6D57A5] text-white font-bold text-xs shadow-md shadow-[#8069BF]/20"
         >

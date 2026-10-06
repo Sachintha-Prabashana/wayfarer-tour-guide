@@ -79,6 +79,7 @@ export interface UpdateDestinationInput {
 }
 
 export interface UploadImageResponse {
-  imageUrl: string;
+  url: string;
+  imageUrl?: string;
   publicId?: string;
 }

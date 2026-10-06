@@ -36,8 +36,8 @@ export const TourQuickViewModal: React.FC<TourQuickViewModalProps> = ({ tour, on
                 {tour.category} Tour
               </span>
               <span className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-950/60 text-slate-300 border border-slate-700/60 flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5 text-[#c59e4b]" /> {tour.durationDays} Days /{' '}
-                {tour.durationDays - 1} Nights
+                <Clock className="w-3.5 h-3.5 text-[#c59e4b]" /> {tour.durationDays || 1} Days /{' '}
+                {tour.durationNights ?? Math.max(0, (tour.durationDays || 1) - 1)} Nights
               </span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">

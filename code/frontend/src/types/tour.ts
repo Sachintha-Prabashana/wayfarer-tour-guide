@@ -137,9 +137,9 @@ export interface TourPackageFormData {
   destinationId?: number | null;
   destinationIds?: number[];
   supportedVehicles?: VehicleCompatibilityType[];
-  durationDays: number;
+  durationDays?: number;
   durationNights?: number;
-  priceUSD: number;
+  priceUSD?: number;
   basePrice?: number;
   rating?: number;
   reviewsCount?: number;

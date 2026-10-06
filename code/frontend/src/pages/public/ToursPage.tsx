@@ -133,10 +133,11 @@ export const ToursPage: React.FC = () => {
         }
 
         // 4. Duration Filter
-        if (filters.selectedDuration === 'single-day' && tour.durationDays !== 1) return false;
-        if (filters.selectedDuration === 'short' && (tour.durationDays < 2 || tour.durationDays > 3)) return false;
-        if (filters.selectedDuration === 'medium' && (tour.durationDays < 4 || tour.durationDays > 7)) return false;
-        if (filters.selectedDuration === 'long' && tour.durationDays < 8) return false;
+        const days = tour.durationDays || 1;
+        if (filters.selectedDuration === 'single-day' && days !== 1) return false;
+        if (filters.selectedDuration === 'short' && (days < 2 || days > 3)) return false;
+        if (filters.selectedDuration === 'medium' && (days < 4 || days > 7)) return false;
+        if (filters.selectedDuration === 'long' && days < 8) return false;
 
         // 5. Vehicle Type Compatibility Filter
         if (filters.selectedVehicles.length > 0) {
@@ -147,15 +148,21 @@ export const ToursPage: React.FC = () => {
         }
 
         // 6. Max Price Filter
-        if (tour.priceUSD > filters.maxPriceUSD) return false;
+        const price = Number(tour.basePrice ?? tour.priceUSD ?? 0);
+        if (price > filters.maxPriceUSD) return false;
 
         return true;
       })
       .sort((a, b) => {
-        if (filters.sortBy === 'price-asc') return a.priceUSD - b.priceUSD;
-        if (filters.sortBy === 'price-desc') return b.priceUSD - a.priceUSD;
-        if (filters.sortBy === 'duration-asc') return a.durationDays - b.durationDays;
-        if (filters.sortBy === 'duration-desc') return b.durationDays - a.durationDays;
+        const priceA = Number(a.basePrice ?? a.priceUSD ?? 0);
+        const priceB = Number(b.basePrice ?? b.priceUSD ?? 0);
+        const daysA = a.durationDays || 1;
+        const daysB = b.durationDays || 1;
+
+        if (filters.sortBy === 'price-asc') return priceA - priceB;
+        if (filters.sortBy === 'price-desc') return priceB - priceA;
+        if (filters.sortBy === 'duration-asc') return daysA - daysB;
+        if (filters.sortBy === 'duration-desc') return daysB - daysA;
         return (b.rating || 5) - (a.rating || 5); // 'recommended' defaults to highest rating
       });
   }, [filters, tours]);

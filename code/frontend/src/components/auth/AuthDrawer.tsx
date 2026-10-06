@@ -1,11 +1,18 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowRight, Eye, EyeOff, Loader2 } from 'lucide-react';
 
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/Sheet';
-import { useUserController } from '@/controllers/useUserController';
-import { useLoginMutation } from '@/hooks/queries/useAuthQuery';
+import { useRegisterMutation, useLoginMutation } from '@/hooks/queries/useAuthQuery';
 import { ADMIN_ROUTES, PUBLIC_ROUTES } from '@/routes/routePaths';
+import {
+  loginSchema,
+  registerUserSchema,
+  type LoginSchemaInput,
+  type RegisterUserSchemaInput,
+} from '@/validations/auth.schema';
 
 interface AuthDrawerProps {
   isOpen: boolean;
@@ -22,21 +29,40 @@ export const AuthDrawer: React.FC<AuthDrawerProps> = ({
   const [tab, setTab] = useState<'login' | 'register'>(defaultTab);
   const [showPassword, setShowPassword] = useState(false);
 
-  // Form State
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    password: '',
-    phone: '',
+  // Login Form Hook
+  const {
+    register: registerLogin,
+    handleSubmit: handleLoginSubmit,
+    reset: resetLogin,
+    formState: { errors: loginErrors },
+  } = useForm<LoginSchemaInput>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: '', password: '' },
   });
 
-  // User Registration Controller Hook
-  const { loading: registerLoading, errors, registerUser, clearErrors } = useUserController();
+  // Register Form Hook
+  const {
+    register: registerSignup,
+    handleSubmit: handleSignupSubmit,
+    reset: resetSignup,
+    formState: { errors: signupErrors },
+  } = useForm<RegisterUserSchemaInput>({
+    resolver: zodResolver(registerUserSchema),
+    defaultValues: { name: '', email: '', password: '', phone: '' },
+  });
+
+  // Register Mutation
+  const registerMutation = useRegisterMutation({
+    onSuccessCallback: () => {
+      resetSignup();
+      setTab('login');
+    },
+  });
 
   // Login Mutation Hook with Role-Based Redirection
   const loginMutation = useLoginMutation({
     onSuccessCallback: (data) => {
-      setFormData({ name: '', email: '', password: '', phone: '' });
+      resetLogin();
       onClose();
 
       // Role-Based Navigation
@@ -45,7 +71,6 @@ export const AuthDrawer: React.FC<AuthDrawerProps> = ({
       } else if (data.user.role === 'GUIDE') {
         navigate(ADMIN_ROUTES.TOURS);
       } else {
-        // Tourist stays on current page / closes drawer
         if (window.location.pathname === '/login') {
           navigate(PUBLIC_ROUTES.HOME);
         }
@@ -53,7 +78,7 @@ export const AuthDrawer: React.FC<AuthDrawerProps> = ({
     },
   });
 
-  const isSubmitting = registerLoading || loginMutation.isPending;
+  const isSubmitting = registerMutation.isPending || loginMutation.isPending;
 
   // Synchronize tab with defaultTab when drawer opens or defaultTab changes
   const [prevProps, setPrevProps] = useState({ isOpen, defaultTab });
@@ -64,30 +89,19 @@ export const AuthDrawer: React.FC<AuthDrawerProps> = ({
     }
   }
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
   const handleTabSwitch = (newTab: 'login' | 'register') => {
     setTab(newTab);
-    clearErrors();
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (tab === 'register') {
-      const success = await registerUser(formData);
-      if (success) {
-        setFormData({ name: '', email: '', password: '', phone: '' });
-        onClose();
-      }
-    } else {
-      loginMutation.mutate({
-        email: formData.email,
-        password: formData.password,
-      });
-    }
+  const onLoginSubmit = (data: LoginSchemaInput) => {
+    loginMutation.mutate({
+      email: data.email,
+      password: data.password,
+    });
+  };
+
+  const onSignupSubmit = (data: RegisterUserSchemaInput) => {
+    registerMutation.mutate(data);
   };
 
   return (
@@ -147,125 +161,172 @@ export const AuthDrawer: React.FC<AuthDrawerProps> = ({
               </button>
             </div>
 
-            {/* Form Fields */}
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {tab === 'register' && (
+            {/* Form Fields: Login vs Register */}
+            {tab === 'login' ? (
+              <form onSubmit={handleLoginSubmit(onLoginSubmit)} className="space-y-4">
                 <div>
-                  <label htmlFor="name" className="text-xs font-bold text-[#2C2823] mb-1.5 block">
-                    Full Name *
+                  <label htmlFor="login-email" className="text-xs font-bold text-[#2C2823] mb-1.5 block">
+                    Email Address *
                   </label>
                   <input
-                    id="name"
-                    name="name"
-                    type="text"
-                    required
-                    value={formData.name}
-                    onChange={handleInputChange}
-                    placeholder="e.g. Sachi Prabashana"
+                    id="login-email"
+                    type="email"
+                    {...registerLogin('email')}
+                    placeholder="guest@wayfarer.lk"
                     className="w-full bg-[#F9F8F5] border border-[#E6E1D7] focus:border-[#C4923E] focus:bg-white text-xs font-medium text-[#1C3326] placeholder-[#9C9588] rounded-xl px-4 py-3 outline-none transition-all"
                   />
-                  {errors.name && (
-                    <p className="text-xs text-rose-500 mt-1 font-medium">{errors.name}</p>
+                  {loginErrors.email && (
+                    <p className="text-xs text-rose-500 mt-1 font-medium">{loginErrors.email.message}</p>
                   )}
                 </div>
-              )}
 
-              <div>
-                <label htmlFor="email" className="text-xs font-bold text-[#2C2823] mb-1.5 block">
-                  Email Address *
-                </label>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  required
-                  value={formData.email}
-                  onChange={handleInputChange}
-                  placeholder="guest@wayfarer.lk"
-                  className="w-full bg-[#F9F8F5] border border-[#E6E1D7] focus:border-[#C4923E] focus:bg-white text-xs font-medium text-[#1C3326] placeholder-[#9C9588] rounded-xl px-4 py-3 outline-none transition-all"
-                />
-                {errors.email && (
-                  <p className="text-xs text-rose-500 mt-1 font-medium">{errors.email}</p>
-                )}
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label htmlFor="password" className="text-xs font-bold text-[#2C2823]">
-                    Password *
-                  </label>
-                  {tab === 'login' && (
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label htmlFor="login-password" className="text-xs font-bold text-[#2C2823]">
+                      Password *
+                    </label>
                     <button
                       type="button"
                       className="text-xs font-semibold text-[#C4923E] hover:underline cursor-pointer"
                     >
                       Forgot password?
                     </button>
+                  </div>
+                  <div className="relative">
+                    <input
+                      id="login-password"
+                      type={showPassword ? 'text' : 'password'}
+                      {...registerLogin('password')}
+                      placeholder="••••••••••••"
+                      className="w-full bg-[#F9F8F5] border border-[#E6E1D7] focus:border-[#C4923E] focus:bg-white text-xs font-medium text-[#1C3326] placeholder-[#9C9588] rounded-xl pl-4 pr-11 py-3 outline-none transition-all"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#857F74] hover:text-[#2C2823] cursor-pointer"
+                      aria-label="Toggle password visibility"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  {loginErrors.password && (
+                    <p className="text-xs text-rose-500 mt-1 font-medium">{loginErrors.password.message}</p>
                   )}
                 </div>
-                <div className="relative">
-                  <input
-                    id="password"
-                    name="password"
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    value={formData.password}
-                    onChange={handleInputChange}
-                    placeholder="••••••••••••"
-                    className="w-full bg-[#F9F8F5] border border-[#E6E1D7] focus:border-[#C4923E] focus:bg-white text-xs font-medium text-[#1C3326] placeholder-[#9C9588] rounded-xl pl-4 pr-11 py-3 outline-none transition-all"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#857F74] hover:text-[#2C2823] cursor-pointer"
-                    aria-label="Toggle password visibility"
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-                {errors.password && (
-                  <p className="text-xs text-rose-500 mt-1 font-medium">{errors.password}</p>
-                )}
-              </div>
 
-              {tab === 'register' && (
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full mt-4 bg-[#C4923E] hover:bg-[#B3822E] active:scale-[0.99] text-white text-xs font-bold py-3.5 px-4 rounded-xl shadow-md shadow-[#C4923E]/20 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+                >
+                  {isSubmitting ? (
+                    <div className="flex items-center gap-2">
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Signing in...</span>
+                    </div>
+                  ) : (
+                    <>
+                      <span>Sign In to Your Journey</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleSignupSubmit(onSignupSubmit)} className="space-y-4">
                 <div>
-                  <label htmlFor="phone" className="text-xs font-bold text-[#2C2823] mb-1.5 block">
+                  <label htmlFor="reg-name" className="text-xs font-bold text-[#2C2823] mb-1.5 block">
+                    Full Name *
+                  </label>
+                  <input
+                    id="reg-name"
+                    type="text"
+                    {...registerSignup('name')}
+                    placeholder="e.g. Sachi Prabashana"
+                    className="w-full bg-[#F9F8F5] border border-[#E6E1D7] focus:border-[#C4923E] focus:bg-white text-xs font-medium text-[#1C3326] placeholder-[#9C9588] rounded-xl px-4 py-3 outline-none transition-all"
+                  />
+                  {signupErrors.name && (
+                    <p className="text-xs text-rose-500 mt-1 font-medium">{signupErrors.name.message}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label htmlFor="reg-email" className="text-xs font-bold text-[#2C2823] mb-1.5 block">
+                    Email Address *
+                  </label>
+                  <input
+                    id="reg-email"
+                    type="email"
+                    {...registerSignup('email')}
+                    placeholder="guest@wayfarer.lk"
+                    className="w-full bg-[#F9F8F5] border border-[#E6E1D7] focus:border-[#C4923E] focus:bg-white text-xs font-medium text-[#1C3326] placeholder-[#9C9588] rounded-xl px-4 py-3 outline-none transition-all"
+                  />
+                  {signupErrors.email && (
+                    <p className="text-xs text-rose-500 mt-1 font-medium">{signupErrors.email.message}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label htmlFor="reg-password" className="text-xs font-bold text-[#2C2823] mb-1.5 block">
+                    Password *
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="reg-password"
+                      type={showPassword ? 'text' : 'password'}
+                      {...registerSignup('password')}
+                      placeholder="••••••••••••"
+                      className="w-full bg-[#F9F8F5] border border-[#E6E1D7] focus:border-[#C4923E] focus:bg-white text-xs font-medium text-[#1C3326] placeholder-[#9C9588] rounded-xl pl-4 pr-11 py-3 outline-none transition-all"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#857F74] hover:text-[#2C2823] cursor-pointer"
+                      aria-label="Toggle password visibility"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  {signupErrors.password && (
+                    <p className="text-xs text-rose-500 mt-1 font-medium">{signupErrors.password.message}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label htmlFor="reg-phone" className="text-xs font-bold text-[#2C2823] mb-1.5 block">
                     Phone Number (Optional)
                   </label>
                   <input
-                    id="phone"
-                    name="phone"
+                    id="reg-phone"
                     type="tel"
-                    value={formData.phone}
-                    onChange={handleInputChange}
+                    {...registerSignup('phone')}
                     placeholder="+94 77 123 4567"
                     className="w-full bg-[#F9F8F5] border border-[#E6E1D7] focus:border-[#C4923E] focus:bg-white text-xs font-medium text-[#1C3326] placeholder-[#9C9588] rounded-xl px-4 py-3 outline-none transition-all"
                   />
+                  {signupErrors.phone && (
+                    <p className="text-xs text-rose-500 mt-1 font-medium">{signupErrors.phone.message}</p>
+                  )}
                 </div>
-              )}
 
-              {/* Submit CTA Button */}
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full mt-4 bg-[#C4923E] hover:bg-[#B3822E] active:scale-[0.99] text-white text-xs font-bold py-3.5 px-4 rounded-xl shadow-md shadow-[#C4923E]/20 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
-              >
-                {isSubmitting ? (
-                  <div className="flex items-center gap-2">
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Processing...</span>
-                  </div>
-                ) : (
-                  <>
-                    <span>
-                      {tab === 'login' ? 'Sign In to Your Journey' : 'Create Your Account'}
-                    </span>
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
-              </button>
-            </form>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full mt-4 bg-[#C4923E] hover:bg-[#B3822E] active:scale-[0.99] text-white text-xs font-bold py-3.5 px-4 rounded-xl shadow-md shadow-[#C4923E]/20 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+                >
+                  {isSubmitting ? (
+                    <div className="flex items-center gap-2">
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Creating Account...</span>
+                    </div>
+                  ) : (
+                    <>
+                      <span>Create Your Account</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </button>
+              </form>
+            )}
           </div>
 
           {/* Footer Switcher */}

@@ -10,6 +10,9 @@ import {
   SheetDescription,
 } from '@/components/ui/Sheet';
 import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { Label } from '@/components/ui/Label';
+import { FormMessage } from '@/components/ui/FormMessage';
 import {
   createDestinationSchema,
   type CreateDestinationSchemaInput,
@@ -125,7 +128,8 @@ export const DestinationFormDrawer: React.FC<DestinationFormDrawerProps> = ({
     setIsUploading(true);
     try {
       const res = await destinationService.uploadImage(file);
-      setValue('imageUrl', res.imageUrl, { shouldValidate: true });
+      const url = res.url || res.imageUrl || '';
+      setValue('imageUrl', url, { shouldValidate: true, shouldDirty: true });
       toast.success('Hero photo uploaded to Cloudinary');
     } catch {
       toast.error('Photo upload failed. Check connection.');
@@ -173,33 +177,33 @@ export const DestinationFormDrawer: React.FC<DestinationFormDrawerProps> = ({
           className="flex-1 overflow-y-auto p-6 space-y-4.5"
         >
           {/* Destination Name */}
-          <div>
-            <label className="text-xs font-bold text-slate-700 mb-1.5 block">
-              Destination Name *
-            </label>
-            <input
+          <div className="space-y-1.5">
+            <Label htmlFor="dest-name" required>
+              Destination Name
+            </Label>
+            <Input
+              id="dest-name"
               {...register('name')}
               onChange={handleNameChange}
+              error={Boolean(errors.name)}
               placeholder="e.g. Sigiriya Rock Fortress"
-              className="w-full bg-[#F4F3F7] rounded-xl px-4 py-2.5 text-xs font-medium text-[#1F1B26] outline-none focus:ring-2 focus:ring-[#8069BF]/30 transition"
+              className="text-xs rounded-xl"
             />
-            {errors.name && (
-              <p className="text-[11px] text-rose-500 mt-1 font-medium">{errors.name.message}</p>
-            )}
+            <FormMessage error={errors.name?.message} />
           </div>
 
           {/* Slug & Region */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-bold text-slate-700 block">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="dest-slug">
                   URL Slug (Optional)
-                </label>
+                </Label>
                 {isSlugManuallyEdited && (
                   <button
                     type="button"
                     onClick={handleResyncSlug}
-                    className="text-[10px] text-[#8069BF] hover:text-[#6752A5] font-semibold flex items-center gap-1 transition"
+                    className="text-[10px] text-[#8069BF] hover:text-[#6752A5] font-semibold flex items-center gap-1 transition cursor-pointer"
                     title="Sync slug with current destination name"
                   >
                     <RefreshCw className="w-2.5 h-2.5" />
@@ -207,15 +211,15 @@ export const DestinationFormDrawer: React.FC<DestinationFormDrawerProps> = ({
                   </button>
                 )}
               </div>
-              <input
+              <Input
+                id="dest-slug"
                 {...register('slug')}
                 onChange={handleSlugChange}
+                error={Boolean(errors.slug)}
                 placeholder="sigiriya-rock-fortress"
-                className="w-full bg-[#F4F3F7] rounded-xl px-4 py-2.5 text-xs font-mono text-[#1F1B26] outline-none focus:ring-2 focus:ring-[#8069BF]/30 transition"
+                className="text-xs font-mono rounded-xl"
               />
-              {errors.slug && (
-                <p className="text-[11px] text-rose-500 mt-1 font-medium">{errors.slug.message}</p>
-              )}
+              <FormMessage error={errors.slug?.message} />
               {watchedSlug && !errors.slug && (
                 <p className="text-[10px] text-slate-400 mt-1 font-mono truncate flex items-center gap-1">
                   <Link2 className="w-2.5 h-2.5 text-slate-400 shrink-0" />
@@ -224,9 +228,12 @@ export const DestinationFormDrawer: React.FC<DestinationFormDrawerProps> = ({
               )}
             </div>
 
-            <div>
-              <label className="text-xs font-bold text-slate-700 mb-1.5 block">Region</label>
+            <div className="space-y-1.5">
+              <Label htmlFor="dest-region" required>
+                Region
+              </Label>
               <select
+                id="dest-region"
                 {...register('region')}
                 className="w-full bg-[#F4F3F7] rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-[#8069BF]/30"
               >
@@ -240,10 +247,8 @@ export const DestinationFormDrawer: React.FC<DestinationFormDrawerProps> = ({
           </div>
 
           {/* Hero Photo Upload */}
-          <div>
-            <label className="text-xs font-bold text-slate-700 mb-1.5 block">
-              Hero Photography (Cloudinary)
-            </label>
+          <div className="space-y-1.5">
+            <Label>Hero Photography (Cloudinary)</Label>
             <div className="flex gap-3 items-start">
               {watchedImageUrl ? (
                 <div className="relative w-28 h-20 rounded-xl overflow-hidden border border-slate-200 shrink-0 group">
@@ -253,7 +258,7 @@ export const DestinationFormDrawer: React.FC<DestinationFormDrawerProps> = ({
                     onClick={() => {
                       setValue('imageUrl', '');
                     }}
-                    className="absolute inset-0 bg-black/60 text-white opacity-0 group-hover:opacity-100 flex items-center justify-center transition"
+                    className="absolute inset-0 bg-black/60 text-white opacity-0 group-hover:opacity-100 flex items-center justify-center transition cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -285,17 +290,20 @@ export const DestinationFormDrawer: React.FC<DestinationFormDrawerProps> = ({
           </div>
 
           {/* Description */}
-          <div>
-            <label className="text-xs font-bold text-slate-700 mb-1.5 block">Description</label>
+          <div className="space-y-1.5">
+            <Label htmlFor="dest-desc">Description</Label>
             <textarea
+              id="dest-desc"
               {...register('description')}
               rows={4}
               placeholder="Highlight historical significance, landscapes, activities..."
-              className="w-full bg-[#F4F3F7] rounded-xl p-3.5 text-xs font-medium text-[#1F1B26] outline-none focus:ring-2 focus:ring-[#8069BF]/30 transition resize-none"
+              className={`w-full rounded-xl p-3.5 text-xs font-medium text-[#1F1B26] outline-none transition resize-none ${
+                errors.description
+                  ? 'border border-rose-500 bg-rose-50/50 focus:ring-2 focus:ring-rose-500/20'
+                  : 'bg-[#F4F3F7] focus:ring-2 focus:ring-[#8069BF]/30'
+              }`}
             />
-            {errors.description && (
-              <p className="text-[11px] text-rose-500 mt-1 font-medium">{errors.description.message}</p>
-            )}
+            <FormMessage error={errors.description?.message} />
           </div>
 
           {/* Spotlight Toggle */}

@@ -109,10 +109,10 @@ export class ToursService {
     });
   }
 
-  async findBySlugPublic(slug: string): Promise<TourDetailResponseDto> {
-    const tour = await this.toursRepository.findBySlug(slug);
+  async findBySlugPublic(slugOrId: string): Promise<TourDetailResponseDto> {
+    const tour = await this.toursRepository.findBySlugOrId(slugOrId);
     if (!tour || tour.status !== TourStatus.PUBLISHED) {
-      throw new NotFoundException(`Tour with slug '${slug}' not found`);
+      throw new NotFoundException(`Tour '${slugOrId}' not found`);
     }
     return this.mapToDetailResponseDto(tour);
   }

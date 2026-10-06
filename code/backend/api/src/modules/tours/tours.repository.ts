@@ -83,6 +83,20 @@ export class ToursRepository {
     });
   }
 
+  async findBySlugOrId(identifier: string) {
+    const isNumeric = /^\d+$/.test(identifier);
+    if (isNumeric) {
+      return this.prisma.tour.findUnique({
+        where: { id: parseInt(identifier, 10) },
+        include: this.tourInclude,
+      });
+    }
+    return this.prisma.tour.findUnique({
+      where: { slug: identifier },
+      include: this.tourInclude,
+    });
+  }
+
   async findManyWithPagination(filter: FindToursFilter) {
     const { page, limit, search, tourType, status, durationDays, destinationId, isFeatured } =
       filter;

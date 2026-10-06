@@ -3,48 +3,57 @@ import { Compass, Car, Hotel, Calendar, Route, Languages } from 'lucide-react';
 import type { TourPackage } from '@/types/tour';
 
 interface TourQuickMetricsProps {
-  metrics: TourPackage['quickMetrics'];
+  metrics?: TourPackage['quickMetrics'];
 }
 
 export const TourQuickMetrics: React.FC<TourQuickMetricsProps> = ({ metrics }) => {
   if (!metrics) return null;
 
-  const metricItems = [
+  const rawItems = [
     {
       icon: Compass,
       label: 'Journey Pace',
-      value: metrics.pace || 'Moderate',
+      value: metrics.pace,
     },
     {
       icon: Car,
       label: 'Transport Format',
-      value: metrics.groupType || 'Private Chauffeured',
+      value: metrics.groupType,
     },
     {
       icon: Hotel,
       label: 'Stay Category',
-      value: metrics.accommodations || 'Boutique & 5-Star',
+      value: metrics.accommodations,
     },
     {
       icon: Calendar,
       label: 'Best Season',
-      value: metrics.bestSeason || 'Year-Round',
+      value: metrics.bestSeason,
     },
     {
       icon: Route,
       label: 'Total Distance',
-      value: metrics.totalDistance || 'Varies',
+      value: metrics.totalDistance,
     },
     {
       icon: Languages,
       label: 'Guide & Driver',
-      value: metrics.language || 'English / Custom',
+      value: metrics.language,
     },
   ];
 
+  // Only keep metrics actually configured by admin
+  const activeItems = rawItems.filter(
+    (item) => typeof item.value === 'string' && item.value.trim().length > 0,
+  );
+
+  if (activeItems.length === 0) {
+    return null;
+  }
+
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 p-5 rounded-3xl bg-white border border-[#ece6d9] shadow-xs">
-      {metricItems.map((item, idx) => {
+      {activeItems.map((item, idx) => {
         const IconComponent = item.icon;
         return (
           <div

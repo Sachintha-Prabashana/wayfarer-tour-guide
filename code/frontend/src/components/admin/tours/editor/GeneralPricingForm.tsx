@@ -1,11 +1,14 @@
 import React from 'react';
 import type { TourPackage, TourCategory } from '@/types/tour';
 import { Input } from '@/components/ui/Input';
+import { Label } from '@/components/ui/Label';
+import { FormMessage } from '@/components/ui/FormMessage';
 import { Sparkles, DollarSign, Tag, Layers } from 'lucide-react';
 
 interface GeneralPricingFormProps {
   formData: TourPackage;
   onChange: (updated: Partial<TourPackage>) => void;
+  errors?: Record<string, string>;
 }
 
 const CATEGORIES: { label: string; value: TourCategory }[] = [
@@ -28,13 +31,17 @@ const PRESET_BADGES = [
   'Family Choice',
 ];
 
-export const GeneralPricingForm: React.FC<GeneralPricingFormProps> = ({ formData, onChange }) => {
-  const handleDaysChange = (days: number) => {
-    const validDays = Math.max(1, days);
-    const defaultNights = validDays > 1 ? validDays - 1 : 1;
+export const GeneralPricingForm: React.FC<GeneralPricingFormProps> = ({ formData, onChange, errors }) => {
+  const handleDaysChange = (valStr: string) => {
+    if (valStr === '') {
+      onChange({ durationDays: undefined });
+      return;
+    }
+    const validDays = Math.max(1, Number(valStr));
+    const defaultNights = validDays > 1 ? validDays - 1 : 0;
     onChange({
       durationDays: validDays,
-      durationNights: formData.durationNights ? formData.durationNights : defaultNights,
+      durationNights: formData.durationNights !== undefined ? formData.durationNights : defaultNights,
     });
   };
 
@@ -74,22 +81,20 @@ export const GeneralPricingForm: React.FC<GeneralPricingFormProps> = ({ formData
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* Tour Title */}
           <div className="md:col-span-2 space-y-1.5">
-            <label className="block text-xs font-bold text-slate-700">
-              Tour Title <span className="text-rose-500">*</span>
-            </label>
+            <Label required>Tour Title</Label>
             <Input
               value={formData.title}
               onChange={(e) => onChange({ title: e.target.value })}
+              error={Boolean(errors?.title)}
               placeholder="e.g., The Ceylon Tea Mist & Cultural Highlands"
               className="text-sm font-semibold rounded-xl bg-slate-50/70 focus:bg-white"
             />
+            <FormMessage error={errors?.title} />
           </div>
 
           {/* Subtitle / Hook */}
           <div className="md:col-span-2 space-y-1.5">
-            <label className="block text-xs font-bold text-slate-700">
-              Short Subtitle / Tagline
-            </label>
+            <Label>Short Subtitle / Tagline</Label>
             <Input
               value={formData.subtitle || ''}
               onChange={(e) => onChange({ subtitle: e.target.value })}
@@ -188,9 +193,7 @@ export const GeneralPricingForm: React.FC<GeneralPricingFormProps> = ({ formData
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
           {/* Base Price USD */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-slate-700">
-              Base Price (USD $) <span className="text-rose-500">*</span>
-            </label>
+            <Label required>Base Price (USD $)</Label>
             <div className="relative">
               <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">
                 $
@@ -199,46 +202,56 @@ export const GeneralPricingForm: React.FC<GeneralPricingFormProps> = ({ formData
                 type="number"
                 min="0"
                 step="10"
-                value={formData.priceUSD || ''}
-                onChange={(e) => onChange({ priceUSD: Number(e.target.value) || 0 })}
+                value={
+                  formData.basePrice !== undefined && formData.basePrice !== null
+                    ? formData.basePrice
+                    : formData.priceUSD !== undefined && formData.priceUSD !== null
+                      ? formData.priceUSD
+                      : ''
+                }
+                onChange={(e) => {
+                  const val = e.target.value === '' ? undefined : Number(e.target.value);
+                  onChange({ priceUSD: val, basePrice: val });
+                }}
+                placeholder="e.g. 450"
+                error={Boolean(errors?.basePrice || errors?.priceUSD)}
                 className="pl-8 text-sm font-bold rounded-xl bg-slate-50/70 focus:bg-white"
               />
             </div>
+            <FormMessage error={errors?.basePrice || errors?.priceUSD} />
             <p className="text-[10px] text-slate-500">Estimated per guest / vehicle baseline</p>
           </div>
 
           {/* Duration Days */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-slate-700">
-              Duration (Days) <span className="text-rose-500">*</span>
-            </label>
+            <Label required>Duration (Days)</Label>
             <Input
               type="number"
               min="1"
               max="60"
-              value={formData.durationDays || 1}
-              onChange={(e) => handleDaysChange(Number(e.target.value))}
+              value={formData.durationDays !== undefined && formData.durationDays !== null ? formData.durationDays : ''}
+              onChange={(e) => handleDaysChange(e.target.value)}
+              placeholder="e.g. 5"
+              error={Boolean(errors?.durationDays)}
               className="text-sm font-bold rounded-xl bg-slate-50/70 focus:bg-white"
             />
+            <FormMessage error={errors?.durationDays} />
           </div>
 
           {/* Duration Nights */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-slate-700">Duration (Nights)</label>
+            <Label>Duration (Nights)</Label>
             <Input
               type="number"
               min="0"
               max="60"
-              value={
-                formData.durationNights !== undefined
-                  ? formData.durationNights
-                  : formData.durationDays > 1
-                    ? formData.durationDays - 1
-                    : 1
-              }
-              onChange={(e) => onChange({ durationNights: Number(e.target.value) || 0 })}
+              value={formData.durationNights !== undefined && formData.durationNights !== null ? formData.durationNights : ''}
+              onChange={(e) => onChange({ durationNights: e.target.value === '' ? undefined : Number(e.target.value) })}
+              placeholder="e.g. 4"
+              error={Boolean(errors?.durationNights)}
               className="text-sm font-bold rounded-xl bg-slate-50/70 focus:bg-white"
             />
+            <FormMessage error={errors?.durationNights} />
           </div>
 
           {/* Rating */}
@@ -249,8 +262,9 @@ export const GeneralPricingForm: React.FC<GeneralPricingFormProps> = ({ formData
               min="1.0"
               max="5.0"
               step="0.05"
-              value={formData.rating || 4.95}
-              onChange={(e) => onChange({ rating: Number(e.target.value) || 5.0 })}
+              value={formData.rating !== undefined && formData.rating !== null ? formData.rating : ''}
+              onChange={(e) => onChange({ rating: e.target.value === '' ? undefined : Number(e.target.value) })}
+              placeholder="e.g. 5.0"
               className="text-sm font-bold rounded-xl bg-slate-50/70 focus:bg-white"
             />
           </div>

@@ -1,10 +1,15 @@
 import { z } from 'zod';
 
-export const registerUserSchema = z.object({
-  name: z.string().min(1, 'Name is required'),
-  email: z.string().min(1, 'Email is required').email('Please provide a valid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+export { registerUserSchema, type RegisterUserSchemaInput } from './auth.schema';
+
+export const updateProfileSchema = z.object({
+  name: z.string().min(2, 'Name must be at least 2 characters').max(100).optional(),
   phone: z.string().optional(),
+  bio: z.string().max(1000, 'Bio cannot exceed 1000 characters').optional(),
+  avatar: z.string().optional(),
 });
 
-export type RegisterUserInput = z.infer<typeof registerUserSchema>;
+export type UpdateProfileSchemaInput = z.infer<typeof updateProfileSchema>;
+
+// Legacy type alias support
+export type RegisterUserInput = z.infer<typeof import('./auth.schema').registerUserSchema>;

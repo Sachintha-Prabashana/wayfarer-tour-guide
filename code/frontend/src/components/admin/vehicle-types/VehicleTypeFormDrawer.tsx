@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { SlidersHorizontal, Users, Briefcase, Upload, X, Loader2 } from 'lucide-react';
 import {
   Sheet,
@@ -11,11 +13,16 @@ import {
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Label } from '@/components/ui/Label';
+import { FormMessage } from '@/components/ui/FormMessage';
 import {
   useCreateVehicleTypeMutation,
   useUpdateVehicleTypeMutation,
 } from '@/hooks/queries/useVehicleTypesQuery';
 import type { VehicleType } from '@/types/vehicleType';
+import {
+  createVehicleTypeSchema,
+  type CreateVehicleTypeSchemaInput,
+} from '@/validations/vehicleType.schema';
 
 interface VehicleTypeFormDrawerProps {
   isOpen: boolean;
@@ -33,17 +40,26 @@ const VehicleTypeFormContent: React.FC<VehicleTypeFormContentProps> = ({
   onClose,
 }) => {
   const isEditing = !!vehicleType;
-  const [name, setName] = useState(vehicleType?.name || '');
-  const [capacity, setCapacity] = useState<number>(vehicleType?.capacity ?? 4);
-  const [luggageCap, setLuggageCap] = useState<number>(vehicleType?.luggageCap ?? 2);
-  const [isActive] = useState(vehicleType?.isActive ?? true);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(vehicleType?.imageUrl || null);
-  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const createMutation = useCreateVehicleTypeMutation(() => onClose());
   const updateMutation = useUpdateVehicleTypeMutation(() => onClose());
   const isPending = createMutation.isPending || updateMutation.isPending;
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<CreateVehicleTypeSchemaInput>({
+    resolver: zodResolver(createVehicleTypeSchema),
+    defaultValues: {
+      name: vehicleType?.name || '',
+      capacity: vehicleType?.capacity ?? 4,
+      luggageCap: vehicleType?.luggageCap ?? 2,
+      isActive: vehicleType?.isActive ?? true,
+    },
+  });
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -53,35 +69,24 @@ const VehicleTypeFormContent: React.FC<VehicleTypeFormContentProps> = ({
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const newErrors: Record<string, string> = {};
-
-    if (!name.trim()) newErrors.name = 'Category name is required';
-    if (!capacity || capacity < 1) newErrors.capacity = 'Capacity must be at least 1';
-
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      return;
-    }
-
+  const onFormSubmit = (data: CreateVehicleTypeSchemaInput) => {
     if (isEditing && vehicleType) {
       updateMutation.mutate({
         id: vehicleType.id,
         data: {
-          name: name.trim(),
-          capacity: Number(capacity),
-          luggageCap: Number(luggageCap),
-          isActive,
+          name: data.name,
+          capacity: data.capacity,
+          luggageCap: data.luggageCap,
+          isActive: data.isActive,
           image: imageFile || undefined,
         },
       });
     } else {
       createMutation.mutate({
-        name: name.trim(),
-        capacity: Number(capacity),
-        luggageCap: Number(luggageCap),
-        isActive,
+        name: data.name,
+        capacity: data.capacity,
+        luggageCap: data.luggageCap,
+        isActive: data.isActive,
         image: imageFile || undefined,
       });
     }
@@ -105,55 +110,56 @@ const VehicleTypeFormContent: React.FC<VehicleTypeFormContentProps> = ({
         </div>
       </SheetHeader>
 
-      <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-4">
+      <form onSubmit={handleSubmit(onFormSubmit)} className="flex-1 overflow-y-auto p-6 space-y-4">
         <div className="space-y-1.5">
-          <Label htmlFor="name" className="text-xs font-bold text-slate-700">
-            Category Name *
+          <Label htmlFor="name" required>
+            Category Name
           </Label>
           <Input
             id="name"
             placeholder="e.g. Luxury Minivan (KDH)"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
+            {...register('name')}
+            error={Boolean(errors.name)}
             className="rounded-xl text-xs"
           />
-          {errors.name && <p className="text-rose-600 text-xs font-medium">{errors.name}</p>}
+          <FormMessage error={errors.name?.message} />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label htmlFor="capacity" className="text-xs font-bold text-slate-700">
-              Max Passenger Seats *
+            <Label htmlFor="capacity" required>
+              Max Passenger Seats
             </Label>
             <div className="relative">
-              <Users className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+              <Users className="w-4 h-4 text-slate-400 absolute left-3 top-3.5 pointer-events-none" />
               <Input
                 id="capacity"
                 type="number"
                 min="1"
-                value={capacity}
-                onChange={(e) => setCapacity(Number(e.target.value))}
+                {...register('capacity', { valueAsNumber: true })}
+                error={Boolean(errors.capacity)}
                 className="pl-9 rounded-xl text-xs font-bold"
               />
             </div>
-            {errors.capacity && <p className="text-rose-600 text-xs font-medium">{errors.capacity}</p>}
+            <FormMessage error={errors.capacity?.message} />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="luggage" className="text-xs font-bold text-slate-700">
+            <Label htmlFor="luggageCap">
               Luggage Allowance
             </Label>
             <div className="relative">
-              <Briefcase className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+              <Briefcase className="w-4 h-4 text-slate-400 absolute left-3 top-3.5 pointer-events-none" />
               <Input
-                id="luggage"
+                id="luggageCap"
                 type="number"
                 min="0"
-                value={luggageCap}
-                onChange={(e) => setLuggageCap(Number(e.target.value))}
+                {...register('luggageCap', { valueAsNumber: true })}
+                error={Boolean(errors.luggageCap)}
                 className="pl-9 rounded-xl text-xs font-bold"
               />
             </div>
+            <FormMessage error={errors.luggageCap?.message} />
           </div>
         </div>
 
@@ -189,7 +195,7 @@ const VehicleTypeFormContent: React.FC<VehicleTypeFormContentProps> = ({
         </Button>
         <Button
           type="button"
-          onClick={handleSubmit}
+          onClick={handleSubmit(onFormSubmit)}
           disabled={isPending}
           className="rounded-xl bg-[#8069BF] hover:bg-[#6D57A5] text-white font-bold text-xs shadow-md shadow-[#8069BF]/20"
         >

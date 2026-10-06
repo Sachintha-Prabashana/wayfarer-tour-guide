@@ -13,7 +13,7 @@ import {
   MaxLength,
   ValidateNested,
 } from 'class-validator';
-import { Type, Transform } from 'class-transformer';
+import { Type, Transform, plainToInstance } from 'class-transformer';
 import { TourType, TourStatus } from '../../../../common/enums/index.js';
 
 export class ItineraryDayDto {
@@ -107,14 +107,18 @@ export class CreateTourDto {
 
   @IsOptional()
   @Transform(({ value }) => {
+    let parsed = value;
     if (typeof value === 'string') {
       try {
-        return JSON.parse(value);
+        parsed = JSON.parse(value);
       } catch {
-        return value;
+        parsed = value;
       }
     }
-    return value;
+    if (Array.isArray(parsed)) {
+      return plainToInstance(ItineraryDayDto, parsed);
+    }
+    return parsed;
   })
   @IsArray()
   @ValidateNested({ each: true })

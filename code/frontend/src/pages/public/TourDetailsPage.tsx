@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { usePublicTourDetailQuery } from '@/hooks/queries/useToursQuery';
 import { PUBLIC_ROUTES } from '@/routes/routePaths';
@@ -28,6 +28,27 @@ export const TourDetailsPage: React.FC = () => {
 
   // Lookup tour dynamically from backend API
   const { data: tour, isLoading, isError } = usePublicTourDetailQuery(id);
+
+  // Collect and deduplicate all admin-added images
+  const galleryImages = useMemo(() => {
+    if (!tour) return [];
+    const list: string[] = [];
+    if (tour.imageUrl && typeof tour.imageUrl === 'string' && tour.imageUrl.trim()) {
+      list.push(tour.imageUrl.trim());
+    }
+    const addList = (arr?: string[]) => {
+      if (Array.isArray(arr)) {
+        arr.forEach((img) => {
+          if (typeof img === 'string' && img.trim() && !list.includes(img.trim())) {
+            list.push(img.trim());
+          }
+        });
+      }
+    };
+    addList(tour.images);
+    addList(tour.galleryImages);
+    return list;
+  }, [tour]);
 
   if (isLoading) {
     return (
@@ -59,25 +80,23 @@ export const TourDetailsPage: React.FC = () => {
   return (
     <div className="bg-[#faf8f5] text-[#1F1B26] min-h-screen py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto space-y-8">
-        
         {/* 1. Header Section */}
         <TourDetailsHeader tour={tour} />
 
-        {/* 2. Photo Gallery Collage */}
-        <TourGallery images={tour.galleryImages || []} title={tour.title} />
+        {/* 2. Photo Gallery Collage (Only if admin provided images) */}
+        <TourGallery images={galleryImages} title={tour.title} />
 
-        {/* 3. Quick Metrics Bar */}
+        {/* 3. Quick Metrics Bar (Only if admin configured quick metrics) */}
         <TourQuickMetrics metrics={tour.quickMetrics} />
 
         {/* 4. Two-Column Main Content Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
           {/* Main Content Area (8 Cols) */}
           <div className="lg:col-span-8 space-y-8">
             {/* Overview & Story */}
             <TourOverview
-              overview={tour.overview || tour.description || ''}
-              highlights={tour.highlights || []}
+              overview={tour.overview || tour.description}
+              highlights={tour.highlights}
             />
 
             {/* Day-by-Day Timeline */}
@@ -85,8 +104,8 @@ export const TourDetailsPage: React.FC = () => {
 
             {/* Inclusions & Exclusions */}
             <TourInclusionsExclusions
-              included={tour.included || tour.inclusions || []}
-              excluded={tour.excluded || tour.exclusions || []}
+              included={tour.included || tour.inclusions}
+              excluded={tour.excluded || tour.exclusions}
             />
 
             {/* Curated Hotel Stays */}
@@ -110,13 +129,11 @@ export const TourDetailsPage: React.FC = () => {
           <div className="lg:col-span-4">
             <TourBookingWidget tour={tour} />
           </div>
-
         </div>
 
         {/* 5. Related Alternative Curated Tours */}
         <RelatedToursSection currentTourId={String(tour.id)} />
-
       </div>
     </div>
-  )
-}
+  );
+};

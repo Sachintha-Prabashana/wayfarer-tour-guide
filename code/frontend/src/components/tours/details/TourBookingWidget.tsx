@@ -41,11 +41,12 @@ export const TourBookingWidget: React.FC<TourBookingWidgetProps> = ({ tour }) =>
     return start.toISOString().split('T')[0];
   };
 
-  const endDate = calculateEndDate(startDate, tour.durationDays);
+  const endDate = calculateEndDate(startDate, tour.durationDays || 1);
 
   // Dynamic Total Calculation
+  const rawPrice = Number(tour.basePrice ?? tour.priceUSD ?? 0);
   const basePricePerPerson =
-    hotelTier === 'luxury-5star' ? tour.priceUSD : Math.round(tour.priceUSD * 0.85);
+    hotelTier === 'luxury-5star' ? rawPrice : Math.round(rawPrice * 0.85);
   const vehicleUpgradePerPerson = vehicleChoice === 'prado-suv' ? 85 : 0;
   const totalPricePerPersonUSD = basePricePerPerson + vehicleUpgradePerPerson;
   const totalTravelers = adultsCount + childrenCount;

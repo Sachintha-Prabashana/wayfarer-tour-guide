@@ -11,6 +11,7 @@ import {
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Label } from '@/components/ui/Label';
+import { FormMessage } from '@/components/ui/FormMessage';
 import { useCreateDriverMutation, useUpdateDriverMutation } from '@/hooks/queries/useDriversQuery';
 import type { Driver } from '@/types/driver';
 
@@ -83,45 +84,53 @@ const DriverFormContent: React.FC<DriverFormContentProps> = ({ driver, onClose }
 
       <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-4">
         <div className="space-y-1.5">
-          <Label htmlFor="name" className="text-xs font-bold text-slate-700">
-            Chauffeur Full Name *
+          <Label htmlFor="name" required>
+            Chauffeur Full Name
           </Label>
           <div className="relative">
-            <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+            <User className="w-4 h-4 text-slate-400 absolute left-3 top-3.5 pointer-events-none" />
             <Input
               id="name"
               placeholder="e.g. Gamini Senanayake"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                if (errors.name) setErrors((prev) => ({ ...prev, name: '' }));
+              }}
+              error={Boolean(errors.name)}
               className="pl-9 rounded-xl text-xs"
             />
           </div>
-          {errors.name && <p className="text-rose-600 text-xs font-medium">{errors.name}</p>}
+          <FormMessage error={errors.name} />
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="phone" className="text-xs font-bold text-slate-700">
-            Mobile Contact Number *
+          <Label htmlFor="phone" required>
+            Mobile Contact Number
           </Label>
           <div className="relative">
-            <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+            <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-3.5 pointer-events-none" />
             <Input
               id="phone"
               placeholder="+94712345678"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => {
+                setPhone(e.target.value);
+                if (errors.phone) setErrors((prev) => ({ ...prev, phone: '' }));
+              }}
+              error={Boolean(errors.phone)}
               className="pl-9 rounded-xl font-mono text-xs"
             />
           </div>
-          {errors.phone && <p className="text-rose-600 text-xs font-medium">{errors.phone}</p>}
+          <FormMessage error={errors.phone} />
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="license" className="text-xs font-bold text-slate-700">
+          <Label htmlFor="license">
             Driving License / NTMI Registration Number (Optional)
           </Label>
           <div className="relative">
-            <Award className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+            <Award className="w-4 h-4 text-slate-400 absolute left-3 top-3.5 pointer-events-none" />
             <Input
               id="license"
               placeholder="B-1234567-LK"

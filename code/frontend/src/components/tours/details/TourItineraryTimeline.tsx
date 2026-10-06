@@ -10,6 +10,10 @@ export const TourItineraryTimeline: React.FC<TourItineraryTimelineProps> = ({ it
   // Track open day accordions (default open day 1 & 2)
   const [openDays, setOpenDays] = useState<number[]>([1, 2]);
 
+  if (!itinerary || itinerary.length === 0) {
+    return null;
+  }
+
   const toggleDay = (dayNum: number) => {
     setOpenDays((prev) =>
       prev.includes(dayNum) ? prev.filter((d) => d !== dayNum) : [...prev, dayNum],
@@ -79,13 +83,13 @@ export const TourItineraryTimeline: React.FC<TourItineraryTimelineProps> = ({ it
               >
                 <div className="flex items-center gap-3.5 min-w-0">
                   <div
-                    className={`w-10 h-10 rounded-xl font-extrabold text-xs flex items-center justify-center shrink-0 transition-colors ${
+                    className={`w-10 h-10 rounded-xl font-extrabold text-sm flex items-center justify-center shrink-0 transition-colors ${
                       isOpen
                         ? 'bg-[#8069bf] text-white shadow-xs'
                         : 'bg-[#8069bf]/15 text-[#6752A5] group-hover:bg-[#8069bf] group-hover:text-white'
                     }`}
                   >
-                    Day {dayItem.day}
+                    D{dayItem.day}
                   </div>
 
                   <div className="min-w-0">

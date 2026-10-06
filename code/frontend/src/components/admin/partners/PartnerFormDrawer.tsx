@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Building2, Phone, Mail, MapPin, Loader2, User } from 'lucide-react';
 import {
   Sheet,
@@ -11,11 +13,16 @@ import {
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Label } from '@/components/ui/Label';
+import { FormMessage } from '@/components/ui/FormMessage';
 import {
   useCreatePartnerMutation,
   useUpdatePartnerMutation,
 } from '@/hooks/queries/usePartnersQuery';
 import type { Partner } from '@/types/partner';
+import {
+  createPartnerSchema,
+  type CreatePartnerSchemaInput,
+} from '@/validations/partner.schema';
 
 interface PartnerFormDrawerProps {
   isOpen: boolean;
@@ -33,37 +40,35 @@ const PartnerFormContent: React.FC<PartnerFormContentProps> = ({
   onClose,
 }) => {
   const isEditing = !!partner;
-  const [name, setName] = useState(partner?.name || '');
-  const [phone, setPhone] = useState(partner?.phone || '');
-  const [email, setEmail] = useState(partner?.email || '');
-  const [companyName, setCompanyName] = useState(partner?.companyName || '');
-  const [address, setAddress] = useState(partner?.address || '');
-  const [isActive] = useState(partner?.isActive ?? true);
-  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const createMutation = useCreatePartnerMutation(() => onClose());
   const updateMutation = useUpdatePartnerMutation(() => onClose());
   const isPending = createMutation.isPending || updateMutation.isPending;
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const newErrors: Record<string, string> = {};
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<CreatePartnerSchemaInput>({
+    resolver: zodResolver(createPartnerSchema),
+    defaultValues: {
+      name: partner?.name || '',
+      phone: partner?.phone || '',
+      email: partner?.email || '',
+      companyName: partner?.companyName || '',
+      address: partner?.address || '',
+      isActive: partner?.isActive ?? true,
+    },
+  });
 
-    if (!name.trim()) newErrors.name = 'Contact person name is required';
-    if (!phone.trim()) newErrors.phone = 'WhatsApp/Phone number is required';
-
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      return;
-    }
-
+  const onFormSubmit = (data: CreatePartnerSchemaInput) => {
     const payload = {
-      name: name.trim(),
-      phone: phone.trim(),
-      email: email.trim() || undefined,
-      companyName: companyName.trim() || undefined,
-      address: address.trim() || undefined,
-      isActive,
+      name: data.name.trim(),
+      phone: data.phone.trim(),
+      email: data.email?.trim() || undefined,
+      companyName: data.companyName?.trim() || undefined,
+      address: data.address?.trim() || undefined,
+      isActive: data.isActive,
     };
 
     if (isEditing && partner) {
@@ -91,88 +96,91 @@ const PartnerFormContent: React.FC<PartnerFormContentProps> = ({
         </div>
       </SheetHeader>
 
-      <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-4">
+      <form onSubmit={handleSubmit(onFormSubmit)} className="flex-1 overflow-y-auto p-6 space-y-4">
         <div className="space-y-1.5">
-          <Label htmlFor="name" className="text-xs font-bold text-slate-700">
-            Partner / Contact Person Name *
+          <Label htmlFor="name" required>
+            Partner / Contact Person Name
           </Label>
           <div className="relative">
-            <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+            <User className="w-4 h-4 text-slate-400 absolute left-3 top-3.5 pointer-events-none" />
             <Input
               id="name"
               placeholder="e.g. Ruwan Jayawardena"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+              {...register('name')}
+              error={Boolean(errors.name)}
               className="pl-9 rounded-xl text-xs"
             />
           </div>
-          {errors.name && <p className="text-rose-600 text-xs font-medium">{errors.name}</p>}
+          <FormMessage error={errors.name?.message} />
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="phone" className="text-xs font-bold text-slate-700">
-            WhatsApp Phone Number * (Include Country Code)
+          <Label htmlFor="phone" required>
+            WhatsApp Phone Number (Include Country Code)
           </Label>
           <div className="relative">
-            <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+            <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-3.5 pointer-events-none" />
             <Input
               id="phone"
               placeholder="+94771234567"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              {...register('phone')}
+              error={Boolean(errors.phone)}
               className="pl-9 rounded-xl font-mono text-xs"
             />
           </div>
-          {errors.phone && <p className="text-rose-600 text-xs font-medium">{errors.phone}</p>}
+          <FormMessage error={errors.phone?.message} />
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="company" className="text-xs font-bold text-slate-700">
+          <Label htmlFor="company">
             Company / Fleet Agency Name (Optional)
           </Label>
           <div className="relative">
-            <Building2 className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+            <Building2 className="w-4 h-4 text-slate-400 absolute left-3 top-3.5 pointer-events-none" />
             <Input
               id="company"
               placeholder="e.g. Lanka Cabs & Tours Pvt Ltd"
-              value={companyName}
-              onChange={(e) => setCompanyName(e.target.value)}
+              {...register('companyName')}
+              error={Boolean(errors.companyName)}
               className="pl-9 rounded-xl text-xs"
             />
           </div>
+          <FormMessage error={errors.companyName?.message} />
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="email" className="text-xs font-bold text-slate-700">
+          <Label htmlFor="email">
             Email Address (Optional)
           </Label>
           <div className="relative">
-            <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+            <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3.5 pointer-events-none" />
             <Input
               id="email"
               type="email"
               placeholder="partner@fleet.lk"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              {...register('email')}
+              error={Boolean(errors.email)}
               className="pl-9 rounded-xl text-xs"
             />
           </div>
+          <FormMessage error={errors.email?.message} />
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="address" className="text-xs font-bold text-slate-700">
+          <Label htmlFor="address">
             Base Location / Address (Optional)
           </Label>
           <div className="relative">
-            <MapPin className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+            <MapPin className="w-4 h-4 text-slate-400 absolute left-3 top-3.5 pointer-events-none" />
             <Input
               id="address"
               placeholder="e.g. Colombo 03 / Kandy Hub"
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
+              {...register('address')}
+              error={Boolean(errors.address)}
               className="pl-9 rounded-xl text-xs"
             />
           </div>
+          <FormMessage error={errors.address?.message} />
         </div>
       </form>
 
@@ -182,7 +190,7 @@ const PartnerFormContent: React.FC<PartnerFormContentProps> = ({
         </Button>
         <Button
           type="button"
-          onClick={handleSubmit}
+          onClick={handleSubmit(onFormSubmit)}
           disabled={isPending}
           className="rounded-xl bg-[#8069BF] hover:bg-[#6D57A5] text-white font-bold text-xs shadow-md shadow-[#8069BF]/20"
         >

@@ -47,11 +47,14 @@ export const TourCard: React.FC<TourCardProps> = ({ tour, imageSrc }) => {
     navigate(PUBLIC_ROUTES.QUOTE_REQUEST, { state: { tourId: tour.id, tourTitle: tour.title } });
   };
 
+  const tourPath = buildTourDetailPath(tour.slug || String(tour.id));
+  const displayPrice = Number(tour.basePrice ?? tour.priceUSD ?? 0);
+
   return (
     <div className="group rounded-3xl bg-white border border-[#e5dfeb]/90 overflow-hidden shadow-xs hover:shadow-xl hover:shadow-slate-950/8 transition-all duration-300 flex flex-col justify-between hover:-translate-y-1">
       {/* Image & Badges Container */}
       <Link
-        to={buildTourDetailPath(String(tour.id))}
+        to={tourPath}
         className="relative aspect-[16/10] overflow-hidden bg-slate-100 block"
       >
         <img
@@ -89,9 +92,9 @@ export const TourCard: React.FC<TourCardProps> = ({ tour, imageSrc }) => {
           <div className="flex items-center gap-1.5 font-medium bg-slate-950/70 px-2.5 py-1 rounded-lg backdrop-blur-md">
             <Clock className="w-3.5 h-3.5 text-[#ca9e48]" />
             <span>
-              {tour.durationDays === 1
+              {(tour.durationDays || 1) === 1
                 ? '1 Day Tour'
-                : `${tour.durationDays} Days / ${tour.durationDays - 1} Nights`}
+                : `${tour.durationDays || 1} Days / ${(tour.durationDays || 1) - 1} Nights`}
             </span>
           </div>
 
@@ -165,13 +168,13 @@ export const TourCard: React.FC<TourCardProps> = ({ tour, imageSrc }) => {
                 From per person
               </span>
               <div className="text-xl sm:text-2xl font-extrabold text-[#1b3829] tracking-tight">
-                {formatPrice(tour.priceUSD)}
+                {formatPrice(displayPrice)}
               </div>
             </div>
 
             {/* Eye Icon Link Navigating to Tour Details */}
             <Link
-              to={buildTourDetailPath(String(tour.id))}
+              to={tourPath}
               className="p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:text-[#8069bf] hover:bg-slate-50 transition cursor-pointer"
               title="View Tour Details"
               aria-label="View Tour Details"
@@ -183,7 +186,7 @@ export const TourCard: React.FC<TourCardProps> = ({ tour, imageSrc }) => {
           {/* Dual Action Buttons: View Details & Book Now */}
           <div className="grid grid-cols-2 gap-2">
             <Link
-              to={buildTourDetailPath(String(tour.id))}
+              to={tourPath}
               className="inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold hover:bg-slate-100 transition cursor-pointer"
             >
               <span>View Details</span>

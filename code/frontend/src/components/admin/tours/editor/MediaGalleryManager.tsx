@@ -72,9 +72,12 @@ export const MediaGalleryManager: React.FC<MediaGalleryManagerProps> = ({
     const updated = [...galleryUrls, url];
     onChange({
       galleryImages: updated,
+      images: updated,
       image: formData.image || url,
+      imageUrl: formData.imageUrl || url,
     });
     setCustomUrlInput('');
+    toast.success('Photo added to gallery');
   };
 
   const handleSelectPresetForGallery = (src: string) => {
@@ -86,26 +89,33 @@ export const MediaGalleryManager: React.FC<MediaGalleryManagerProps> = ({
     const updated = [...galleryUrls, src];
     onChange({
       galleryImages: updated,
+      images: updated,
       image: formData.image || src,
+      imageUrl: formData.imageUrl || src,
     });
+    toast.success('Added landmark preset');
   };
 
   const handleSetAsPrimary = (src: string) => {
-    onChange({ image: src });
+    onChange({ image: src, imageUrl: src });
     toast.success('Updated primary cover photo');
   };
 
   const handleRemovePhoto = (index: number) => {
+    const removedSrc = galleryUrls[index];
     const updated = galleryUrls.filter((_, i) => i !== index);
     const newPrimary =
-      formData.image === galleryUrls[index]
-        ? updated[0] || sigiriyaImg
+      formData.image === removedSrc
+        ? updated[0] || (galleryFiles[0] ? URL.createObjectURL(galleryFiles[0]) : '')
         : formData.image;
 
     onChange({
       galleryImages: updated,
+      images: updated,
       image: newPrimary,
+      imageUrl: newPrimary,
     });
+    toast.info('Removed photo from gallery');
   };
 
   const handleGalleryFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -125,13 +135,37 @@ export const MediaGalleryManager: React.FC<MediaGalleryManagerProps> = ({
 
     const updated = [...galleryFiles, ...filesToAdd];
     onGalleryFilesChange?.(updated);
-    onChange({ galleryImageFiles: updated });
+    onChange({
+      galleryImageFiles: updated,
+      image: formData.image || (filesToAdd[0] ? URL.createObjectURL(filesToAdd[0]) : ''),
+    });
+    toast.success(`${filesToAdd.length} image(s) uploaded`);
   };
 
   const handleRemoveNewFile = (index: number) => {
     const updated = galleryFiles.filter((_, i) => i !== index);
     onGalleryFilesChange?.(updated);
     onChange({ galleryImageFiles: updated });
+    toast.info('Removed uploaded photo');
+  };
+
+  const handleClearCoverPhoto = () => {
+    onCoverFileChange?.(null);
+    onChange({
+      image: '',
+      imageUrl: '',
+      coverImageFile: null,
+    });
+    toast.info('Cleared cover photo');
+  };
+
+  const handlePresetClick = (src: string) => {
+    const idx = galleryUrls.indexOf(src);
+    if (idx >= 0) {
+      handleRemovePhoto(idx);
+    } else {
+      handleSelectPresetForGallery(src);
+    }
   };
 
   return (
@@ -156,28 +190,40 @@ export const MediaGalleryManager: React.FC<MediaGalleryManagerProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           <div className="md:col-span-7">
-            <div className="relative aspect-16/9 rounded-3xl overflow-hidden border-2 border-slate-200 shadow-md bg-slate-900 group">
-              <img
-                src={formData.image || sigiriyaImg}
-                alt={formData.title || 'Tour Preview'}
-                className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-6 text-white">
-                <span className="text-[10px] uppercase font-bold tracking-widest px-2.5 py-1 rounded-full bg-[#8069BF] w-fit mb-2 shadow-xs">
-                  Primary Display Cover
-                </span>
-                <h4 className="text-lg font-bold font-outfit truncate">
-                  {formData.title || 'Untitled Tour Package'}
-                </h4>
-                <p className="text-xs text-slate-200 line-clamp-1">
-                  {formData.subtitle || 'Private Guided Chauffeur Experience'}
-                </p>
+            {formData.image ? (
+              <div className="relative aspect-16/9 rounded-3xl overflow-hidden border-2 border-slate-200 shadow-md bg-slate-900 group">
+                <img
+                  src={formData.image}
+                  alt={formData.title || 'Tour Preview'}
+                  className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-6 text-white">
+                  <span className="text-[10px] uppercase font-bold tracking-widest px-2.5 py-1 rounded-full bg-[#8069BF] w-fit mb-2 shadow-xs">
+                    Primary Display Cover
+                  </span>
+                  <h4 className="text-lg font-bold font-outfit truncate">
+                    {formData.title || 'Untitled Tour Package'}
+                  </h4>
+                  <p className="text-xs text-slate-200 line-clamp-1">
+                    {formData.subtitle || 'Private Guided Chauffeur Experience'}
+                  </p>
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="relative aspect-16/9 rounded-3xl border-2 border-dashed border-slate-200 bg-slate-50/70 flex flex-col items-center justify-center p-6 text-center">
+                <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-2">
+                  <Star className="w-6 h-6" />
+                </div>
+                <span className="text-xs font-bold text-slate-700">No Cover Photo Selected</span>
+                <span className="text-[11px] text-slate-400 mt-1 max-w-xs">
+                  Upload a custom cover photo or select from the gallery below.
+                </span>
+              </div>
+            )}
           </div>
 
           <div className="md:col-span-5 space-y-4">
-            <div className="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-100 space-y-2">
+            <div className="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-100 space-y-3">
               <h5 className="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4 text-[#8069BF]" />
                 Upload Custom Cover Photo
@@ -186,25 +232,41 @@ export const MediaGalleryManager: React.FC<MediaGalleryManagerProps> = ({
                 Upload a high-resolution landscape photo (16:9 ratio, min 1920x1080px).
               </p>
 
-              <label className="mt-2 w-full py-2.5 px-4 rounded-xl border border-indigo-200 bg-white hover:bg-indigo-50/50 text-[#8069BF] font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition shadow-xs">
-                <Upload className="w-4 h-4" />
-                <span>Upload Cover Image</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => {
-                    if (e.target.files && e.target.files[0]) {
-                      const file = e.target.files[0];
-                      onCoverFileChange?.(file);
-                      onChange({
-                        image: URL.createObjectURL(file),
-                        coverImageFile: file,
-                      });
-                    }
-                  }}
-                  className="hidden"
-                />
-              </label>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <label className="flex-1 py-2.5 px-4 rounded-xl border border-indigo-200 bg-white hover:bg-indigo-50/50 text-[#8069BF] font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition shadow-xs">
+                  <Upload className="w-4 h-4" />
+                  <span>{formData.image ? 'Replace Cover' : 'Upload Cover'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      if (e.target.files && e.target.files[0]) {
+                        const file = e.target.files[0];
+                        onCoverFileChange?.(file);
+                        onChange({
+                          image: URL.createObjectURL(file),
+                          coverImageFile: file,
+                        });
+                        toast.success('Cover photo uploaded');
+                      }
+                    }}
+                    className="hidden"
+                  />
+                </label>
+
+                {formData.image && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleClearCoverPhoto}
+                    className="py-2.5 px-3 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 font-bold text-xs flex items-center justify-center gap-1.5 transition"
+                    title="Remove current cover photo"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    <span>Clear</span>
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -256,27 +318,42 @@ export const MediaGalleryManager: React.FC<MediaGalleryManagerProps> = ({
                 <img src={src} alt="Gallery" className="w-full h-full object-cover" />
 
                 {isPrimary && (
-                  <div className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-[#8069BF] text-white font-bold text-[9px] flex items-center gap-1 shadow-xs">
+                  <div className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-[#8069BF] text-white font-bold text-[9px] flex items-center gap-1 shadow-xs z-10">
                     <CheckCircle2 className="w-3 h-3" />
                     Cover
                   </div>
                 )}
 
+                {/* Direct Visible Remove Button */}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleRemovePhoto(idx);
+                  }}
+                  className="absolute top-2 right-2 w-6 h-6 rounded-full bg-rose-600/90 hover:bg-rose-700 text-white flex items-center justify-center shadow-md transition z-20"
+                  title="Remove from gallery"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+
+                {/* Hover Action Overlay */}
                 <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2 p-2">
                   {!isPrimary && (
                     <button
                       type="button"
                       onClick={() => handleSetAsPrimary(src)}
-                      className="p-1.5 rounded-lg bg-white/90 text-slate-800 hover:bg-[#8069BF] hover:text-white transition shadow-sm"
+                      className="px-2 py-1 rounded-lg bg-white/95 text-slate-800 hover:bg-[#8069BF] hover:text-white font-bold text-[10px] flex items-center gap-1 transition shadow-sm"
                       title="Set as primary cover"
                     >
-                      <Star className="w-3.5 h-3.5" />
+                      <Star className="w-3 h-3" />
+                      Set Cover
                     </button>
                   )}
                   <button
                     type="button"
                     onClick={() => handleRemovePhoto(idx)}
-                    className="p-1.5 rounded-lg bg-rose-600/90 text-white hover:bg-rose-700 transition shadow-sm"
+                    className="p-1.5 rounded-lg bg-rose-600 text-white hover:bg-rose-700 transition shadow-sm"
                     title="Remove from gallery"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -293,13 +370,17 @@ export const MediaGalleryManager: React.FC<MediaGalleryManagerProps> = ({
               className="group relative aspect-4/3 rounded-2xl overflow-hidden border-2 border-emerald-400 shadow-sm"
             >
               <img src={URL.createObjectURL(file)} alt="New Upload" className="w-full h-full object-cover" />
-              <div className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-emerald-600 text-white font-bold text-[9px]">
+              <div className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-emerald-600 text-white font-bold text-[9px] z-10">
                 New File
               </div>
               <button
                 type="button"
-                onClick={() => handleRemoveNewFile(idx)}
-                className="absolute top-2 right-2 p-1.5 rounded-lg bg-rose-600 text-white shadow-sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleRemoveNewFile(idx);
+                }}
+                className="absolute top-2 right-2 w-6 h-6 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shadow-md transition z-20"
+                title="Remove uploaded file"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -360,7 +441,7 @@ export const MediaGalleryManager: React.FC<MediaGalleryManagerProps> = ({
               Curated Sri Lanka Landmark Library
             </h3>
             <p className="text-xs text-slate-500">
-              One-click add verified high-resolution landmark photography.
+              One-click add verified high-resolution landmark photography. Click again to remove.
             </p>
           </div>
         </div>
@@ -371,8 +452,12 @@ export const MediaGalleryManager: React.FC<MediaGalleryManagerProps> = ({
             return (
               <div
                 key={`preset-${idx}`}
-                className="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 group cursor-pointer"
-                onClick={() => !isAdded && handleSelectPresetForGallery(preset.src)}
+                className={`relative rounded-2xl overflow-hidden border transition group cursor-pointer ${
+                  isAdded
+                    ? 'border-[#8069BF] ring-2 ring-[#8069BF]/20 bg-purple-50/30'
+                    : 'border-slate-200 bg-slate-50 hover:border-slate-300'
+                }`}
+                onClick={() => handlePresetClick(preset.src)}
               >
                 <div className="aspect-4/3 w-full overflow-hidden">
                   <img
@@ -387,8 +472,9 @@ export const MediaGalleryManager: React.FC<MediaGalleryManagerProps> = ({
                 </div>
 
                 {isAdded ? (
-                  <div className="absolute top-1.5 right-1.5 p-1 bg-emerald-600 text-white rounded-full">
-                    <CheckCircle2 className="w-3 h-3" />
+                  <div className="absolute top-1.5 right-1.5 p-1 bg-emerald-600 text-white rounded-full shadow-xs group-hover:bg-rose-600 transition" title="Click to remove">
+                    <CheckCircle2 className="w-3 h-3 group-hover:hidden" />
+                    <X className="w-3 h-3 hidden group-hover:block" />
                   </div>
                 ) : (
                   <div className="absolute top-1.5 right-1.5 p-1 bg-black/60 text-white rounded-full opacity-0 group-hover:opacity-100 transition">

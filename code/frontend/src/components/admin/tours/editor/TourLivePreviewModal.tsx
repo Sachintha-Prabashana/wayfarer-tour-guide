@@ -17,7 +17,8 @@ export const TourLivePreviewModal: React.FC<TourLivePreviewModalProps> = ({
   tour,
 }) => {
   const { formatPrice } = useCurrency();
-  const nights = tour.durationNights || (tour.durationDays > 1 ? tour.durationDays - 1 : 1);
+  const days = tour.durationDays || 1;
+  const nights = tour.durationNights ?? Math.max(0, days - 1);
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>

@@ -114,8 +114,26 @@ export const tourService = {
     return response.data.data;
   },
 
-  async getBySlugPublic(slug: string): Promise<TourPackage> {
-    const response = await api.get<ApiResponse<TourPackage>>(`/tours/${slug}`);
-    return response.data.data;
+  async getBySlugPublic(slugOrId: string): Promise<TourPackage> {
+    const response = await api.get<ApiResponse<TourPackage>>(`/tours/${slugOrId}`);
+    const tour = response.data.data;
+    return {
+      ...tour,
+      galleryImages:
+        tour.images && tour.images.length > 0
+          ? tour.images
+          : tour.imageUrl
+            ? [tour.imageUrl]
+            : tour.galleryImages || [],
+      image: tour.imageUrl || tour.image || '',
+      priceUSD: tour.basePrice ? Number(tour.basePrice) : tour.priceUSD || 0,
+      basePrice: tour.basePrice ? Number(tour.basePrice) : tour.priceUSD || 0,
+      overview: tour.overview || tour.description || '',
+      included: tour.included || tour.inclusions || [],
+      excluded: tour.excluded || tour.exclusions || [],
+      categoryLabel:
+        tour.categoryLabel ||
+        (tour.tourType ? `${tour.tourType} Tour` : 'Signature Journey'),
+    };
   },
 };

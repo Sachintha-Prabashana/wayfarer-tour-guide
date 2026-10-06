@@ -25,8 +25,8 @@ import {
   ListCheck,
   Loader2,
 } from 'lucide-react';
-import sigiriyaImg from '@/assets/images/sigiriya_hero_bg.jpg';
 import { toast } from 'sonner';
+import { createTourSchema } from '@/validations/tour.schema';
 
 type EditorTab = 'general' | 'media' | 'itinerary' | 'destinations' | 'inclusions';
 
@@ -36,21 +36,21 @@ const DEFAULT_FORM_DATA: TourPackageFormData = {
   tourType: 'STANDARD',
   category: 'cultural',
   categoryLabel: 'Cultural & Heritage',
-  badge: 'Signature',
+  badge: '',
   destinations: [],
   destinationIds: [],
   supportedVehicles: ['Sedan', 'SUV', 'Van'],
-  durationDays: 5,
-  durationNights: 4,
-  priceUSD: 450,
-  basePrice: 450,
-  rating: 5.0,
+  durationDays: undefined,
+  durationNights: undefined,
+  priceUSD: undefined,
+  basePrice: undefined,
+  rating: undefined,
   reviewsCount: 0,
   featured: false,
   isFeatured: false,
   isPublished: true,
   status: 'DRAFT',
-  image: sigiriyaImg,
+  image: '',
   imageUrl: '',
   galleryImages: [],
   overview: '',
@@ -78,13 +78,13 @@ const mapTourDetailToFormData = (tourDetail: AdminTourDetail): TourPackageFormDa
   title: tourDetail.title,
   slug: tourDetail.slug,
   tourType: tourDetail.tourType,
-  priceUSD: tourDetail.basePrice ? Number(tourDetail.basePrice) : 450,
-  basePrice: tourDetail.basePrice ? Number(tourDetail.basePrice) : 450,
+  priceUSD: tourDetail.basePrice !== null && tourDetail.basePrice !== undefined ? Number(tourDetail.basePrice) : undefined,
+  basePrice: tourDetail.basePrice !== null && tourDetail.basePrice !== undefined ? Number(tourDetail.basePrice) : undefined,
   durationDays: tourDetail.durationDays,
   durationNights: tourDetail.durationNights,
   overview: tourDetail.description || '',
   description: tourDetail.description || '',
-  image: tourDetail.imageUrl || sigiriyaImg,
+  image: tourDetail.imageUrl || '',
   imageUrl: tourDetail.imageUrl || '',
   galleryImages: tourDetail.images || [],
   images: tourDetail.images || [],
@@ -119,6 +119,7 @@ const AdminTourEditorForm: React.FC<AdminTourEditorFormProps> = ({
   const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
   const [galleryFiles, setGalleryFiles] = useState<File[]>([]);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const createMutation = useCreateTourMutation(() => navigate(ADMIN_ROUTES.TOURS));
   const updateMutation = useUpdateTourMutation(() => navigate(ADMIN_ROUTES.TOURS));
@@ -126,30 +127,75 @@ const AdminTourEditorForm: React.FC<AdminTourEditorFormProps> = ({
 
   const handleUpdate = (partial: Partial<TourPackageFormData>) => {
     setFormData((prev) => ({ ...prev, ...partial }));
+    if (Object.keys(errors).length > 0) {
+      setErrors((prev) => {
+        const next = { ...prev };
+        Object.keys(partial).forEach((k) => delete next[k]);
+        return next;
+      });
+    }
   };
 
   const handleSave = () => {
-    if (!formData.title.trim()) {
-      toast.error('Tour package title is required');
-      setActiveTab('general');
+    const rawPayload = {
+      title: formData.title,
+      slug: formData.slug || undefined,
+      tourType: formData.tourType,
+      description: formData.description || formData.overview || '',
+      durationDays: Number(formData.durationDays),
+      durationNights: formData.durationNights ? Number(formData.durationNights) : 0,
+      basePrice: formData.basePrice ? Number(formData.basePrice) : Number(formData.priceUSD || 0),
+      status: formData.isPublished ? ('PUBLISHED' as const) : ('DRAFT' as const),
+      isFeatured: Boolean(formData.isFeatured || formData.featured),
+      destinationId: formData.destinationId || null,
+      destinationIds: formData.destinationIds || [],
+      itinerary: formData.itinerary || [],
+      inclusions: formData.inclusions || formData.included || [],
+      exclusions: formData.exclusions || formData.excluded || [],
+      images: formData.galleryImages || [],
+    };
+
+    const result = createTourSchema.safeParse(rawPayload);
+    if (!result.success) {
+      const errMap: Record<string, string> = {};
+      result.error.issues.forEach((issue) => {
+        const key = issue.path.join('.');
+        if (!errMap[key]) {
+          errMap[key] = issue.message;
+        }
+      });
+      setErrors(errMap);
+
+      const firstError = result.error.issues[0];
+      toast.error(firstError?.message || 'Please fix the errors in the form');
+      const path = firstError?.path[0];
+      if (path === 'title' || path === 'slug' || path === 'durationDays' || path === 'basePrice') {
+        setActiveTab('general');
+      } else if (path === 'itinerary') {
+        setActiveTab('itinerary');
+      } else if (path === 'destinationIds' || path === 'destinationId') {
+        setActiveTab('destinations');
+      }
       return;
     }
 
+    setErrors({});
+
     const payload: CreateTourInput = {
-      title: formData.title.trim(),
-      slug: formData.slug?.trim() || undefined,
-      tourType: formData.tourType,
-      description: formData.description || formData.overview,
-      durationDays: Number(formData.durationDays),
-      durationNights: Number(formData.durationNights),
-      basePrice: formData.basePrice ? Number(formData.basePrice) : Number(formData.priceUSD),
-      status: formData.isPublished ? 'PUBLISHED' : 'DRAFT',
-      isFeatured: formData.isFeatured || formData.featured,
-      destinationId: formData.destinationId,
-      destinationIds: formData.destinationIds,
-      itinerary: formData.itinerary,
-      inclusions: formData.inclusions || formData.included,
-      exclusions: formData.exclusions || formData.excluded,
+      title: result.data.title,
+      slug: result.data.slug,
+      tourType: result.data.tourType,
+      description: result.data.description,
+      durationDays: result.data.durationDays,
+      durationNights: result.data.durationNights,
+      basePrice: result.data.basePrice,
+      status: result.data.status,
+      isFeatured: result.data.isFeatured,
+      destinationId: result.data.destinationId ?? undefined,
+      destinationIds: result.data.destinationIds,
+      itinerary: result.data.itinerary,
+      inclusions: result.data.inclusions,
+      exclusions: result.data.exclusions,
       coverImage: coverImageFile || undefined,
       galleryImages: galleryFiles.length > 0 ? galleryFiles : undefined,
       images: formData.galleryImages,
@@ -267,7 +313,7 @@ const AdminTourEditorForm: React.FC<AdminTourEditorFormProps> = ({
       {/* Active Tab Panel */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xs">
         {activeTab === 'general' && (
-          <GeneralPricingForm formData={formData} onChange={handleUpdate} />
+          <GeneralPricingForm formData={formData} onChange={handleUpdate} errors={errors} />
         )}
         {activeTab === 'itinerary' && (
           <ItineraryBuilder formData={formData} onChange={handleUpdate} />
