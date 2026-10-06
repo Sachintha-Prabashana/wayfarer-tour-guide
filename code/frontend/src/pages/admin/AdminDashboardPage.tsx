@@ -1,259 +1,332 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/Button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import {
+  DollarSign,
+  CalendarCheck,
+  Car,
+  Star,
+  Plus,
+  ArrowUpRight,
+  ArrowDownRight,
+  Clock,
+  MessageSquareQuote,
+  Sparkles,
+  Compass,
+  ArrowRight,
+  Loader2,
+} from 'lucide-react';
+import { useCurrentMonthDashboardQuery } from '@/hooks/queries/useAnalyticsQuery';
+import { DailyRevenueChart } from '@/components/admin/dashboard/DailyRevenueChart';
 import { ADMIN_ROUTES } from '@/routes/routePaths';
 import { useCurrency } from '@/hooks/useCurrency';
-import {
-  Car,
-  ArrowRight,
-  Sparkles,
-  CalendarCheck,
-  MapPin,
-  TrendingUp,
-  CheckCircle2,
-} from 'lucide-react';
 
 export const AdminDashboardPage: React.FC = () => {
   const { formatPrice } = useCurrency();
+  const { data, isLoading, isError } = useCurrentMonthDashboardQuery();
 
-  // Sample placeholder summary data until unified dashboard endpoint is implemented
-  const sampleMetrics = [
-    {
-      title: 'Total Inquiries',
-      value: '24',
-      change: '+12% this week',
-      icon: CalendarCheck,
-      color: 'text-[#8069BF]',
-      bgColor: 'bg-[#8069BF]/10',
-    },
-    {
-      title: 'Active Chauffeured Fleet',
-      value: '8 / 12',
-      change: '4 Available in Colombo',
-      icon: Car,
-      color: 'text-[#C9A74D]',
-      bgColor: 'bg-[#C9A74D]/10',
-    },
-    {
-      title: 'Curated Destinations',
-      value: '18',
-      change: 'Heritage & Coast Active',
-      icon: MapPin,
-      color: 'text-emerald-600',
-      bgColor: 'bg-emerald-500/10',
-    },
-    {
-      title: 'Estimated Pipeline',
-      value: formatPrice(18500),
-      change: 'Bespoke Private Itineraries',
-      icon: TrendingUp,
-      color: 'text-[#8069BF]',
-      bgColor: 'bg-[#8069BF]/10',
-    },
-  ];
+  if (isLoading) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3">
+        <Loader2 className="w-8 h-8 animate-spin text-[#8069bf]" />
+        <p className="text-xs font-semibold text-slate-500">
+          Aggregating live current-month operations & revenue data...
+        </p>
+      </div>
+    );
+  }
 
-  const sampleRecentInquiries = [
-    {
-      reference: 'BK-2026-001',
-      guest: 'Sarah Jenkins',
-      type: 'Custom Tour (10 Days)',
-      destinations: 'Sigiriya, Kandy, Ella, Yala, Galle',
-      vehicle: 'Luxury 4x4 SUV',
-      status: 'Inquiry Received',
-      date: 'Oct 12, 2026',
-    },
-    {
-      reference: 'BK-2026-002',
-      guest: 'Michael Vance',
-      type: 'Custom Tour (7 Days)',
-      destinations: 'Colombo, Bentota, Mirissa',
-      vehicle: 'High-Roof Van',
-      status: 'Quotation Sent',
-      date: 'Nov 04, 2026',
-    },
-    {
-      reference: 'BK-2026-003',
-      guest: 'Elena Rostova',
-      type: 'Airport Transfer',
-      destinations: 'CMB Airport → Kandy Hotel',
-      vehicle: 'Executive Sedan',
-      status: 'Confirmed',
-      date: 'Oct 28, 2026',
-    },
-  ];
+  if (isError || !data) {
+    return (
+      <div className="p-8 text-center rounded-3xl bg-white border border-slate-200">
+        <p className="text-sm font-semibold text-rose-600">Failed to load current month analytics.</p>
+      </div>
+    );
+  }
+
+  const { kpis, dailyRevenueChart, bookingStatusDistribution, topTours, recentActivity } = data;
 
   return (
     <div className="space-y-6">
-      {/* Welcome Operations Banner */}
-      <div className="relative overflow-hidden p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-[#1F1B26] via-[#2A2336] to-[#1F1B26] text-white border border-[#7C7296]/30 shadow-xl">
-        <div className="relative z-10 space-y-2 max-w-2xl">
+      {/* 1. Header Banner & Current Month Identifier */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-7 rounded-3xl bg-gradient-to-r from-[#1F1B26] via-[#2D2638] to-[#1F1B26] text-white border border-[#7C7296]/30 shadow-xl">
+        <div className="space-y-1">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#8069BF]/30 border border-[#8069BF]/50 text-[#C9A74D] text-xs font-bold">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Wayfarer Operations HQ</span>
+            <Compass className="w-3.5 h-3.5" />
+            <span>Executive Command Center · {kpis.monthName}</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Welcome to Wayfarer Operations Desk
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-300 font-light">
-            Monitor real-time guest inquiries, dispatch private fleet vehicles, assign certified
-            tourist chauffeurs, and track Sri Lanka itineraries.
+          <h1 className="text-2xl sm:text-3xl font-black font-outfit tracking-tight text-white">
+            Operations & Revenue Overview
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-300">
+            Real-time Month-to-Date (MTD) performance telemetry, chauffeur assignments, and guest feedback.
           </p>
-          <div className="pt-2 flex flex-wrap gap-3">
-            <Link to={ADMIN_ROUTES.BOOKINGS}>
-              <Button className="bg-[#8069BF] hover:bg-[#6752A5] text-white rounded-xl text-xs font-bold shadow-md shadow-[#8069BF]/30">
-                <span>Manage Live Bookings</span>
-                <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
-              </Button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            to={ADMIN_ROUTES.TOUR_CREATE}
+            className="px-4 py-2.5 rounded-xl bg-[#8069bf] text-white hover:bg-[#6752A5] text-xs font-bold transition flex items-center gap-1.5 shadow-xs"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Create Tour</span>
+          </Link>
+          <Link
+            to={ADMIN_ROUTES.BOOKINGS}
+            className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition flex items-center gap-1.5 border border-white/20"
+          >
+            <CalendarCheck className="w-4 h-4" />
+            <span>All Bookings</span>
+          </Link>
+        </div>
+      </div>
+
+      {/* 2. Action Required Badges (Pending Quotes & Moderation) */}
+      {(kpis.pendingQuotesCount > 0 || kpis.pendingReviewsCount > 0) && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {kpis.pendingQuotesCount > 0 && (
+            <Link
+              to={ADMIN_ROUTES.BOOKINGS}
+              className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between hover:bg-amber-100/70 transition group"
+            >
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-xl bg-amber-500 text-white font-bold">
+                  <Clock className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-xs sm:text-sm text-amber-900">
+                    {kpis.pendingQuotesCount} Inquiries Awaiting Quotation
+                  </h4>
+                  <p className="text-[11px] text-amber-700">Review itineraries and assign chauffeurs</p>
+                </div>
+              </div>
+              <ArrowRight className="w-4 h-4 text-amber-700 group-hover:translate-x-1 transition-transform" />
             </Link>
-            <Link to={ADMIN_ROUTES.FLEET}>
-              <Button
-                variant="outline"
-                className="text-white border-white/20 hover:bg-white/10 rounded-xl text-xs font-semibold"
-              >
-                <Car className="w-3.5 h-3.5 mr-1.5 text-[#C9A74D]" />
-                <span>View Fleet Status</span>
-              </Button>
+          )}
+
+          {kpis.pendingReviewsCount > 0 && (
+            <Link
+              to={ADMIN_ROUTES.REVIEWS}
+              className="p-4 rounded-2xl bg-purple-50 border border-purple-200 flex items-center justify-between hover:bg-purple-100/70 transition group"
+            >
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-xl bg-[#8069bf] text-white font-bold">
+                  <MessageSquareQuote className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-xs sm:text-sm text-purple-900">
+                    {kpis.pendingReviewsCount} Guest Reviews Pending Audit
+                  </h4>
+                  <p className="text-[11px] text-purple-700">Verify bookings and approve live publication</p>
+                </div>
+              </div>
+              <ArrowRight className="w-4 h-4 text-purple-700 group-hover:translate-x-1 transition-transform" />
             </Link>
+          )}
+        </div>
+      )}
+
+      {/* 3. Four Primary KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Card 1: Total Revenue MTD */}
+        <div className="p-5 sm:p-6 rounded-3xl bg-white border border-[#ece6d9] shadow-xs space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              {kpis.monthName} Revenue
+            </span>
+            <div className="p-2 rounded-xl bg-[#8069bf]/10 text-[#8069bf]">
+              <DollarSign className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="text-2xl sm:text-3xl font-extrabold text-[#1F1B26]">
+            {formatPrice(kpis.totalRevenue.value)}
+          </div>
+          <div className="flex items-center gap-1.5 text-xs">
+            <span
+              className={`inline-flex items-center gap-0.5 font-bold px-2 py-0.5 rounded-md ${
+                kpis.totalRevenue.growthPercent >= 0
+                  ? 'bg-emerald-50 text-emerald-700'
+                  : 'bg-rose-50 text-rose-700'
+              }`}
+            >
+              {kpis.totalRevenue.growthPercent >= 0 ? (
+                <ArrowUpRight className="w-3 h-3" />
+              ) : (
+                <ArrowDownRight className="w-3 h-3" />
+              )}
+              {Math.abs(kpis.totalRevenue.growthPercent)}%
+            </span>
+            <span className="text-slate-400 text-[11px]">{kpis.totalRevenue.subLabel}</span>
           </div>
         </div>
 
-        {/* Ambient background glow */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#8069BF]/15 rounded-full blur-3xl pointer-events-none" />
-      </div>
-
-      {/* Notice Tag */}
-      <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-900 text-xs flex items-center justify-between">
-        <span className="font-medium">
-          ℹ️ <strong>Dashboard Overview Mode:</strong> Displaying sample operations data. Live metrics will sync with the upcoming unified analytics endpoint.
-        </span>
-        <Link
-          to={ADMIN_ROUTES.BOOKINGS}
-          className="font-bold text-[#8069BF] hover:underline shrink-0 ml-3"
-        >
-          Go to Live Bookings Table →
-        </Link>
-      </div>
-
-      {/* KPI Metrics Cards (Sample Data) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {sampleMetrics.map((m) => {
-          const Icon = m.icon;
-          return (
-            <Card
-              key={m.title}
-              className="border border-slate-200/80 bg-white rounded-2xl p-5 shadow-xs flex items-center justify-between"
-            >
-              <div className="space-y-1">
-                <p className="text-xs font-bold text-[#79767D] uppercase tracking-wider">
-                  {m.title}
-                </p>
-                <p className="text-2xl font-extrabold text-[#1F1B26]">{m.value}</p>
-                <p className="text-[11px] text-slate-500 font-medium">{m.change}</p>
-              </div>
-              <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${m.bgColor}`}>
-                <Icon className={`w-6 h-6 ${m.color}`} />
-              </div>
-            </Card>
-          );
-        })}
-      </div>
-
-      {/* Two Column Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Sample Recent Inquiries */}
-        <Card className="lg:col-span-2 border border-slate-200/80 bg-white shadow-xs rounded-3xl">
-          <CardHeader className="p-6 border-b border-slate-100 flex flex-row items-center justify-between">
-            <div className="space-y-0.5">
-              <CardTitle className="text-base font-extrabold text-[#1F1B26]">
-                Recent Inquiries Sample
-              </CardTitle>
-              <p className="text-xs text-[#79767D]">
-                Sample view of customer custom itinerary submissions
-              </p>
+        {/* Card 2: Confirmed Bookings MTD */}
+        <div className="p-5 sm:p-6 rounded-3xl bg-white border border-[#ece6d9] shadow-xs space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              Confirmed Journeys
+            </span>
+            <div className="p-2 rounded-xl bg-emerald-50 text-emerald-600">
+              <CalendarCheck className="w-4 h-4" />
             </div>
-            <Link to={ADMIN_ROUTES.BOOKINGS}>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-xs text-[#8069BF] hover:bg-[#8069BF]/10 font-bold"
-              >
-                Open Live Pipeline
-                <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
-              </Button>
-            </Link>
-          </CardHeader>
+          </div>
+          <div className="text-2xl sm:text-3xl font-extrabold text-[#1F1B26]">
+            {kpis.confirmedBookings.value} Trips
+          </div>
+          <div className="flex items-center gap-1.5 text-xs">
+            <span
+              className={`inline-flex items-center gap-0.5 font-bold px-2 py-0.5 rounded-md ${
+                kpis.confirmedBookings.growthPercent >= 0
+                  ? 'bg-emerald-50 text-emerald-700'
+                  : 'bg-rose-50 text-rose-700'
+              }`}
+            >
+              {kpis.confirmedBookings.growthPercent >= 0 ? (
+                <ArrowUpRight className="w-3 h-3" />
+              ) : (
+                <ArrowDownRight className="w-3 h-3" />
+              )}
+              {Math.abs(kpis.confirmedBookings.growthPercent)}%
+            </span>
+            <span className="text-slate-400 text-[11px]">{kpis.confirmedBookings.subLabel}</span>
+          </div>
+        </div>
 
-          <CardContent className="p-0 divide-y divide-slate-100">
-            {sampleRecentInquiries.map((b) => (
+        {/* Card 3: Fleet Utilization */}
+        <div className="p-5 sm:p-6 rounded-3xl bg-white border border-[#ece6d9] shadow-xs space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              Fleet Utilization
+            </span>
+            <div className="p-2 rounded-xl bg-amber-50 text-[#C9A74D]">
+              <Car className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="text-2xl sm:text-3xl font-extrabold text-[#1F1B26]">
+            {kpis.fleetUtilizationRate.value}%
+          </div>
+          <p className="text-[11px] text-slate-400 font-medium truncate">
+            {kpis.fleetUtilizationRate.subLabel}
+          </p>
+        </div>
+
+        {/* Card 4: Guest Rating */}
+        <div className="p-5 sm:p-6 rounded-3xl bg-white border border-[#ece6d9] shadow-xs space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              Quality Index
+            </span>
+            <div className="p-2 rounded-xl bg-[#C9A74D]/10 text-[#C9A74D]">
+              <Star className="w-4 h-4 fill-[#C9A74D]" />
+            </div>
+          </div>
+          <div className="text-2xl sm:text-3xl font-extrabold text-[#1F1B26] flex items-center gap-1.5">
+            <span>{kpis.averageReviewScore.value.toFixed(2)}</span>
+            <Star className="w-5 h-5 text-[#C9A74D] fill-[#C9A74D]" />
+          </div>
+          <p className="text-[11px] text-slate-400 font-medium truncate">
+            {kpis.averageReviewScore.subLabel}
+          </p>
+        </div>
+      </div>
+
+      {/* 4. Chart & Status Breakdown Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2">
+          <DailyRevenueChart data={dailyRevenueChart} monthName={kpis.monthName} />
+        </div>
+
+        {/* Status Distribution */}
+        <div className="p-6 rounded-3xl bg-white border border-[#ece6d9] shadow-xs space-y-4">
+          <h3 className="text-base font-bold text-[#1F1B26]">Monthly Booking Distribution</h3>
+          <div className="space-y-3 pt-2">
+            {[
+              { label: 'Confirmed', count: bookingStatusDistribution.CONFIRMED, color: 'bg-emerald-500' },
+              { label: 'In Progress', count: bookingStatusDistribution.IN_PROGRESS, color: 'bg-[#8069bf]' },
+              { label: 'Completed', count: bookingStatusDistribution.COMPLETED, color: 'bg-blue-500' },
+              { label: 'New / Quoted', count: bookingStatusDistribution.NEW + bookingStatusDistribution.QUOTED, color: 'bg-amber-500' },
+              { label: 'Cancelled', count: bookingStatusDistribution.CANCELLED, color: 'bg-rose-400' },
+            ].map((item, idx) => (
+              <div key={idx} className="flex items-center justify-between text-xs">
+                <div className="flex items-center gap-2">
+                  <span className={`w-3 h-3 rounded-full ${item.color}`} />
+                  <span className="font-semibold text-slate-700">{item.label}</span>
+                </div>
+                <span className="font-bold text-[#1F1B26]">{item.count} Trips</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* 5. Bottom Two Columns: Top Tours & Real-Time Event Stream */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Top Tours */}
+        <div className="p-6 rounded-3xl bg-white border border-[#ece6d9] shadow-xs space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 className="text-base font-bold text-[#1F1B26]">Top Packages this Month</h3>
+            <Link to={ADMIN_ROUTES.TOURS} className="text-xs font-semibold text-[#8069bf] hover:underline">
+              View All Tours
+            </Link>
+          </div>
+
+          <div className="space-y-3">
+            {topTours.map((t, idx) => (
               <div
-                key={b.reference}
-                className="p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition"
+                key={t.id}
+                className="flex items-center justify-between p-3.5 rounded-2xl bg-[#faf8f5] border border-slate-100 text-xs"
               >
-                <div className="space-y-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-[#8069BF] bg-[#8069BF]/10 px-2 py-0.5 rounded">
-                      {b.reference}
-                    </span>
-                    <span className="font-bold text-xs text-[#1F1B26] truncate">{b.guest}</span>
-                  </div>
-                  <div className="text-xs text-slate-600 truncate max-w-md">{b.destinations}</div>
-                  <div className="text-[10px] text-slate-400 flex items-center gap-2">
-                    <span>📅 {b.date}</span>
-                    <span>•</span>
-                    <span>🚗 {b.vehicle}</span>
+                <div className="flex items-center gap-3">
+                  <span className="w-6 h-6 rounded-lg bg-[#8069bf]/15 text-[#6752A5] font-extrabold flex items-center justify-center text-xs">
+                    #{idx + 1}
+                  </span>
+                  <div>
+                    <h4 className="font-bold text-slate-800 line-clamp-1">{t.title}</h4>
+                    <span className="text-[11px] text-slate-400">{t.category || 'Curated'}</span>
                   </div>
                 </div>
 
-                <div className="flex flex-col items-end gap-1.5 shrink-0">
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-[#8069BF]/10 text-[#8069BF] border border-[#8069BF]/20 uppercase">
-                    {b.status}
+                <div className="text-right">
+                  <span className="font-extrabold text-slate-900 block">
+                    {formatPrice(t.totalRevenue)}
+                  </span>
+                  <span className="text-[10px] text-slate-400">{t.bookingsCount} bookings</span>
+                </div>
+              </div>
+            ))}
+
+            {topTours.length === 0 && (
+              <p className="text-xs text-slate-400 py-4 text-center">No bookings recorded this month.</p>
+            )}
+          </div>
+        </div>
+
+        {/* Real-time Activity Feed */}
+        <div className="p-6 rounded-3xl bg-white border border-[#ece6d9] shadow-xs space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 className="text-base font-bold text-[#1F1B26]">Recent Activity (This Month)</h3>
+            <span className="text-xs text-slate-400">Live Stream</span>
+          </div>
+
+          <div className="space-y-3">
+            {recentActivity.map((act) => (
+              <div key={act.id} className="flex items-start gap-3 p-3 rounded-2xl bg-[#faf8f5] text-xs">
+                <div className="p-2 rounded-xl bg-white border border-slate-200 mt-0.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[#8069bf]" />
+                </div>
+                <div className="flex-1">
+                  <h4 className="font-bold text-slate-800">{act.title}</h4>
+                  <p className="text-[11px] text-slate-500">{act.description}</p>
+                  <span className="text-[10px] text-slate-400">
+                    {new Date(act.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </span>
                 </div>
               </div>
             ))}
-          </CardContent>
-        </Card>
 
-        {/* Quick Operations Links */}
-        <div className="space-y-4">
-          <Card className="border border-slate-200/80 bg-white shadow-xs rounded-3xl p-6 space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#1F1B26] flex items-center gap-2 border-b border-slate-100 pb-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              <span>Operations Modules</span>
-            </h3>
-
-            <div className="space-y-2 text-xs">
-              <Link
-                to={ADMIN_ROUTES.BOOKINGS}
-                className="p-3 rounded-xl bg-slate-50 hover:bg-[#8069BF]/10 border border-slate-200/60 hover:border-[#8069BF]/30 transition flex items-center justify-between text-[#1F1B26] font-semibold"
-              >
-                <span>Bookings & Inquiries Pipeline</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#8069BF]" />
-              </Link>
-              <Link
-                to={ADMIN_ROUTES.FLEET}
-                className="p-3 rounded-xl bg-slate-50 hover:bg-[#8069BF]/10 border border-slate-200/60 hover:border-[#8069BF]/30 transition flex items-center justify-between text-[#1F1B26] font-semibold"
-              >
-                <span>Vehicle Fleet Catalog</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#8069BF]" />
-              </Link>
-              <Link
-                to={ADMIN_ROUTES.DRIVERS}
-                className="p-3 rounded-xl bg-slate-50 hover:bg-[#8069BF]/10 border border-slate-200/60 hover:border-[#8069BF]/30 transition flex items-center justify-between text-[#1F1B26] font-semibold"
-              >
-                <span>Tourist Chauffeur Drivers</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#8069BF]" />
-              </Link>
-              <Link
-                to={ADMIN_ROUTES.DESTINATIONS}
-                className="p-3 rounded-xl bg-slate-50 hover:bg-[#8069BF]/10 border border-slate-200/60 hover:border-[#8069BF]/30 transition flex items-center justify-between text-[#1F1B26] font-semibold"
-              >
-                <span>Destinations Management</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#8069BF]" />
-              </Link>
-            </div>
-          </Card>
+            {recentActivity.length === 0 && (
+              <p className="text-xs text-slate-400 py-4 text-center">No recent activity this month.</p>
+            )}
+          </div>
         </div>
       </div>
     </div>

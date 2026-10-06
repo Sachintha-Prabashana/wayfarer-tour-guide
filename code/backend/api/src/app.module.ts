@@ -17,6 +17,7 @@ import { VehiclesModule } from './modules/vehicles/vehicles.module.js';
 import { BookingsModule } from './modules/bookings/bookings.module.js';
 import { VehicleRequestsModule } from './modules/vehicle-requests/vehicle-requests.module.js';
 import { ReviewsModule } from './modules/reviews/reviews.module.js';
+import { AnalyticsModule } from './modules/analytics/analytics.module.js';
 import { HealthModule } from './health/health.module.js';
 
 // Guards
@@ -40,6 +41,7 @@ import { JwtAuthGuard, RolesGuard } from './common/guards/index.js';
     BookingsModule,
     VehicleRequestsModule,
     ReviewsModule,
+    AnalyticsModule,
 
     // Health
     HealthModule,

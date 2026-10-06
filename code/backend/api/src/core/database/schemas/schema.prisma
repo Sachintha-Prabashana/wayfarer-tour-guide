@@ -248,7 +248,7 @@ model Booking {
   user              User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   vehicleRequests   VehicleRequest[]
-  reviews           Review[]
+  review            Review?
 
   @@index([bookingReference])
   @@index([status])
