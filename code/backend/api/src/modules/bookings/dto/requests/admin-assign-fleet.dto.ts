@@ -13,4 +13,10 @@ export class AdminAssignFleetDto {
   @IsInt()
   @Min(1)
   assignedDriverId?: number | null;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  assignedGuideId?: number | null;
 }

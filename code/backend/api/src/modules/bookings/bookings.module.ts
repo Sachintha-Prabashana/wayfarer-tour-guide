@@ -6,9 +6,10 @@ import { ToursModule } from '../tours/tours.module.js';
 import { VehicleTypesModule } from '../vehicle-types/vehicle-types.module.js';
 import { VehiclesModule } from '../vehicles/vehicles.module.js';
 import { DriversModule } from '../drivers/drivers.module.js';
+import { GuidesModule } from '../guides/guides.module.js';
 
 @Module({
-  imports: [ToursModule, VehicleTypesModule, VehiclesModule, DriversModule],
+  imports: [ToursModule, VehicleTypesModule, VehiclesModule, DriversModule, GuidesModule],
   controllers: [BookingsController],
   providers: [BookingsService, BookingsRepository],
   exports: [BookingsService, BookingsRepository],

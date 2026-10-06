@@ -28,6 +28,7 @@ export interface CreateBookingData {
 export interface UpdateBookingData {
   assignedVehicleId?: number | null;
   assignedDriverId?: number | null;
+  assignedGuideId?: number | null;
   status?: BookingStatus;
   quotedAmount?: number | null;
   quoteNotes?: string | null;
@@ -83,6 +84,19 @@ export class BookingsRepository {
           id: true,
           name: true,
           phone: true,
+        },
+      },
+      assignedGuide: {
+        select: {
+          id: true,
+          name: true,
+          phone: true,
+          email: true,
+          sltdaLicenseNo: true,
+          guideType: true,
+          languages: true,
+          avatar: true,
+          rating: true,
         },
       },
       review: {
@@ -223,6 +237,36 @@ export class BookingsRepository {
     const count = await this.prisma.booking.count({
       where: {
         assignedVehicleId: vehicleId,
+        id: excludeBookingId ? { not: excludeBookingId } : undefined,
+        status: { in: [BookingStatus.CONFIRMED, BookingStatus.IN_PROGRESS] },
+        startDate: { lte: normalizedEnd },
+        OR: [
+          { endDate: { gte: normalizedStart } },
+          { endDate: null, startDate: { gte: normalizedStart } },
+        ],
+      },
+    });
+    return count > 0;
+  }
+
+  /**
+   * Check if a tour guide is busy with another confirmed/in-progress booking during the given range.
+   */
+  async isGuideDoubleBooked(
+    guideId: number,
+    start: Date,
+    end: Date,
+    excludeBookingId?: number,
+  ): Promise<boolean> {
+    const normalizedStart = new Date(start);
+    normalizedStart.setUTCHours(0, 0, 0, 0);
+
+    const normalizedEnd = new Date(end);
+    normalizedEnd.setUTCHours(23, 59, 59, 999);
+
+    const count = await this.prisma.booking.count({
+      where: {
+        assignedGuideId: guideId,
         id: excludeBookingId ? { not: excludeBookingId } : undefined,
         status: { in: [BookingStatus.CONFIRMED, BookingStatus.IN_PROGRESS] },
         startDate: { lte: normalizedEnd },

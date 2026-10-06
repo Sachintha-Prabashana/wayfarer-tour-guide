@@ -27,6 +27,18 @@ export class BookingAssignedDriverSummaryDto {
   phone: string;
 }
 
+export class BookingAssignedGuideSummaryDto {
+  id: number;
+  name: string;
+  phone: string;
+  email?: string | null;
+  sltdaLicenseNo?: string | null;
+  guideType?: string;
+  languages?: string[];
+  avatar?: string | null;
+  rating?: number;
+}
+
 export class BookingResponseDto {
   id: number;
   bookingReference: string;
@@ -39,6 +51,8 @@ export class BookingResponseDto {
   assignedVehicle?: BookingAssignedVehicleSummaryDto | null;
   assignedDriverId: number | null;
   assignedDriver?: BookingAssignedDriverSummaryDto | null;
+  assignedGuideId: number | null;
+  assignedGuide?: BookingAssignedGuideSummaryDto | null;
   userId: number | null;
 
   customerName: string;

@@ -12,6 +12,7 @@ import { VehicleTypesModule } from './modules/vehicle-types/vehicle-types.module
 import { ToursModule } from './modules/tours/tours.module.js';
 import { PartnersModule } from './modules/partners/partners.module.js';
 import { DriversModule } from './modules/drivers/drivers.module.js';
+import { GuidesModule } from './modules/guides/guides.module.js';
 import { VehiclesModule } from './modules/vehicles/vehicles.module.js';
 import { BookingsModule } from './modules/bookings/bookings.module.js';
 import { VehicleRequestsModule } from './modules/vehicle-requests/vehicle-requests.module.js';
@@ -33,6 +34,7 @@ import { JwtAuthGuard, RolesGuard } from './common/guards/index.js';
     ToursModule,
     PartnersModule,
     DriversModule,
+    GuidesModule,
     VehiclesModule,
     BookingsModule,
     VehicleRequestsModule,

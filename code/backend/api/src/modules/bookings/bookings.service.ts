@@ -12,6 +12,7 @@ import { ToursService } from '../tours/tours.service.js';
 import { VehicleTypesService } from '../vehicle-types/vehicle-types.service.js';
 import { VehiclesService } from '../vehicles/vehicles.service.js';
 import { DriversService } from '../drivers/drivers.service.js';
+import { GuidesService } from '../guides/guides.service.js';
 import { BookingStatus, BookingType } from '../../common/enums/index.js';
 import {
   CreateBookingDto,
@@ -38,6 +39,7 @@ export class BookingsService {
     private readonly vehicleTypesService: VehicleTypesService,
     private readonly vehiclesService: VehiclesService,
     private readonly driversService: DriversService,
+    private readonly guidesService: GuidesService,
   ) {}
 
   private mapToResponseDto(item: any): BookingResponseDto {
@@ -53,6 +55,8 @@ export class BookingsService {
       assignedVehicle: item.assignedVehicle,
       assignedDriverId: item.assignedDriverId,
       assignedDriver: item.assignedDriver,
+      assignedGuideId: item.assignedGuideId,
+      assignedGuide: item.assignedGuide,
       userId: item.userId,
       customerName: item.customerName,
       customerEmail: item.customerEmail,
@@ -436,13 +440,34 @@ export class BookingsService {
       }
     }
 
+    // Validate Guide Assignment
+    if (dto.assignedGuideId) {
+      const guide = await this.guidesService.findById(dto.assignedGuideId);
+      if (!guide.isActive) {
+        throw new BadRequestException(`Guide '${guide.name}' is inactive`);
+      }
+
+      const isGuideBusy = await this.bookingsRepository.isGuideDoubleBooked(
+        dto.assignedGuideId,
+        start,
+        end,
+        id,
+      );
+      if (isGuideBusy) {
+        throw new ConflictException(
+          `Guide '${guide.name}' is already assigned to another booking during this trip period`,
+        );
+      }
+    }
+
     const updated = await this.bookingsRepository.update(id, {
       assignedVehicleId: dto.assignedVehicleId,
       assignedDriverId: dto.assignedDriverId,
+      assignedGuideId: dto.assignedGuideId,
     });
 
     this.logger.log(
-      `Fleet assigned to ${booking.bookingReference}: Vehicle ${dto.assignedVehicleId}, Driver ${dto.assignedDriverId}`,
+      `Fleet & Guide assigned to ${booking.bookingReference}: Vehicle ${dto.assignedVehicleId}, Driver ${dto.assignedDriverId}, Guide ${dto.assignedGuideId}`,
     );
     return this.mapToDetailResponseDto(updated);
   }
