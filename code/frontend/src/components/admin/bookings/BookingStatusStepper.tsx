@@ -1,11 +1,9 @@
 import React from 'react';
 import {
   Sparkles,
-  PhoneCall,
   FileText,
   CheckCircle2,
-  Car,
-  UserCheck,
+  Clock,
   Award,
   XCircle,
 } from 'lucide-react';
@@ -27,31 +25,23 @@ interface StepDef {
 }
 
 const MAIN_STEPS: StepDef[] = [
-  { key: 'new', label: 'New Request', shortLabel: 'New', icon: Sparkles, stepIndex: 0 },
-  { key: 'contacted', label: 'Contacted', shortLabel: 'Contacted', icon: PhoneCall, stepIndex: 1 },
-  { key: 'quoted', label: 'Quoted', shortLabel: 'Quoted', icon: FileText, stepIndex: 2 },
+  { key: 'NEW', label: 'New Request', shortLabel: 'New', icon: Sparkles, stepIndex: 0 },
+  { key: 'QUOTED', label: 'Quoted', shortLabel: 'Quoted', icon: FileText, stepIndex: 1 },
   {
-    key: 'confirmed',
+    key: 'CONFIRMED',
     label: 'Confirmed',
     shortLabel: 'Confirmed',
     icon: CheckCircle2,
+    stepIndex: 2,
+  },
+  {
+    key: 'IN_PROGRESS',
+    label: 'In Progress / On Tour',
+    shortLabel: 'In Progress',
+    icon: Clock,
     stepIndex: 3,
   },
-  {
-    key: 'vehicle_assigned',
-    label: 'Vehicle Assigned',
-    shortLabel: 'Vehicle',
-    icon: Car,
-    stepIndex: 4,
-  },
-  {
-    key: 'driver_assigned',
-    label: 'Driver Assigned',
-    shortLabel: 'Driver',
-    icon: UserCheck,
-    stepIndex: 5,
-  },
-  { key: 'completed', label: 'Completed', shortLabel: 'Done', icon: Award, stepIndex: 6 },
+  { key: 'COMPLETED', label: 'Completed', shortLabel: 'Completed', icon: Award, stepIndex: 4 },
 ];
 
 export const BookingStatusStepper: React.FC<BookingStatusStepperProps> = ({
@@ -59,8 +49,9 @@ export const BookingStatusStepper: React.FC<BookingStatusStepperProps> = ({
   onSelectStatus,
   disabled = false,
 }) => {
-  const isCancelled = currentStatus === 'cancelled';
-  const currentStepObj = MAIN_STEPS.find((s) => s.key === currentStatus);
+  const normalized = (currentStatus || '').toUpperCase() as BookingStatus;
+  const isCancelled = normalized === 'CANCELLED';
+  const currentStepObj = MAIN_STEPS.find((s) => s.key === normalized);
   const currentStepIndex = currentStepObj ? currentStepObj.stepIndex : isCancelled ? -1 : 0;
 
   return (
@@ -71,7 +62,7 @@ export const BookingStatusStepper: React.FC<BookingStatusStepperProps> = ({
             Workflow Pipeline:
           </span>
           <span className="text-xs font-bold text-[#1F1B26] capitalize">
-            {currentStatus.replace('_', ' ')}
+            {normalized.replace('_', ' ').toLowerCase()}
           </span>
         </div>
 
@@ -79,7 +70,7 @@ export const BookingStatusStepper: React.FC<BookingStatusStepperProps> = ({
         <button
           type="button"
           disabled={disabled}
-          onClick={() => onSelectStatus(isCancelled ? 'new' : 'cancelled')}
+          onClick={() => onSelectStatus(isCancelled ? 'NEW' : 'CANCELLED')}
           className={cn(
             'px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer',
             isCancelled
@@ -94,7 +85,7 @@ export const BookingStatusStepper: React.FC<BookingStatusStepperProps> = ({
 
       {/* Horizontal step bar */}
       <div className="relative overflow-x-auto py-2">
-        <div className="flex items-center min-w-[580px] justify-between">
+        <div className="flex items-center min-w-[500px] justify-between">
           {MAIN_STEPS.map((step, idx) => {
             const Icon = step.icon;
             const isPassed = !isCancelled && currentStepIndex > idx;
@@ -127,7 +118,7 @@ export const BookingStatusStepper: React.FC<BookingStatusStepperProps> = ({
                   </div>
                   <span
                     className={cn(
-                      'text-[10px] font-semibold text-center whitespace-nowrap transition-colors max-w-[70px]',
+                      'text-[10px] font-semibold text-center whitespace-nowrap transition-colors max-w-[80px]',
                       isCurrent && 'text-[#8069BF] font-extrabold',
                       isPassed && 'text-emerald-700',
                       !isCurrent && !isPassed && 'text-slate-500 group-hover:text-[#8069BF]',
@@ -140,7 +131,7 @@ export const BookingStatusStepper: React.FC<BookingStatusStepperProps> = ({
                 {idx < MAIN_STEPS.length - 1 && (
                   <div
                     className={cn(
-                      'flex-1 h-0.5 mx-1.5 transition-colors',
+                      'flex-1 h-0.5 mx-2 transition-colors',
                       !isCancelled && currentStepIndex > idx ? 'bg-emerald-500' : 'bg-slate-200',
                     )}
                   />

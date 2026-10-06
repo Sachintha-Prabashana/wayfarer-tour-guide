@@ -1,8 +1,11 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import type { AxiosError } from 'axios';
 import { bookingService } from '@/services/bookingService';
+import type { ApiErrorResponse } from '@/types/types';
 import type {
   BookingQueryParams,
   CreateBookingPayload,
+  BookingDetailResponse,
   AdminQuotePayload,
   AdminAssignFleetPayload,
   AdminUpdateStatusPayload,
@@ -58,8 +61,9 @@ export const useQuoteBookingMutation = (onSuccessCallback?: () => void) => {
       toast.success(`Quote of $${data.quotedAmount} sent for booking ${data.bookingReference}!`);
       onSuccessCallback?.();
     },
-    onError: (err: any) => {
-      toast.error(err.response?.data?.message || 'Failed to submit booking quote');
+    onError: (error: AxiosError<ApiErrorResponse>) => {
+      const msg = error.response?.data?.message || 'Failed to submit booking quote';
+      toast.error(Array.isArray(msg) ? msg.join(', ') : msg);
     },
   });
 };
@@ -76,8 +80,9 @@ export const useConfirmBookingMutation = (onSuccessCallback?: () => void) => {
       toast.success(`Booking ${data.bookingReference} confirmed!`);
       onSuccessCallback?.();
     },
-    onError: (err: any) => {
-      toast.error(err.response?.data?.message || 'Failed to confirm booking');
+    onError: (error: AxiosError<ApiErrorResponse>) => {
+      const msg = error.response?.data?.message || 'Failed to confirm booking';
+      toast.error(Array.isArray(msg) ? msg.join(', ') : msg);
     },
   });
 };
@@ -95,8 +100,9 @@ export const useAssignFleetMutation = (onSuccessCallback?: () => void) => {
       toast.success(`Fleet assignments updated for ${data.bookingReference}!`);
       onSuccessCallback?.();
     },
-    onError: (err: any) => {
-      toast.error(err.response?.data?.message || 'Failed to assign vehicle or driver');
+    onError: (error: AxiosError<ApiErrorResponse>) => {
+      const msg = error.response?.data?.message || 'Failed to assign vehicle or driver';
+      toast.error(Array.isArray(msg) ? msg.join(', ') : msg);
     },
   });
 };
@@ -114,8 +120,9 @@ export const useUpdateBookingStatusMutation = (onSuccessCallback?: () => void) =
       toast.success(`Booking ${data.bookingReference} status updated to ${data.status}!`);
       onSuccessCallback?.();
     },
-    onError: (err: any) => {
-      toast.error(err.response?.data?.message || 'Failed to update booking status');
+    onError: (error: AxiosError<ApiErrorResponse>) => {
+      const msg = error.response?.data?.message || 'Failed to update booking status';
+      toast.error(Array.isArray(msg) ? msg.join(', ') : msg);
     },
   });
 };
@@ -128,7 +135,7 @@ export const useUpdateBookingStatusMutation = (onSuccessCallback?: () => void) =
  * Create a new booking inquiry mutation
  */
 export const useCreateBookingMutation = (
-  onSuccessCallback?: (data: any) => void,
+  onSuccessCallback?: (data: BookingDetailResponse) => void,
 ) => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -140,13 +147,9 @@ export const useCreateBookingMutation = (
       });
       onSuccessCallback?.(data);
     },
-    onError: (err: any) => {
-      const errMsg =
-        err.response?.data?.message ||
-        (Array.isArray(err.response?.data?.message)
-          ? err.response.data.message.join(', ')
-          : 'Failed to submit booking inquiry');
-      toast.error(errMsg);
+    onError: (error: AxiosError<ApiErrorResponse>) => {
+      const msg = error.response?.data?.message || 'Failed to submit booking inquiry';
+      toast.error(Array.isArray(msg) ? msg.join(', ') : msg);
     },
   });
 };
@@ -177,8 +180,9 @@ export const useGuestCancelMutation = (onSuccessCallback?: () => void) => {
       toast.success(`Booking ${data.bookingReference} has been cancelled.`);
       onSuccessCallback?.();
     },
-    onError: (err: any) => {
-      toast.error(err.response?.data?.message || 'Failed to cancel booking');
+    onError: (error: AxiosError<ApiErrorResponse>) => {
+      const msg = error.response?.data?.message || 'Failed to cancel booking';
+      toast.error(Array.isArray(msg) ? msg.join(', ') : msg);
     },
   });
 };

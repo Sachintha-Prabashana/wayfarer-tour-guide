@@ -1,11 +1,9 @@
 import React from 'react';
 import {
   Sparkles,
-  PhoneForwarded,
   FileText,
   CheckCircle2,
-  Car,
-  UserCheck,
+  Clock,
   CheckCheck,
   XCircle,
 } from 'lucide-react';
@@ -24,8 +22,10 @@ export const BookingStatusBadge: React.FC<BookingStatusBadgeProps> = ({
   className,
   showIcon = true,
 }) => {
-  switch (status) {
-    case 'new':
+  const normalized = (status || '').toUpperCase();
+
+  switch (normalized) {
+    case 'NEW':
       return (
         <Badge
           className={cn(
@@ -37,19 +37,7 @@ export const BookingStatusBadge: React.FC<BookingStatusBadgeProps> = ({
           <span>New Request</span>
         </Badge>
       );
-    case 'contacted':
-      return (
-        <Badge
-          className={cn(
-            'bg-sky-500/15 text-sky-700 border-sky-500/30 hover:bg-sky-500/20 font-semibold',
-            className,
-          )}
-        >
-          {showIcon && <PhoneForwarded className="w-3 h-3 text-sky-600" />}
-          <span>Contacted</span>
-        </Badge>
-      );
-    case 'quoted':
+    case 'QUOTED':
       return (
         <Badge
           className={cn(
@@ -61,7 +49,7 @@ export const BookingStatusBadge: React.FC<BookingStatusBadgeProps> = ({
           <span>Quoted</span>
         </Badge>
       );
-    case 'confirmed':
+    case 'CONFIRMED':
       return (
         <Badge
           className={cn(
@@ -73,7 +61,7 @@ export const BookingStatusBadge: React.FC<BookingStatusBadgeProps> = ({
           <span>Confirmed</span>
         </Badge>
       );
-    case 'vehicle_assigned':
+    case 'IN_PROGRESS':
       return (
         <Badge
           className={cn(
@@ -81,23 +69,11 @@ export const BookingStatusBadge: React.FC<BookingStatusBadgeProps> = ({
             className,
           )}
         >
-          {showIcon && <Car className="w-3 h-3 text-indigo-600" />}
-          <span>Vehicle Assigned</span>
+          {showIcon && <Clock className="w-3 h-3 text-indigo-600" />}
+          <span>In Progress</span>
         </Badge>
       );
-    case 'driver_assigned':
-      return (
-        <Badge
-          className={cn(
-            'bg-purple-600/15 text-purple-800 border-purple-600/30 hover:bg-purple-600/20 font-semibold',
-            className,
-          )}
-        >
-          {showIcon && <UserCheck className="w-3 h-3 text-purple-700" />}
-          <span>Driver Assigned</span>
-        </Badge>
-      );
-    case 'completed':
+    case 'COMPLETED':
       return (
         <Badge
           className={cn(
@@ -109,7 +85,7 @@ export const BookingStatusBadge: React.FC<BookingStatusBadgeProps> = ({
           <span>Completed</span>
         </Badge>
       );
-    case 'cancelled':
+    case 'CANCELLED':
       return (
         <Badge
           className={cn(
@@ -122,6 +98,7 @@ export const BookingStatusBadge: React.FC<BookingStatusBadgeProps> = ({
         </Badge>
       );
     default:
-      return <Badge>{status}</Badge>;
+      return <Badge className={className}>{status}</Badge>;
   }
 };
+

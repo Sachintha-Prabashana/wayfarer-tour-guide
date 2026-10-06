@@ -14,6 +14,7 @@ import type {
   BookingStatus,
   AssignedVehicle,
   ChauffeurDriver,
+  AssignedTourGuide,
   BookingResponse,
   ApiBookingStatus,
 } from '@/types/booking';
@@ -51,8 +52,10 @@ function mapResponseToBookingItem(b: BookingResponse): BookingItem {
     destinationsList: b.destinations || [],
     specialNotes: b.specialNotes || undefined,
     quotedPriceUSD: b.quotedAmount ? Number(b.quotedAmount) : 0,
+    quoteNotes: b.quoteNotes || undefined,
+    depositRequiredUSD: b.quotedAmount ? Math.round(Number(b.quotedAmount) * 0.3) : 0,
     depositPaidUSD: 0,
-    paymentStatus: b.quotedAmount ? 'deposit_paid' : 'pending',
+    paymentStatus: b.quotedAmount ? (b.status === 'CONFIRMED' || b.status === 'COMPLETED' ? 'deposit_paid' : 'pending') : 'pending',
     assignedVehicle: b.assignedVehicle
       ? {
           id: String(b.assignedVehicle.id),
@@ -75,6 +78,19 @@ function mapResponseToBookingItem(b: BookingResponse): BookingItem {
           avatar:
             'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=200&auto=format&fit=crop',
           status: 'available',
+        }
+      : null,
+    assignedGuide: b.assignedGuide
+      ? {
+          id: String(b.assignedGuide.id),
+          name: b.assignedGuide.name,
+          phone: b.assignedGuide.phone,
+          email: b.assignedGuide.email,
+          sltdaLicenseNo: b.assignedGuide.sltdaLicenseNo,
+          guideType: b.assignedGuide.guideType,
+          languages: b.assignedGuide.languages,
+          avatar: b.assignedGuide.avatar,
+          rating: b.assignedGuide.rating,
         }
       : null,
     activityLogs: [
@@ -132,17 +148,19 @@ export const AdminBookingsPage: React.FC = () => {
     });
   };
 
-  // Handle assignment
+  // Handle assignment (Vehicle + Driver + Tour Guide)
   const handleAssignVehicleDriver = (
     id: string | number,
     vehicle: AssignedVehicle | null,
     driver: ChauffeurDriver | null,
+    guide: AssignedTourGuide | null = null,
   ) => {
     assignFleetMutation.mutate({
       id: Number(id),
       payload: {
         assignedVehicleId: vehicle ? Number(vehicle.id) || null : null,
         assignedDriverId: driver ? Number(driver.id) || null : null,
+        assignedGuideId: guide ? Number(guide.id) || null : null,
       },
     });
   };
@@ -273,8 +291,8 @@ export const AdminBookingsPage: React.FC = () => {
           setBookingToAssign(null);
         }}
         booking={bookingToAssign}
-        onConfirmAssignment={(id, veh, drv) => {
-          handleAssignVehicleDriver(id, veh, drv);
+        onConfirmAssignment={(id, veh, drv, gui) => {
+          handleAssignVehicleDriver(id, veh, drv, gui);
         }}
       />
     </div>

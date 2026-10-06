@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink, Link } from 'react-router-dom';
+import { NavLink, Link, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   CalendarCheck,
@@ -9,9 +9,13 @@ import {
   Settings,
   Star,
   ExternalLink,
+  LogOut,
+  Loader2,
 } from 'lucide-react';
 import { ADMIN_ROUTES, PUBLIC_ROUTES } from '@/routes/routePaths';
 import { cn } from '@/utils/cn';
+import { useAuthStore } from '@/stores/authStore';
+import { useLogoutMutation } from '@/hooks/queries/useAuthQuery';
 
 interface AdminSidebarProps {
   unreadInquiriesCount?: number;
@@ -22,6 +26,16 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   unreadInquiriesCount = 2,
   onCloseMobile,
 }) => {
+  const navigate = useNavigate();
+  const user = useAuthStore((state) => state.user);
+  const logoutMutation = useLogoutMutation(() => {
+    navigate(PUBLIC_ROUTES.HOME);
+  });
+
+  const handleLogout = () => {
+    logoutMutation.mutate();
+  };
+
   const navItems = [
     {
       label: 'Dashboard',
@@ -61,6 +75,15 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       to: ADMIN_ROUTES.SETTINGS,
     },
   ];
+
+  const userInitials = user?.name
+    ? user.name
+        .split(' ')
+        .map((n) => n[0])
+        .slice(0, 2)
+        .join('')
+        .toUpperCase()
+    : 'OP';
 
   return (
     <aside className="w-64 h-screen bg-[#1F1B26] text-white flex flex-col shrink-0 border-r border-[#7C7296]/20">
@@ -132,17 +155,35 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
           <span className="text-[10px] text-slate-500">↗</span>
         </Link>
 
-        <div className="flex items-center gap-2.5 px-2 text-xs">
-          <div className="w-8 h-8 rounded-full bg-[#8069BF]/30 border border-[#8069BF]/50 flex items-center justify-center text-white font-bold text-xs">
-            OP
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="font-bold text-white text-xs truncate">Concierge Admin</div>
-            <div className="text-[10px] text-emerald-400 flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              SLTDA Operations Live
+        {/* User Card with Logout Button */}
+        <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/5 border border-white/10 text-xs">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#8069BF] to-[#6752A5] border border-[#8069BF]/50 flex items-center justify-center text-white font-bold text-xs shrink-0 shadow-xs">
+              {userInitials}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="font-bold text-white text-xs truncate">
+                {user?.name || 'Concierge Admin'}
+              </div>
+              <div className="text-[10px] text-slate-400 truncate">
+                {user?.role === 'ADMIN' ? 'Administrator' : user?.role || 'Staff'}
+              </div>
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={logoutMutation.isPending}
+            title="Sign Out of Operations Desk"
+            className="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+          >
+            {logoutMutation.isPending ? (
+              <Loader2 className="w-4 h-4 animate-spin text-rose-400" />
+            ) : (
+              <LogOut className="w-4 h-4" />
+            )}
+          </button>
         </div>
       </div>
     </aside>

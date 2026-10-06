@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { env } from '../config/env';
 import { TOKEN_KEYS } from '../config/constants';
+import { useAuthStore } from '../stores/authStore';
 
 // Base API URL
 const BASE_URL = env?.VITE_APP_API_BASE_URL || 'http://localhost:3000/api/v1';
@@ -96,8 +97,15 @@ api.interceptors.response.use(
       } catch (refreshError) {
         localStorage.removeItem(TOKEN_KEYS.ACCESS_TOKEN);
         localStorage.removeItem(TOKEN_KEYS.REFRESH_TOKEN);
+        useAuthStore.getState().logout();
         return Promise.reject(refreshError);
       }
+    }
+
+    if (error.response?.status === 401) {
+      localStorage.removeItem(TOKEN_KEYS.ACCESS_TOKEN);
+      localStorage.removeItem(TOKEN_KEYS.REFRESH_TOKEN);
+      useAuthStore.getState().logout();
     }
 
     return Promise.reject(error);

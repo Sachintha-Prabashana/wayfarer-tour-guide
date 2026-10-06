@@ -106,6 +106,18 @@ export interface BookingReviewSummary {
   createdAt: string;
 }
 
+export interface AssignedTourGuide {
+  id: string | number;
+  name: string;
+  phone: string;
+  email?: string | null;
+  sltdaLicenseNo?: string | null;
+  guideType?: string;
+  languages?: string[];
+  avatar?: string | null;
+  rating?: number;
+}
+
 export interface BookingResponse {
   id: number;
   bookingReference: string;
@@ -118,6 +130,8 @@ export interface BookingResponse {
   assignedVehicle?: BookingAssignedVehicleSummary | null;
   assignedDriverId: number | null;
   assignedDriver?: BookingAssignedDriverSummary | null;
+  assignedGuideId: number | null;
+  assignedGuide?: AssignedTourGuide | null;
   userId: number | null;
 
   customerName: string;
@@ -198,6 +212,7 @@ export interface AdminQuotePayload {
 export interface AdminAssignFleetPayload {
   assignedVehicleId?: number | null;
   assignedDriverId?: number | null;
+  assignedGuideId?: number | null;
 }
 
 export interface AdminUpdateStatusPayload {
@@ -240,12 +255,15 @@ export interface BookingItem {
 
   // Financials
   quotedPriceUSD: number;
+  quoteNotes?: string | null;
+  depositRequiredUSD?: number;
   depositPaidUSD?: number;
   paymentStatus?: 'pending' | 'deposit_paid' | 'fully_paid' | 'refunded';
 
   // Assignments
   assignedVehicle?: AssignedVehicle | null;
   assignedDriver?: ChauffeurDriver | null;
+  assignedGuide?: AssignedTourGuide | null;
 
   // History Log
   activityLogs?: BookingActivityLog[];

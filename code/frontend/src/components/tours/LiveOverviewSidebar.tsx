@@ -65,6 +65,22 @@ export const LiveOverviewSidebar: React.FC = () => {
               {adultsCount} {adultsCount === 1 ? 'Adult' : 'Adults'}, {childrenCount} Children
             </span>
           </div>
+
+          {/* Indicative Price Estimation Box */}
+          <div className="pt-2 border-t border-stone-200/60 flex justify-between items-baseline">
+            <div>
+              <span className="text-[10px] uppercase font-bold text-[#8069BF] block">
+                Indicative Estimate
+              </span>
+              <span className="text-[10px] text-slate-400">Private vehicle & chauffeur</span>
+            </div>
+            <div className="text-right">
+              <span className="text-sm font-extrabold text-[#1F1B26] block">
+                ${Math.max(1, days) * (selectedVehicle === 'van' ? 95 : selectedVehicle === 'suv' ? 115 : selectedVehicle === 'bus' ? 160 : 70)} USD
+              </span>
+              <span className="text-[9px] text-[#C9A74D] font-semibold">Subject to concierge review</span>
+            </div>
+          </div>
         </div>
 
         {/* Selected Stops */}

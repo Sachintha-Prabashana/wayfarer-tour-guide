@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -8,22 +8,21 @@ import {
   DialogFooter,
 } from '@/components/ui/Dialog';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
-import { Car, UserCheck, Check, Star, ShieldCheck, Loader2 } from 'lucide-react';
-import type { BookingItem, AssignedVehicle, ChauffeurDriver } from '@/types/booking';
+import { Car, UserCheck, Check, Star, ShieldCheck, Loader2, Compass, Phone } from 'lucide-react';
+import type { BookingItem, AssignedVehicle, ChauffeurDriver, AssignedTourGuide } from '@/types/booking';
 import { useVehiclesQuery } from '@/hooks/queries/useVehiclesQuery';
 import { useDriversQuery } from '@/hooks/queries/useDriversQuery';
-import { MOCK_CHAUFFEURS } from '@/data/mockDriversData';
-import { FLEET_DATA } from '@/data/fleetData';
+import { useGuidesQuery } from '@/hooks/queries/useGuidesQuery';
 
 interface AssignVehicleDriverModalProps {
   isOpen: boolean;
   onClose: () => void;
   booking: BookingItem | null;
   onConfirmAssignment: (
-    bookingId: string,
+    bookingId: string | number,
     vehicle: AssignedVehicle | null,
     driver: ChauffeurDriver | null,
+    guide: AssignedTourGuide | null,
   ) => void;
 }
 
@@ -31,9 +30,10 @@ const AssignVehicleDriverForm: React.FC<{
   booking: BookingItem;
   onClose: () => void;
   onConfirmAssignment: (
-    bookingId: string,
+    bookingId: string | number,
     vehicle: AssignedVehicle | null,
     driver: ChauffeurDriver | null,
+    guide: AssignedTourGuide | null,
   ) => void;
 }> = ({ booking, onClose, onConfirmAssignment }) => {
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>(
@@ -42,65 +42,60 @@ const AssignVehicleDriverForm: React.FC<{
   const [selectedDriverId, setSelectedDriverId] = useState<string>(
     String(booking.assignedDriver?.id || ''),
   );
+  const [selectedGuideId, setSelectedGuideId] = useState<string>(
+    String(booking.assignedGuide?.id || ''),
+  );
 
+  // Live database queries
   const { data: vehiclesData, isLoading: isLoadingVehicles } = useVehiclesQuery();
   const { data: driversData, isLoading: isLoadingDrivers } = useDriversQuery();
+  const { data: guidesData, isLoading: isLoadingGuides } = useGuidesQuery();
 
-  // Combine backend vehicles or fallback to FLEET_DATA
-  const availableVehicles: AssignedVehicle[] = useMemo(() => {
-    if (vehiclesData?.data && vehiclesData.data.length > 0) {
-      return vehiclesData.data.map((v) => ({
-        id: String(v.id),
-        name: v.modelName,
-        category: 'van',
-        regNumber: v.licensePlate,
-        model: v.vehicleType?.name || 'Private Transport',
-        capacityPax: `${v.capacity} Pax`,
-        image: v.images?.[0] || undefined,
-      }));
-    }
-    return FLEET_DATA.map((v) => ({
-      id: v.id,
-      name: v.name,
-      category: v.category,
-      regNumber:
-        v.id === 'toyota-kdh'
-          ? 'WP NC-4521'
-          : v.id === 'land-cruiser-prado'
-            ? 'WP CAG-8902'
-            : v.id === 'mercedes-e-class'
-              ? 'WP CBA-1109'
-              : 'WP NB-7734',
-      model: v.model,
-      capacityPax: v.capacityPax,
-      image: v.image,
-    }));
-  }, [vehiclesData]);
-
-  // Combine backend drivers or fallback to MOCK_CHAUFFEURS
-  const availableDrivers: ChauffeurDriver[] = useMemo(() => {
-    if (driversData?.data && driversData.data.length > 0) {
-      return driversData.data.map((d) => ({
-        id: String(d.id),
-        name: d.name,
-        phone: d.phone,
-        licenseNo: d.licenseNumber || 'SLTDA-CH-000',
-        experienceYears: 7,
-        languages: ['English', 'Sinhala'],
-        rating: 4.9,
-        avatar:
-          'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=200&auto=format&fit=crop',
-        status: d.isActive ? 'available' : 'off_duty',
-      }));
-    }
-    return MOCK_CHAUFFEURS;
-  }, [driversData]);
+  const vehicles = vehiclesData?.data || [];
+  const drivers = driversData?.data || [];
+  const guides = guidesData?.data || [];
 
   const handleSave = () => {
-    const chosenVehicle = availableVehicles.find((v) => String(v.id) === String(selectedVehicleId)) || null;
-    const chosenDriver = availableDrivers.find((d) => String(d.id) === String(selectedDriverId)) || null;
+    const rawVehicle = vehicles.find((v) => String(v.id) === String(selectedVehicleId));
+    const rawDriver = drivers.find((d) => String(d.id) === String(selectedDriverId));
+    const rawGuide = guides.find((g) => String(g.id) === String(selectedGuideId));
 
-    onConfirmAssignment(String(booking.id), chosenVehicle, chosenDriver);
+    const chosenVehicle: AssignedVehicle | null = rawVehicle
+      ? {
+          id: String(rawVehicle.id),
+          name: rawVehicle.modelName,
+          category: 'van',
+          regNumber: rawVehicle.licensePlate,
+          model: rawVehicle.vehicleType?.name || 'Chauffeured Vehicle',
+          capacityPax: `${rawVehicle.capacity} Pax`,
+          image: rawVehicle.images?.[0] || undefined,
+        }
+      : null;
+
+    const chosenDriver: ChauffeurDriver | null = rawDriver
+      ? {
+          id: String(rawDriver.id),
+          name: rawDriver.name,
+          phone: rawDriver.phone,
+          licenseNo: rawDriver.licenseNumber || 'Licensed Driver',
+        }
+      : null;
+
+    const chosenGuide: AssignedTourGuide | null = rawGuide
+      ? {
+          id: String(rawGuide.id),
+          name: rawGuide.name,
+          phone: rawGuide.phone,
+          email: rawGuide.email,
+          sltdaLicenseNo: rawGuide.sltdaLicenseNo,
+          guideType: rawGuide.guideType,
+          languages: rawGuide.languages,
+          avatar: rawGuide.avatar,
+          rating: rawGuide.rating,
+        }
+      : null;
+
+    onConfirmAssignment(booking.id, chosenVehicle, chosenDriver, chosenGuide);
     onClose();
   };
 
@@ -112,10 +107,9 @@ const AssignVehicleDriverForm: React.FC<{
             <Car className="w-5 h-5" />
           </div>
           <div>
-            <DialogTitle>Vehicle & Chauffeur Assignment</DialogTitle>
+            <DialogTitle>Vehicle, Chauffeur & Tour Guide Assignment</DialogTitle>
             <DialogDescription>
-              Assign operational resources for Booking #{booking.referenceId} (
-              {booking.customerName})
+              Assign operational resources for Booking #{booking.referenceId} ({booking.customerName})
             </DialogDescription>
           </div>
         </div>
@@ -127,13 +121,16 @@ const AssignVehicleDriverForm: React.FC<{
           <div className="flex items-center justify-between">
             <label className="text-xs font-bold text-[#1F1B26] uppercase tracking-wider flex items-center gap-1.5">
               <Car className="w-4 h-4 text-[#8069BF]" />
-              <span>1. Select Private Fleet Vehicle</span>
+              <span>1. Select Fleet Vehicle</span>
             </label>
-            {booking.requestedVehicleType && (
-              <span className="text-[11px] text-[#7C7296]">
-                Guest requested:{' '}
-                <strong className="text-[#8069BF]">{booking.requestedVehicleType}</strong>
-              </span>
+            {selectedVehicleId && (
+              <button
+                type="button"
+                onClick={() => setSelectedVehicleId('')}
+                className="text-[11px] text-rose-600 hover:underline font-semibold"
+              >
+                Clear selection
+              </button>
             )}
           </div>
 
@@ -142,45 +139,47 @@ const AssignVehicleDriverForm: React.FC<{
               <Loader2 className="w-4 h-4 animate-spin text-[#8069BF]" />
               <span>Loading fleet vehicles...</span>
             </div>
+          ) : vehicles.length === 0 ? (
+            <div className="p-4 rounded-xl border border-dashed text-center text-xs text-slate-400">
+              No active fleet vehicles registered in database.
+            </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {availableVehicles.map((vehicle) => {
-                const isSelected = String(selectedVehicleId) === String(vehicle.id);
+              {vehicles.map((v) => {
+                const isSelected = String(selectedVehicleId) === String(v.id);
                 return (
                   <div
-                    key={vehicle.id}
-                    onClick={() => setSelectedVehicleId(isSelected ? '' : String(vehicle.id))}
-                    className={`p-3 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
+                    key={v.id}
+                    onClick={() => setSelectedVehicleId(String(v.id))}
+                    className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-center gap-3 relative ${
                       isSelected
-                        ? 'border-[#8069BF] bg-[#8069BF]/10 ring-2 ring-[#8069BF]/20 shadow-xs'
+                        ? 'border-[#8069BF] bg-[#8069BF]/5 ring-2 ring-[#8069BF]/20 shadow-xs'
                         : 'border-slate-200/80 bg-white hover:border-slate-300'
                     }`}
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="font-bold text-xs text-[#1F1B26]">{vehicle.name}</div>
-                        <div className="text-[11px] text-[#79767D]">{vehicle.model}</div>
-                      </div>
-                      {isSelected ? (
-                        <div className="w-5 h-5 rounded-full bg-[#8069BF] text-white flex items-center justify-center shrink-0">
-                          <Check className="w-3.5 h-3.5" />
-                        </div>
+                    <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center overflow-hidden shrink-0 border border-slate-200/60">
+                      {v.images?.[0] ? (
+                        <img src={v.images[0]} alt={v.modelName} className="w-full h-full object-cover" />
                       ) : (
-                        <Badge variant="secondary" className="text-[10px] py-0 px-2">
-                          {vehicle.capacityPax}
-                        </Badge>
+                        <Car className="w-5 h-5 text-slate-400" />
                       )}
                     </div>
 
-                    <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                      <span className="font-mono text-slate-600 font-semibold bg-slate-100 px-2 py-0.5 rounded">
-                        {vehicle.regNumber}
-                      </span>
-                      <span className="text-emerald-600 font-semibold flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                        Ready
-                      </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="font-bold text-xs text-[#1F1B26] truncate">{v.modelName}</div>
+                      <div className="text-[11px] font-mono font-bold text-[#8069BF]">{v.licensePlate}</div>
+                      <div className="text-[10px] text-slate-500 flex items-center gap-1.5">
+                        <span>{v.capacity} Pax</span>
+                        <span>•</span>
+                        <span className="capitalize">{v.source}</span>
+                      </div>
                     </div>
+
+                    {isSelected && (
+                      <div className="w-5 h-5 rounded-full bg-[#8069BF] text-white flex items-center justify-center shrink-0 shadow-xs">
+                        <Check className="w-3 h-3 stroke-[3]" />
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -188,65 +187,145 @@ const AssignVehicleDriverForm: React.FC<{
           )}
         </div>
 
-        {/* Section 2: Choose Chauffeur Guide */}
+        {/* Section 2: Choose Chauffeur / Driver */}
         <div className="space-y-3">
-          <label className="text-xs font-bold text-[#1F1B26] uppercase tracking-wider flex items-center gap-1.5">
-            <UserCheck className="w-4 h-4 text-[#8069BF]" />
-            <span>2. Select SLTDA Licensed Chauffeur Guide</span>
-          </label>
+          <div className="flex items-center justify-between">
+            <label className="text-xs font-bold text-[#1F1B26] uppercase tracking-wider flex items-center gap-1.5">
+              <UserCheck className="w-4 h-4 text-[#8069BF]" />
+              <span>2. Select Vehicle Driver / Chauffeur</span>
+            </label>
+            {selectedDriverId && (
+              <button
+                type="button"
+                onClick={() => setSelectedDriverId('')}
+                className="text-[11px] text-rose-600 hover:underline font-semibold"
+              >
+                Clear selection
+              </button>
+            )}
+          </div>
 
           {isLoadingDrivers ? (
             <div className="py-4 flex items-center justify-center gap-2 text-xs text-slate-500">
               <Loader2 className="w-4 h-4 animate-spin text-[#8069BF]" />
-              <span>Loading chauffeurs...</span>
+              <span>Loading drivers...</span>
+            </div>
+          ) : drivers.length === 0 ? (
+            <div className="p-4 rounded-xl border border-dashed text-center text-xs text-slate-400">
+              No registered drivers found in database.
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {availableDrivers.map((driver) => {
-                const isSelected = String(selectedDriverId) === String(driver.id);
+              {drivers.map((d) => {
+                const isSelected = String(selectedDriverId) === String(d.id);
                 return (
                   <div
-                    key={driver.id}
-                    onClick={() => setSelectedDriverId(isSelected ? '' : String(driver.id))}
-                    className={`p-3 rounded-xl border transition-all cursor-pointer flex gap-3 ${
+                    key={d.id}
+                    onClick={() => setSelectedDriverId(String(d.id))}
+                    className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-center gap-3 relative ${
                       isSelected
-                        ? 'border-[#8069BF] bg-[#8069BF]/10 ring-2 ring-[#8069BF]/20 shadow-xs'
+                        ? 'border-[#8069BF] bg-[#8069BF]/5 ring-2 ring-[#8069BF]/20 shadow-xs'
                         : 'border-slate-200/80 bg-white hover:border-slate-300'
                     }`}
                   >
-                    <img
-                      src={driver.avatar}
-                      alt={driver.name}
-                      className="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0"
-                    />
-                    <div className="flex-1 min-w-0 space-y-1">
-                      <div className="flex items-center justify-between">
-                        <h4 className="text-xs font-bold text-[#1F1B26] truncate">{driver.name}</h4>
-                        {isSelected && (
-                          <div className="w-4 h-4 rounded-full bg-[#8069BF] text-white flex items-center justify-center shrink-0">
-                            <Check className="w-3 h-3" />
-                          </div>
-                        )}
-                      </div>
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#8069BF]/20 to-[#6752A5]/20 flex items-center justify-center text-[#8069BF] font-extrabold text-sm shrink-0 border border-[#8069BF]/30">
+                      {d.name.charAt(0)}
+                    </div>
 
-                      <div className="flex items-center gap-2 text-[10px] text-slate-500">
-                        <span className="flex items-center gap-0.5 text-amber-600 font-bold">
-                          <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
-                          {driver.rating}
+                    <div className="min-w-0 flex-1">
+                      <div className="font-bold text-xs text-[#1F1B26] truncate">{d.name}</div>
+                      <div className="text-[11px] text-slate-600 font-medium flex items-center gap-1">
+                        <Phone className="w-3 h-3 text-[#8069BF]" />
+                        <span>{d.phone}</span>
+                      </div>
+                      {d.licenseNumber && (
+                        <div className="text-[10px] text-slate-400 font-mono">Lic: {d.licenseNumber}</div>
+                      )}
+                    </div>
+
+                    {isSelected && (
+                      <div className="w-5 h-5 rounded-full bg-[#8069BF] text-white flex items-center justify-center shrink-0 shadow-xs">
+                        <Check className="w-3 h-3 stroke-[3]" />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Section 3: Choose SLTDA Tour Guide (Optional) */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <label className="text-xs font-bold text-[#1F1B26] uppercase tracking-wider flex items-center gap-1.5">
+              <Compass className="w-4 h-4 text-emerald-600" />
+              <span>3. Select SLTDA Licensed Tour Guide (Optional)</span>
+            </label>
+            {selectedGuideId && (
+              <button
+                type="button"
+                onClick={() => setSelectedGuideId('')}
+                className="text-[11px] text-rose-600 hover:underline font-semibold"
+              >
+                Clear selection
+              </button>
+            )}
+          </div>
+
+          {isLoadingGuides ? (
+            <div className="py-4 flex items-center justify-center gap-2 text-xs text-slate-500">
+              <Loader2 className="w-4 h-4 animate-spin text-emerald-600" />
+              <span>Loading licensed tour guides...</span>
+            </div>
+          ) : guides.length === 0 ? (
+            <div className="p-4 rounded-xl border border-dashed text-center text-xs text-slate-400">
+              No tour guides registered yet. You can add them in the Guides Operations Desk.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {guides.map((g) => {
+                const isSelected = String(selectedGuideId) === String(g.id);
+                return (
+                  <div
+                    key={g.id}
+                    onClick={() => setSelectedGuideId(String(g.id))}
+                    className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-center gap-3 relative ${
+                      isSelected
+                        ? 'border-emerald-600 bg-emerald-50 ring-2 ring-emerald-600/20 shadow-xs'
+                        : 'border-slate-200/80 bg-white hover:border-slate-300'
+                    }`}
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center overflow-hidden shrink-0 border border-emerald-200">
+                      {g.avatar ? (
+                        <img src={g.avatar} alt={g.name} className="w-full h-full object-cover" />
+                      ) : (
+                        <Compass className="w-5 h-5 text-emerald-700" />
+                      )}
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-bold text-xs text-[#1F1B26] truncate">{g.name}</span>
+                        <span className="text-[10px] text-amber-500 flex items-center font-bold">
+                          <Star className="w-3 h-3 fill-amber-400 text-amber-400 inline mr-0.5" />
+                          {g.rating}
                         </span>
-                        <span>•</span>
-                        <span>{driver.experienceYears} yrs exp</span>
                       </div>
-
-                      <div className="text-[10px] text-[#7C7296] truncate">
-                        🗣️ {driver.languages?.join(', ')}
+                      <div className="text-[10px] text-emerald-700 font-semibold flex items-center gap-1">
+                        <ShieldCheck className="w-3 h-3" />
+                        <span>{g.sltdaLicenseNo || 'SLTDA Licensed'}</span>
                       </div>
-
-                      <div className="flex items-center gap-1 text-[10px] text-slate-400">
-                        <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                        <span className="font-mono">{driver.licenseNo}</span>
+                      <div className="text-[10px] text-slate-500 truncate">
+                        🗣️ {g.languages?.slice(0, 3).join(', ') || 'English'}
                       </div>
                     </div>
+
+                    {isSelected && (
+                      <div className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                        <Check className="w-3 h-3 stroke-[3]" />
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -255,13 +334,28 @@ const AssignVehicleDriverForm: React.FC<{
         </div>
       </div>
 
-      <DialogFooter className="gap-2 sm:gap-0">
-        <Button variant="outline" onClick={onClose}>
-          Cancel
-        </Button>
-        <Button onClick={handleSave} className="bg-[#8069BF] hover:bg-[#6752A5] text-white">
-          Confirm & Save Assignments
-        </Button>
+      <DialogFooter className="border-t pt-3 flex items-center justify-between sm:justify-between">
+        <div className="text-xs text-slate-500">
+          {(selectedVehicleId || selectedDriverId || selectedGuideId) ? (
+            <span className="text-emerald-600 font-semibold">
+              ✓ Resources ready to be assigned
+            </span>
+          ) : (
+            <span>No resources selected</span>
+          )}
+        </div>
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="sm" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            size="sm"
+            onClick={handleSave}
+            className="bg-[#8069BF] hover:bg-[#6752A5] text-white font-bold"
+          >
+            Confirm Assignment
+          </Button>
+        </div>
       </DialogFooter>
     </DialogContent>
   );
@@ -273,12 +367,12 @@ export const AssignVehicleDriverModal: React.FC<AssignVehicleDriverModalProps> =
   booking,
   onConfirmAssignment,
 }) => {
-  if (!booking) return null;
+  if (!isOpen || !booking) return null;
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <AssignVehicleDriverForm
-        key={booking.id}
+        key={`${booking.id}-${booking.assignedVehicle?.id || ''}-${booking.assignedDriver?.id || ''}-${booking.assignedGuide?.id || ''}`}
         booking={booking}
         onClose={onClose}
         onConfirmAssignment={onConfirmAssignment}

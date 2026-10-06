@@ -312,6 +312,7 @@ export class BookingsRepository {
       data: {
         ...(data.assignedVehicleId !== undefined && { assignedVehicleId: data.assignedVehicleId }),
         ...(data.assignedDriverId !== undefined && { assignedDriverId: data.assignedDriverId }),
+        ...(data.assignedGuideId !== undefined && { assignedGuideId: data.assignedGuideId }),
         ...(data.status && { status: data.status }),
         ...(data.quotedAmount !== undefined && { quotedAmount: data.quotedAmount }),
         ...(data.quoteNotes !== undefined && { quoteNotes: data.quoteNotes }),

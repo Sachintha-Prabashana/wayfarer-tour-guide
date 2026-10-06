@@ -12,15 +12,16 @@ export const BookingsMetricsCards: React.FC<BookingsMetricsCardsProps> = ({ book
   const { formatPrice } = useCurrency();
 
   const totalCount = bookings.length;
-  const newAndContacted = bookings.filter(
-    (b) => b.status === 'new' || b.status === 'contacted',
-  ).length;
-  const confirmedAndOperating = bookings.filter(
-    (b) =>
-      b.status === 'confirmed' || b.status === 'vehicle_assigned' || b.status === 'driver_assigned',
-  ).length;
+  const newAndQuoted = bookings.filter((b) => {
+    const s = (b.status || '').toUpperCase();
+    return s === 'NEW' || s === 'QUOTED';
+  }).length;
+  const confirmedAndOperating = bookings.filter((b) => {
+    const s = (b.status || '').toUpperCase();
+    return s === 'CONFIRMED' || s === 'IN_PROGRESS';
+  }).length;
   const totalPipelineUSD = bookings
-    .filter((b) => b.status !== 'cancelled')
+    .filter((b) => (b.status || '').toUpperCase() !== 'CANCELLED')
     .reduce((acc, curr) => acc + (curr.quotedPriceUSD || 0), 0);
 
   const metrics = [
@@ -33,8 +34,8 @@ export const BookingsMetricsCards: React.FC<BookingsMetricsCardsProps> = ({ book
     },
     {
       title: 'Needs Immediate Action',
-      value: newAndContacted,
-      subtext: 'New / Contacted leads',
+      value: newAndQuoted,
+      subtext: 'New / Quoted inquiries',
       icon: Clock,
       iconBg: 'bg-amber-500/15 text-amber-600',
     },

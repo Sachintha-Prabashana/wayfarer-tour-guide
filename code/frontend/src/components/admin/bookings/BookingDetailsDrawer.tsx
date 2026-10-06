@@ -5,8 +5,9 @@ import { Button } from '@/components/ui/Button';
 import { BookingStatusBadge } from './BookingStatusBadge';
 import { BookingStatusStepper } from './BookingStatusStepper';
 import { AssignVehicleDriverModal } from './AssignVehicleDriverModal';
+import { QuoteCalculatorModal } from './QuoteCalculatorModal';
 import { useCurrency } from '@/hooks/useCurrency';
-import type { BookingItem, BookingStatus, AssignedVehicle, ChauffeurDriver } from '@/types/booking';
+import type { BookingItem, BookingStatus, AssignedVehicle, ChauffeurDriver, AssignedTourGuide } from '@/types/booking';
 import {
   Phone,
   Mail,
@@ -19,6 +20,7 @@ import {
   Plane,
   FileText,
   DollarSign,
+  Calculator,
   MapPin,
   PlusCircle,
   Copy,
@@ -31,7 +33,12 @@ interface BookingDetailsDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   onStatusChange: (id: string | number, status: BookingStatus) => void;
-  onAssign: (id: string | number, vehicle: AssignedVehicle | null, driver: ChauffeurDriver | null) => void;
+  onAssign: (
+    id: string | number,
+    vehicle: AssignedVehicle | null,
+    driver: ChauffeurDriver | null,
+    guide: AssignedTourGuide | null,
+  ) => void;
   onAddNote?: (id: string | number, note: string) => void;
 }
 
@@ -45,6 +52,7 @@ export const BookingDetailsDrawer: React.FC<BookingDetailsDrawerProps> = ({
 }) => {
   const { formatPrice } = useCurrency();
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
+  const [isQuoteModalOpen, setIsQuoteModalOpen] = useState(false);
   const [newNoteText, setNewNoteText] = useState('');
   const [copied, setCopied] = useState(false);
 
@@ -291,12 +299,12 @@ Quote: $${booking.quotedPriceUSD} USD`;
               </div>
             </div>
 
-            {/* 4. Fleet & Logistics Assignment Card */}
+            {/* 4. Fleet, Driver & Tour Guide Assignment Card */}
             <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4">
               <div className="flex items-center justify-between border-b border-slate-100 pb-2">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[#1F1B26] flex items-center gap-2">
                   <Car className="w-4 h-4 text-[#8069BF]" />
-                  <span>Fleet Vehicle & Chauffeur Assignment</span>
+                  <span>Operations & Guiding Resources</span>
                 </h3>
 
                 <Button
@@ -305,14 +313,14 @@ Quote: $${booking.quotedPriceUSD} USD`;
                   onClick={() => setIsAssignModalOpen(true)}
                   className="text-xs text-[#8069BF] border-[#8069BF]/30 hover:bg-[#8069BF]/10 h-7 font-bold"
                 >
-                  {booking.assignedVehicle || booking.assignedDriver
+                  {booking.assignedVehicle || booking.assignedDriver || booking.assignedGuide
                     ? 'Re-assign / Modify'
-                    : '+ Assign Vehicle & Driver'}
+                    : '+ Assign Vehicle, Driver & Guide'}
                 </Button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                {/* Assigned Vehicle */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                {/* 1. Assigned Vehicle */}
                 <div className="p-3.5 rounded-xl border border-slate-200/70 bg-[#FAF8F5] space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
@@ -334,7 +342,7 @@ Quote: $${booking.quotedPriceUSD} USD`;
                       <div className="font-extrabold text-[#1F1B26] text-xs">
                         {booking.assignedVehicle.name}
                       </div>
-                      <div className="text-[11px] text-slate-500 font-mono">
+                      <div className="text-[11px] text-[#8069BF] font-mono font-bold">
                         Plate: {booking.assignedVehicle.regNumber}
                       </div>
                       <div className="text-[10px] text-[#7C7296]">
@@ -351,11 +359,11 @@ Quote: $${booking.quotedPriceUSD} USD`;
                   )}
                 </div>
 
-                {/* Assigned Driver */}
+                {/* 2. Assigned Driver */}
                 <div className="p-3.5 rounded-xl border border-slate-200/70 bg-[#FAF8F5] space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                      Chauffeur Guide
+                      Vehicle Driver
                     </span>
                     {booking.assignedDriver ? (
                       <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">
@@ -369,28 +377,63 @@ Quote: $${booking.quotedPriceUSD} USD`;
                   </div>
 
                   {booking.assignedDriver ? (
-                    <div className="flex items-center gap-2.5">
-                      <img
-                        src={booking.assignedDriver.avatar}
-                        alt={booking.assignedDriver.name}
-                        className="w-9 h-9 rounded-xl object-cover border border-slate-200"
-                      />
-                      <div>
-                        <div className="font-extrabold text-[#1F1B26] text-xs">
-                          {booking.assignedDriver.name}
+                    <div className="space-y-1">
+                      <div className="font-extrabold text-[#1F1B26] text-xs">
+                        {booking.assignedDriver.name}
+                      </div>
+                      <div className="text-[11px] text-[#8069BF] font-semibold">
+                        📞 {booking.assignedDriver.phone}
+                      </div>
+                      {booking.assignedDriver.licenseNo && (
+                        <div className="text-[10px] text-slate-400 font-mono">
+                          Lic: {booking.assignedDriver.licenseNo}
                         </div>
-                        <div className="text-[11px] text-[#8069BF] font-semibold">
-                          {booking.assignedDriver.phone}
-                        </div>
-                        <div className="text-[10px] text-slate-400">
-                          {booking.assignedDriver.licenseNo}
-                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="text-[11px] text-slate-500">
+                      No chauffeur assigned yet. Click modify above to select a driver.
+                    </div>
+                  )}
+                </div>
+
+                {/* 3. Assigned Tour Guide */}
+                <div className="p-3.5 rounded-xl border border-slate-200/70 bg-[#FAF8F5] space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      SLTDA Tour Guide
+                    </span>
+                    {booking.assignedGuide ? (
+                      <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">
+                        Assigned
+                      </span>
+                    ) : (
+                      <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-medium">
+                        Optional / None
+                      </span>
+                    )}
+                  </div>
+
+                  {booking.assignedGuide ? (
+                    <div className="space-y-1">
+                      <div className="font-extrabold text-[#1F1B26] text-xs flex items-center justify-between">
+                        <span className="truncate">{booking.assignedGuide.name}</span>
+                        {booking.assignedGuide.rating && (
+                          <span className="text-[10px] text-amber-500 font-bold">
+                            ★ {booking.assignedGuide.rating}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[11px] text-emerald-700 font-semibold">
+                        🛡️ {booking.assignedGuide.sltdaLicenseNo || 'SLTDA Guide'}
+                      </div>
+                      <div className="text-[10px] text-slate-500 truncate">
+                        🗣️ {booking.assignedGuide.languages?.join(', ') || 'English'}
                       </div>
                     </div>
                   ) : (
                     <div className="text-[11px] text-slate-500">
-                      No chauffeur assigned yet. Click assign above to select from available
-                      licensed drivers.
+                      No dedicated tour guide assigned for this booking.
                     </div>
                   )}
                 </div>
@@ -450,19 +493,41 @@ Quote: $${booking.quotedPriceUSD} USD`;
             )}
 
             {/* 6. Pricing & Financial Overview */}
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#1F1B26] flex items-center gap-2 border-b border-slate-100 pb-2">
-                <DollarSign className="w-4 h-4 text-[#C9A74D]" />
-                <span>Financial & Payment Status</span>
-              </h3>
+            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#1F1B26] flex items-center gap-2">
+                  <DollarSign className="w-4 h-4 text-[#C9A74D]" />
+                  <span>Financial & Payment Status</span>
+                </h3>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => setIsQuoteModalOpen(true)}
+                  className="h-7 px-3 text-xs font-bold bg-[#8069BF] hover:bg-[#6c55aa] text-white rounded-lg shadow-xs flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Calculator className="w-3.5 h-3.5" />
+                  <span>{booking.quotedPriceUSD ? 'Adjust Quote' : 'Generate Quote'}</span>
+                </Button>
+              </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="p-3 rounded-xl bg-[#FAF8F5] border border-slate-200/70">
                   <span className="text-[10px] text-slate-400 block font-semibold uppercase">
                     Quoted Package
                   </span>
-                  <span className="text-lg font-extrabold text-[#1F1B26]">
-                    {formatPrice(booking.quotedPriceUSD)}
+                  <span className="text-base sm:text-lg font-extrabold text-[#1F1B26]">
+                    {booking.quotedPriceUSD ? formatPrice(booking.quotedPriceUSD) : 'Not Quoted'}
+                  </span>
+                </div>
+
+                <div className="p-3 rounded-xl bg-[#FAF8F5] border border-slate-200/70">
+                  <span className="text-[10px] text-slate-400 block font-semibold uppercase">
+                    30% Deposit Due
+                  </span>
+                  <span className="text-base sm:text-lg font-extrabold text-[#8069BF]">
+                    {booking.quotedPriceUSD
+                      ? formatPrice(booking.depositRequiredUSD || Math.round(booking.quotedPriceUSD * 0.3))
+                      : '—'}
                   </span>
                 </div>
 
@@ -470,12 +535,12 @@ Quote: $${booking.quotedPriceUSD} USD`;
                   <span className="text-[10px] text-slate-400 block font-semibold uppercase">
                     Deposit Paid
                   </span>
-                  <span className="text-lg font-extrabold text-emerald-600">
+                  <span className="text-base sm:text-lg font-extrabold text-emerald-600">
                     {formatPrice(booking.depositPaidUSD || 0)}
                   </span>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[#FAF8F5] border border-slate-200/70 col-span-2 sm:col-span-1">
+                <div className="p-3 rounded-xl bg-[#FAF8F5] border border-slate-200/70">
                   <span className="text-[10px] text-slate-400 block font-semibold uppercase">
                     Payment Status
                   </span>
@@ -484,6 +549,15 @@ Quote: $${booking.quotedPriceUSD} USD`;
                   </span>
                 </div>
               </div>
+
+              {booking.quoteNotes && (
+                <div className="p-3 rounded-xl bg-[#FAF9FC] border border-[#8069BF]/20 text-xs text-slate-600 space-y-1">
+                  <span className="font-bold text-[#8069BF] text-[10px] uppercase block">
+                    Active Quote Inclusions & Terms:
+                  </span>
+                  <p className="leading-relaxed">{booking.quoteNotes}</p>
+                </div>
+              )}
             </div>
 
             {/* 7. Audit Timeline & Activity Log */}
@@ -551,10 +625,17 @@ Quote: $${booking.quotedPriceUSD} USD`;
         isOpen={isAssignModalOpen}
         onClose={() => setIsAssignModalOpen(false)}
         booking={booking}
-        onConfirmAssignment={(bId, veh, drv) => {
-          onAssign(bId, veh, drv);
-          toast.success('Vehicle and chauffeur assigned successfully!');
+        onConfirmAssignment={(bId, veh, drv, gui) => {
+          onAssign(bId, veh, drv, gui);
+          toast.success('Operations resources assigned successfully!');
         }}
+      />
+
+      {/* Quote Breakdown & Cost Sheet Modal */}
+      <QuoteCalculatorModal
+        isOpen={isQuoteModalOpen}
+        onClose={() => setIsQuoteModalOpen(false)}
+        booking={booking}
       />
     </>
   );

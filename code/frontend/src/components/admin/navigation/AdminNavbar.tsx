@@ -1,8 +1,12 @@
 import React from 'react';
-import { Menu, Bell, Globe, User } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Menu, Bell, Globe, User, LogOut, Loader2 } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import { SUPPORTED_COUNTRIES } from '@/data/currencyData';
 import type { CurrencyCode } from '@/types/currency';
+import { useAuthStore } from '@/stores/authStore';
+import { useLogoutMutation } from '@/hooks/queries/useAuthQuery';
+import { PUBLIC_ROUTES } from '@/routes/routePaths';
 
 interface AdminNavbarProps {
   title?: string;
@@ -16,6 +20,15 @@ export const AdminNavbar: React.FC<AdminNavbarProps> = ({
   unreadCount = 2,
 }) => {
   const { currentCurrency, setCurrency } = useCurrency();
+  const navigate = useNavigate();
+  const user = useAuthStore((state) => state.user);
+  const logoutMutation = useLogoutMutation(() => {
+    navigate(PUBLIC_ROUTES.HOME);
+  });
+
+  const handleLogout = () => {
+    logoutMutation.mutate();
+  };
 
   return (
     <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 py-3.5 flex items-center justify-between shadow-xs">
@@ -69,15 +82,37 @@ export const AdminNavbar: React.FC<AdminNavbarProps> = ({
           )}
         </div>
 
-        {/* Admin Profile */}
+        {/* Admin Profile & Logout */}
         <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
           <div className="w-8 h-8 rounded-xl bg-[#8069BF]/15 text-[#8069BF] font-bold text-xs flex items-center justify-center border border-[#8069BF]/30">
-            <User className="w-4 h-4" />
+            {user?.avatar ? (
+              <img src={user.avatar} alt={user.name} className="w-full h-full object-cover rounded-xl" />
+            ) : (
+              <User className="w-4 h-4" />
+            )}
           </div>
           <div className="hidden md:block text-left">
-            <div className="text-xs font-bold text-[#1F1B26]">Operations Lead</div>
-            <div className="text-[10px] text-slate-400">Wayfarer HQ</div>
+            <div className="text-xs font-bold text-[#1F1B26] truncate max-w-[120px]">
+              {user?.name || 'Operations Lead'}
+            </div>
+            <div className="text-[10px] text-slate-400">
+              {user?.role === 'ADMIN' ? 'Administrator' : user?.role || 'Wayfarer HQ'}
+            </div>
           </div>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={logoutMutation.isPending}
+            title="Sign Out"
+            className="ml-1 p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer disabled:opacity-50"
+          >
+            {logoutMutation.isPending ? (
+              <Loader2 className="w-4 h-4 animate-spin text-rose-500" />
+            ) : (
+              <LogOut className="w-4 h-4" />
+            )}
+          </button>
         </div>
       </div>
     </header>

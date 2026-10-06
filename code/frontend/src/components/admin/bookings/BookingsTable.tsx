@@ -75,14 +75,22 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
   const [globalFilter, setGlobalFilter] = useState('');
   const [activeTypeTab, setActiveTypeTab] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [sorting, setSorting] = useState<SortingState>([{ id: 'createdAt', desc: true }]);
+  const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
   // Filter data by Tab and Status before feeding to TanStack Table
   const filteredData = useMemo(() => {
     return data.filter((item) => {
-      const matchesType = activeTypeTab === 'all' || item.type === activeTypeTab;
-      const matchesStatus = statusFilter === 'all' || item.status === statusFilter;
+      const normType = (item.type || '').toUpperCase();
+      const normStatus = (item.status || '').toUpperCase();
+      const matchesType =
+        activeTypeTab === 'all' ||
+        normType === activeTypeTab ||
+        (activeTypeTab === 'STANDARD_TOUR' && (item.type as string) === 'standard_tour') ||
+        (activeTypeTab === 'CUSTOM_TOUR' && (item.type as string) === 'custom_tour') ||
+        (activeTypeTab === 'VEHICLE_ONLY' && (item.type as string) === 'inquiry');
+      const matchesStatus =
+        statusFilter === 'all' || normStatus === statusFilter.toUpperCase();
       return matchesType && matchesStatus;
     });
   }, [data, activeTypeTab, statusFilter]);
@@ -304,25 +312,22 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
                   <DropdownMenuSubContent className="w-44">
                     {(
                       [
-                        'new',
-                        'contacted',
-                        'quoted',
-                        'confirmed',
-                        'vehicle_assigned',
-                        'driver_assigned',
-                        'completed',
-                        'cancelled',
+                        'NEW',
+                        'QUOTED',
+                        'CONFIRMED',
+                        'IN_PROGRESS',
+                        'COMPLETED',
+                        'CANCELLED',
                       ] as BookingStatus[]
                     ).map((st) => (
                       <DropdownMenuItem
                         key={st}
                         onClick={() => {
                           onStatusChange(item.id, st);
-                          toast.success(`Status changed to ${st.replace('_', ' ')}`);
                         }}
                         className="capitalize text-xs font-semibold"
                       >
-                        {st.replace('_', ' ')}
+                        {st.replace('_', ' ').toLowerCase()}
                       </DropdownMenuItem>
                     ))}
                   </DropdownMenuSubContent>
@@ -385,14 +390,35 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
         <Tabs value={activeTypeTab} onValueChange={setActiveTypeTab} className="w-full lg:w-auto">
           <TabsList className="grid grid-cols-4 w-full sm:w-auto">
             <TabsTrigger value="all">All ({data.length})</TabsTrigger>
-            <TabsTrigger value="standard_tour">
-              Standard ({data.filter((d) => d.type === 'standard_tour').length})
+            <TabsTrigger value="STANDARD_TOUR">
+              Standard (
+              {
+                data.filter(
+                  (d) =>
+                    d.type === 'STANDARD_TOUR' || (d.type as string) === 'standard_tour',
+                ).length
+              }
+              )
             </TabsTrigger>
-            <TabsTrigger value="custom_tour">
-              Custom ({data.filter((d) => d.type === 'custom_tour').length})
+            <TabsTrigger value="CUSTOM_TOUR">
+              Custom (
+              {
+                data.filter(
+                  (d) =>
+                    d.type === 'CUSTOM_TOUR' || (d.type as string) === 'custom_tour',
+                ).length
+              }
+              )
             </TabsTrigger>
-            <TabsTrigger value="inquiry">
-              Inquiries ({data.filter((d) => d.type === 'inquiry').length})
+            <TabsTrigger value="VEHICLE_ONLY">
+              Vehicle Only (
+              {
+                data.filter(
+                  (d) =>
+                    d.type === 'VEHICLE_ONLY' || (d.type as string) === 'inquiry',
+                ).length
+              }
+              )
             </TabsTrigger>
           </TabsList>
         </Tabs>
@@ -417,14 +443,12 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
             className="h-9 px-3 py-1 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:bg-white focus:outline-none focus:border-[#8069BF]"
           >
             <option value="all">All Statuses</option>
-            <option value="new">New Requests</option>
-            <option value="contacted">Contacted</option>
-            <option value="quoted">Quoted</option>
-            <option value="confirmed">Confirmed</option>
-            <option value="vehicle_assigned">Vehicle Assigned</option>
-            <option value="driver_assigned">Driver Assigned</option>
-            <option value="completed">Completed</option>
-            <option value="cancelled">Cancelled</option>
+            <option value="NEW">New Requests</option>
+            <option value="QUOTED">Quoted</option>
+            <option value="CONFIRMED">Confirmed</option>
+            <option value="IN_PROGRESS">In Progress</option>
+            <option value="COMPLETED">Completed</option>
+            <option value="CANCELLED">Cancelled</option>
           </select>
 
           <Button
