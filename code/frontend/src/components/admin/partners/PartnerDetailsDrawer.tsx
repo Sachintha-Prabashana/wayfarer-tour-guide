@@ -8,7 +8,7 @@ import {
   SheetDescription,
   SheetFooter,
 } from '@/components/ui/Sheet';
-import { Button } from '@/components/ui/Button';
+import { AdminButton } from '@/components/admin/common/AdminButton';
 import { Badge } from '@/components/ui/Badge';
 import { usePartnerDetailQuery } from '@/hooks/queries/usePartnersQuery';
 import type { Partner } from '@/types/partner';
@@ -149,20 +149,20 @@ export const PartnerDetailsDrawer: React.FC<PartnerDetailsDrawerProps> = ({
         </div>
 
         <SheetFooter className="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-between">
-          <Button variant="outline" size="sm" onClick={onClose} className="rounded-xl text-xs">
+          <AdminButton variant="outline" size="sm" onClick={onClose} className="rounded-xl text-xs">
             Close
-          </Button>
-          <Button
+          </AdminButton>
+          <AdminButton
             size="sm"
             onClick={() => {
               onClose();
               onEdit(currentPartner);
             }}
-            className="rounded-xl bg-[#8069BF] hover:bg-[#6D57A5] text-white text-xs font-bold flex items-center gap-1.5"
+            icon={<Edit2 className="w-3.5 h-3.5" />}
+            className="rounded-xl bg-[#8069BF] hover:bg-[#6D57A5] text-white text-xs font-bold"
           >
-            <Edit2 className="w-3.5 h-3.5" />
-            <span>Edit Partner</span>
-          </Button>
+            Edit Partner
+          </AdminButton>
         </SheetFooter>
       </SheetContent>
     </Sheet>

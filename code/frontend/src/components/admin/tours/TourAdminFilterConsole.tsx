@@ -1,7 +1,7 @@
 import React from 'react';
 import { Search, RotateCcw } from 'lucide-react';
 import { Input } from '@/components/ui/Input';
-import { Button } from '@/components/ui/Button';
+import { AdminButton } from '@/components/admin/common/AdminButton';
 
 export interface TourAdminFilterState {
   searchQuery: string;
@@ -91,15 +91,15 @@ export const TourAdminFilterConsole: React.FC<TourAdminFilterConsoleProps> = ({
           </span>
 
           {isFiltered && (
-            <Button
+            <AdminButton
               variant="outline"
               size="sm"
+              icon={<RotateCcw className="w-3.5 h-3.5" />}
               onClick={onReset}
-              className="h-8 text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-200 flex items-center gap-1.5"
+              className="h-8 text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-200"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
               Reset Filters
-            </Button>
+            </AdminButton>
           )}
         </div>
       </div>

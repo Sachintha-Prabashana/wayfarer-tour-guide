@@ -222,7 +222,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
             onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
             className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white transition ${
               errors.name
-                ? 'border-rose-400 focus:border-rose-500'
+                ? 'border-rose-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-400/25 bg-rose-50/30'
                 : 'border-slate-200 focus:border-[#ca9e48]'
             }`}
           />
@@ -242,7 +242,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
             onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
             className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white transition ${
               errors.email
-                ? 'border-rose-400 focus:border-rose-500'
+                ? 'border-rose-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-400/25 bg-rose-50/30'
                 : 'border-slate-200 focus:border-[#ca9e48]'
             }`}
           />
@@ -353,7 +353,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
           onChange={(e) => setFormData((prev) => ({ ...prev, message: e.target.value }))}
           className={`w-full p-3.5 rounded-xl bg-slate-50 border text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white transition ${
             errors.message
-              ? 'border-rose-400 focus:border-rose-500'
+              ? 'border-rose-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-400/25 bg-rose-50/30'
               : 'border-slate-200 focus:border-[#ca9e48]'
           }`}
         />

@@ -11,7 +11,7 @@ import {
   SheetDescription,
   SheetFooter,
 } from '@/components/ui/Sheet';
-import { Button } from '@/components/ui/Button';
+import { AdminButton } from '@/components/admin/common/AdminButton';
 import { Input } from '@/components/ui/Input';
 import { Label } from '@/components/ui/Label';
 import { FormMessage } from '@/components/ui/FormMessage';
@@ -217,7 +217,7 @@ const GuideFormContent: React.FC<GuideFormContentProps> = ({ initialData, onClos
               className={cn(
                 'w-full text-xs bg-slate-50 border rounded-xl px-3 py-2.5 font-semibold text-slate-700 outline-none transition-all',
                 errors.guideType
-                  ? 'border-rose-500 focus:ring-2 focus:ring-rose-500/20 bg-rose-50/50'
+                  ? 'border-rose-400 focus:ring-2 focus:ring-rose-400/25 bg-rose-50/30'
                   : 'border-slate-200 focus:border-[#8069BF]'
               )}
             >
@@ -236,7 +236,7 @@ const GuideFormContent: React.FC<GuideFormContentProps> = ({ initialData, onClos
           <div
             className={cn(
               'flex flex-wrap gap-1.5 p-2 rounded-xl bg-slate-50 border transition-all',
-              errors.languages ? 'border-rose-500 bg-rose-50/50' : 'border-slate-200'
+              errors.languages ? 'border-rose-400 bg-rose-50/30' : 'border-slate-200'
             )}
           >
             {AVAILABLE_LANGUAGES.map((lang) => {
@@ -370,7 +370,7 @@ const GuideFormContent: React.FC<GuideFormContentProps> = ({ initialData, onClos
             className={cn(
               'w-full text-xs p-3 rounded-xl border bg-white outline-none transition-all',
               errors.bio
-                ? 'border-rose-500 focus:ring-2 focus:ring-rose-500/20 bg-rose-50/50'
+                ? 'border-rose-400 focus:ring-2 focus:ring-rose-400/25 bg-rose-50/30'
                 : 'border-slate-200 focus:border-[#8069BF]'
             )}
           />
@@ -378,24 +378,18 @@ const GuideFormContent: React.FC<GuideFormContentProps> = ({ initialData, onClos
         </div>
 
         <SheetFooter className="border-t pt-4 flex gap-2">
-          <Button variant="ghost" size="sm" type="button" onClick={onClose} disabled={isPending}>
+          <AdminButton variant="outline" size="sm" type="button" onClick={onClose} disabled={isPending}>
             Cancel
-          </Button>
-          <Button
+          </AdminButton>
+          <AdminButton
             size="sm"
             type="submit"
             disabled={isPending}
+            isLoading={isPending}
             className="bg-[#8069BF] hover:bg-[#6752A5] text-white font-bold"
           >
-            {isPending ? (
-              <>
-                <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
-                <span>Saving...</span>
-              </>
-            ) : (
-              <span>{isEditing ? 'Update Guide' : 'Register Guide'}</span>
-            )}
-          </Button>
+            {isEditing ? 'Update Guide' : 'Register Guide'}
+          </AdminButton>
         </SheetFooter>
       </form>
     </>

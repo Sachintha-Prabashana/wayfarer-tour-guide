@@ -19,7 +19,7 @@ import {
   TableCell,
 } from '@/components/ui/Table';
 import { Input } from '@/components/ui/Input';
-import { Button } from '@/components/ui/Button';
+import { AdminButton } from '@/components/admin/common/AdminButton';
 import { Badge } from '@/components/ui/Badge';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/Tabs';
 import {
@@ -285,13 +285,12 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
           return (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-8 w-8 p-0 rounded-lg hover:bg-slate-100"
+                <button
+                  type="button"
+                  className="inline-flex items-center justify-center h-8 w-8 p-0 rounded-lg hover:bg-slate-100 text-slate-500 transition cursor-pointer"
                 >
                   <MoreVertical className="h-4 w-4 text-slate-500" />
-                </Button>
+                </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
@@ -469,15 +468,14 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
               <option value="CANCELLED">Cancelled</option>
             </select>
 
-            <Button
+            <AdminButton
               variant="outline"
               size="sm"
               onClick={onRefresh}
+              icon={<RefreshCw className="w-3.5 h-3.5" />}
               className="h-9 px-3 rounded-xl border-slate-200 text-slate-600 hover:text-[#8069BF] hover:bg-slate-50 cursor-pointer shrink-0"
               title="Refresh Data"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-            </Button>
+            />
           </div>
         </div>
       </div>
@@ -558,20 +556,20 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5">
-            <Button
+            <AdminButton
               variant="outline"
               size="sm"
+              icon={<ChevronLeft className="w-3.5 h-3.5" />}
               onClick={() => table.previousPage()}
               disabled={!table.getCanPreviousPage()}
               className="h-8 px-2.5 rounded-lg text-xs"
             >
-              <ChevronLeft className="w-3.5 h-3.5 mr-1" />
               Previous
-            </Button>
+            </AdminButton>
             <span className="text-xs font-semibold px-2">
               Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount() || 1}
             </span>
-            <Button
+            <AdminButton
               variant="outline"
               size="sm"
               onClick={() => table.nextPage()}
@@ -580,7 +578,7 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
             >
               Next
               <ChevronRight className="w-3.5 h-3.5 ml-1" />
-            </Button>
+            </AdminButton>
           </div>
         </div>
       </div>

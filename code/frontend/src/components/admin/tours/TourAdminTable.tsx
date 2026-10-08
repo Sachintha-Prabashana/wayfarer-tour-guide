@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/Button';
+import { AdminButton } from '@/components/admin/common/AdminButton';
 import { useCurrency } from '@/hooks/useCurrency';
 import { buildAdminTourEditPath, buildTourDetailPath } from '@/routes/routePaths';
 import {
@@ -255,13 +255,12 @@ export const TourAdminTable: React.FC<TourAdminTableProps> = ({
                   <td className="py-4 px-5 text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-8 w-8 p-0 rounded-lg hover:bg-slate-100 text-slate-500"
+                        <button
+                          type="button"
+                          className="inline-flex items-center justify-center h-8 w-8 p-0 rounded-lg hover:bg-slate-100 text-slate-500 transition cursor-pointer"
                         >
                           <MoreVertical className="w-4 h-4" />
-                        </Button>
+                        </button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-48 rounded-2xl p-1 shadow-xl">
                         <DropdownMenuItem
@@ -328,17 +327,17 @@ export const TourAdminTable: React.FC<TourAdminTableProps> = ({
           </span>
 
           <div className="flex items-center gap-1.5">
-            <Button
+            <AdminButton
               variant="outline"
               size="sm"
+              icon={<ChevronLeft className="w-3.5 h-3.5" />}
               onClick={() => onPageChange?.(Math.max(1, page - 1))}
               disabled={page <= 1}
               className="rounded-xl text-xs h-8 px-2.5"
             >
-              <ChevronLeft className="w-3.5 h-3.5" />
               Previous
-            </Button>
-            <Button
+            </AdminButton>
+            <AdminButton
               variant="outline"
               size="sm"
               onClick={() => onPageChange?.(Math.min(totalPages, page + 1))}
@@ -346,8 +345,8 @@ export const TourAdminTable: React.FC<TourAdminTableProps> = ({
               className="rounded-xl text-xs h-8 px-2.5"
             >
               Next
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Button>
+              <ChevronRight className="w-3.5 h-3.5 ml-1" />
+            </AdminButton>
           </div>
         </div>
       )}

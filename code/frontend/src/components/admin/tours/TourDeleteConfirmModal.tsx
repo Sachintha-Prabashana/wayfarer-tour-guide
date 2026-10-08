@@ -7,8 +7,8 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/Dialog';
-import { Button } from '@/components/ui/Button';
-import { AlertTriangle, Trash2, Loader2 } from 'lucide-react';
+import { AdminButton } from '@/components/admin/common/AdminButton';
+import { AlertTriangle, Trash2 } from 'lucide-react';
 
 import type { TourSummary } from '@/types/tour';
 
@@ -73,33 +73,25 @@ export const TourDeleteConfirmModal: React.FC<TourDeleteConfirmModalProps> = ({
         </div>
 
         <DialogFooter className="gap-2 sm:gap-0 mt-3">
-          <Button
+          <AdminButton
             type="button"
             variant="outline"
             onClick={onClose}
             disabled={isDeleting}
-            className="w-full sm:w-auto rounded-xl text-xs font-semibold"
+            className="w-full sm:w-auto rounded-xl text-xs"
           >
             Cancel
-          </Button>
-          <Button
+          </AdminButton>
+          <AdminButton
             type="button"
+            variant="danger"
             onClick={onConfirm}
-            disabled={isDeleting}
-            className="w-full sm:w-auto rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm flex items-center justify-center gap-1.5"
+            isLoading={isDeleting}
+            icon={<Trash2 className="w-4 h-4" />}
+            className="w-full sm:w-auto rounded-xl text-xs shadow-sm"
           >
-            {isDeleting ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Deleting...</span>
-              </>
-            ) : (
-              <>
-                <Trash2 className="w-4 h-4" />
-                <span>Yes, Delete Package</span>
-              </>
-            )}
-          </Button>
+            Yes, Delete Package
+          </AdminButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

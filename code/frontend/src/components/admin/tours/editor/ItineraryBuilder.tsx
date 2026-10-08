@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import type { TourPackage, ItineraryDay } from '@/types/tour';
-import { Button } from '@/components/ui/Button';
+import { AdminButton } from '@/components/admin/common/AdminButton';
 import { Input } from '@/components/ui/Input';
+import { FormMessage } from '@/components/ui/FormMessage';
+import { cn } from '@/utils/cn';
 import {
   CalendarDays,
   Plus,
@@ -20,11 +22,12 @@ import {
 interface ItineraryBuilderProps {
   formData: TourPackage;
   onChange: (updated: Partial<TourPackage>) => void;
+  errors?: Record<string, string>;
 }
 
 const MEAL_OPTIONS = ['Breakfast', 'Lunch', 'Dinner', 'High Tea', 'Picnic Lunch'];
 
-export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ formData, onChange }) => {
+export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ formData, onChange, errors }) => {
   const [expandedDay, setExpandedDay] = useState<number | null>(1);
   const [activityInputs, setActivityInputs] = useState<Record<number, string>>({});
 
@@ -128,15 +131,16 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ formData, on
             </div>
           </div>
 
-          <Button
-            type="button"
+          <AdminButton
+            variant="primary"
+            icon={<Plus className="w-4 h-4" />}
             onClick={handleAddDay}
-            className="rounded-xl text-xs font-bold bg-[#8069BF] hover:bg-[#6752A5] text-white shadow-xs flex items-center gap-1.5"
           >
-            <Plus className="w-4 h-4" />
             Add Next Itinerary Day
-          </Button>
+          </AdminButton>
         </div>
+
+        {errors?.itinerary && <FormMessage error={errors.itinerary} className="text-xs font-semibold" />}
 
         {days.length === 0 ? (
           <div className="py-12 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-300 space-y-3">
@@ -145,14 +149,14 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ formData, on
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
               Start building the package journey by clicking "Add Next Itinerary Day".
             </p>
-            <Button
-              type="button"
+            <AdminButton
+              variant="primary"
+              icon={<Plus className="w-3.5 h-3.5" />}
               onClick={handleAddDay}
-              className="mt-2 rounded-xl text-xs font-bold bg-[#8069BF] text-white"
+              className="mt-2"
             >
-              <Plus className="w-3.5 h-3.5 mr-1" />
               Add Day 1
-            </Button>
+            </AdminButton>
           </div>
         ) : (
           <div className="space-y-4">
@@ -258,9 +262,11 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ formData, on
                           <Input
                             value={dayItem.title}
                             onChange={(e) => handleUpdateDay(idx, { title: e.target.value })}
+                            error={Boolean(errors?.[`itinerary.${idx}.title`])}
                             placeholder="e.g. Arrival in Sri Lanka & Scenic Sigiriya Transfer"
                             className="text-xs sm:text-sm font-semibold rounded-xl"
                           />
+                          <FormMessage error={errors?.[`itinerary.${idx}.title`]} />
                         </div>
 
                         {/* Day Subtitle / Tag */}
@@ -309,15 +315,21 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ formData, on
                         {/* Full Description */}
                         <div className="md:col-span-2 space-y-1">
                           <label className="block text-xs font-bold text-slate-700">
-                            Day Narrative & Itinerary Schedule
+                            Day Narrative & Itinerary Schedule <span className="text-rose-500">*</span>
                           </label>
                           <textarea
                             rows={3}
                             value={dayItem.description}
                             onChange={(e) => handleUpdateDay(idx, { description: e.target.value })}
                             placeholder="Detailed schedule of the day from morning until overnight rest..."
-                            className="w-full text-xs sm:text-sm p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8069BF]/20 focus:border-[#8069BF] focus:bg-white resize-y"
+                            className={cn(
+                              'w-full text-xs sm:text-sm p-3 rounded-xl focus:outline-none transition resize-y',
+                              errors?.[`itinerary.${idx}.description`]
+                                ? 'border border-rose-400 bg-rose-50/30 focus:ring-2 focus:ring-rose-400/25'
+                                : 'bg-slate-50 border border-slate-200 focus:ring-2 focus:ring-[#8069BF]/20 focus:border-[#8069BF] focus:bg-white'
+                            )}
                           />
+                          <FormMessage error={errors?.[`itinerary.${idx}.description`]} />
                         </div>
 
                         {/* Meals Included Chips */}
@@ -388,14 +400,14 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ formData, on
                                 }
                               }}
                             />
-                            <Button
+                            <AdminButton
                               type="button"
                               size="sm"
                               onClick={() => handleAddActivityTag(idx)}
                               className="rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white shrink-0"
                             >
                               Add Tag
-                            </Button>
+                            </AdminButton>
                           </div>
                         </div>
                       </div>

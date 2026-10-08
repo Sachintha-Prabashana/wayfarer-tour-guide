@@ -77,7 +77,7 @@ export const DispatchSettingsTab: React.FC<DispatchSettingsTabProps> = ({ initia
             }}
             className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
               errors.vehicleRequestExpiryHours
-                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                ? 'border-rose-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-400/25 bg-rose-50/30'
                 : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
             }`}
           />
@@ -105,7 +105,7 @@ export const DispatchSettingsTab: React.FC<DispatchSettingsTabProps> = ({ initia
             placeholder="ops@wayfarer.lk"
             className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
               errors.adminNotificationEmail
-                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                ? 'border-rose-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-400/25 bg-rose-50/30'
                 : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
             }`}
           />

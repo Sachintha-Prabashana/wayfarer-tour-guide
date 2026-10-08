@@ -7,7 +7,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/Dialog';
-import { Button } from '@/components/ui/Button';
+import { AdminButton } from '@/components/admin/common/AdminButton';
 import { Car, UserCheck, Check, Star, ShieldCheck, Loader2, Compass, Phone } from 'lucide-react';
 import type { BookingItem, AssignedVehicle, ChauffeurDriver, AssignedTourGuide } from '@/types/booking';
 import { useVehiclesQuery } from '@/hooks/queries/useVehiclesQuery';
@@ -345,16 +345,16 @@ const AssignVehicleDriverForm: React.FC<{
           )}
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={onClose}>
+          <AdminButton variant="outline" size="sm" onClick={onClose}>
             Cancel
-          </Button>
-          <Button
+          </AdminButton>
+          <AdminButton
             size="sm"
             onClick={handleSave}
             className="bg-[#8069BF] hover:bg-[#6752A5] text-white font-bold"
           >
             Confirm Assignment
-          </Button>
+          </AdminButton>
         </div>
       </DialogFooter>
     </DialogContent>

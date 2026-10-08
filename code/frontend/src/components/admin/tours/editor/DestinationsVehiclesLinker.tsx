@@ -4,18 +4,22 @@ import type { TourPackage, VehicleCompatibilityType } from '@/types/tour';
 import { useDestinationsQuery } from '@/hooks/queries/useDestinationsQuery';
 import { usePublicVehicleTypesQuery } from '@/hooks/queries/useVehicleTypesQuery';
 import { ADMIN_ROUTES } from '@/routes/routePaths';
-import { Button } from '@/components/ui/Button';
+import { AdminButton } from '@/components/admin/common/AdminButton';
 import { Input } from '@/components/ui/Input';
 import { MapPin, Car, Plus, Check, Navigation, Loader2, ExternalLink, Users, Luggage } from 'lucide-react';
+
+import { FormMessage } from '@/components/ui/FormMessage';
 
 interface DestinationsVehiclesLinkerProps {
   formData: TourPackage;
   onChange: (updated: Partial<TourPackage>) => void;
+  errors?: Record<string, string>;
 }
 
 export const DestinationsVehiclesLinker: React.FC<DestinationsVehiclesLinkerProps> = ({
   formData,
   onChange,
+  errors,
 }) => {
   const [customDestInput, setCustomDestInput] = useState('');
   const { data: destinationsData, isLoading: isLoadingDestinations } = useDestinationsQuery({
@@ -126,6 +130,13 @@ export const DestinationsVehiclesLinker: React.FC<DestinationsVehiclesLinkerProp
           </Link>
         </div>
 
+        {(errors?.destinationIds || errors?.destinationId) && (
+          <FormMessage
+            error={errors.destinationIds || errors.destinationId}
+            className="text-xs font-semibold p-3 bg-rose-50/50 rounded-xl border border-rose-200"
+          />
+        )}
+
         {/* Circuit Route Visualizer */}
         {selectedDestinations.length > 0 && (
           <div className="p-4 bg-gradient-to-r from-slate-900 to-[#1F1B26] text-white rounded-2xl border border-slate-800 space-y-2">
@@ -193,15 +204,15 @@ export const DestinationsVehiclesLinker: React.FC<DestinationsVehiclesLinkerProp
               }
             }}
           />
-          <Button
-            type="button"
+          <AdminButton
+            variant="primary"
             size="sm"
+            icon={<Plus className="w-3.5 h-3.5" />}
             onClick={handleAddCustomDestination}
-            className="rounded-xl text-xs font-bold bg-[#8069BF] hover:bg-[#6752A5] text-white shrink-0"
+            className="shrink-0"
           >
-            <Plus className="w-3.5 h-3.5 mr-1" />
             Add Stop
-          </Button>
+          </AdminButton>
         </div>
 
         {/* Live Database Destinations Picker */}

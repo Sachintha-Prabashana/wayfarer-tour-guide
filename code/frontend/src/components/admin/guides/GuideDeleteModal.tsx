@@ -7,8 +7,8 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/Dialog';
-import { Button } from '@/components/ui/Button';
-import { AlertTriangle, Loader2 } from 'lucide-react';
+import { AdminButton } from '@/components/admin/common/AdminButton';
+import { AlertTriangle } from 'lucide-react';
 import { useDeleteGuideMutation } from '@/hooks/queries/useGuidesQuery';
 import type { Guide } from '@/types/guide';
 
@@ -57,24 +57,18 @@ export const GuideDeleteModal: React.FC<GuideDeleteModalProps> = ({
         </div>
 
         <DialogFooter className="gap-2 sm:gap-0 mt-2">
-          <Button variant="ghost" size="sm" onClick={onClose} disabled={deleteMutation.isPending}>
+          <AdminButton variant="outline" size="sm" onClick={onClose} disabled={deleteMutation.isPending}>
             Cancel
-          </Button>
-          <Button
+          </AdminButton>
+          <AdminButton
+            variant="danger"
             size="sm"
             onClick={handleDelete}
+            isLoading={deleteMutation.isPending}
             disabled={deleteMutation.isPending}
-            className="bg-rose-600 hover:bg-rose-700 text-white font-bold"
           >
-            {deleteMutation.isPending ? (
-              <>
-                <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
-                <span>Deleting...</span>
-              </>
-            ) : (
-              <span>Delete Guide</span>
-            )}
-          </Button>
+            Delete Guide
+          </AdminButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Upload, Sparkles, X, MapPin, Loader2, ArrowRight, RefreshCw, Link2 } from 'lucide-react';
+import { Upload, Sparkles, X, MapPin, ArrowRight, RefreshCw, Link2, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   Sheet,
@@ -9,7 +9,7 @@ import {
   SheetTitle,
   SheetDescription,
 } from '@/components/ui/Sheet';
-import { Button } from '@/components/ui/Button';
+import { AdminButton } from '@/components/admin/common/AdminButton';
 import { Input } from '@/components/ui/Input';
 import { Label } from '@/components/ui/Label';
 import { FormMessage } from '@/components/ui/FormMessage';
@@ -299,7 +299,7 @@ export const DestinationFormDrawer: React.FC<DestinationFormDrawerProps> = ({
               placeholder="Highlight historical significance, landscapes, activities..."
               className={`w-full rounded-xl p-3.5 text-xs font-medium text-[#1F1B26] outline-none transition resize-none ${
                 errors.description
-                  ? 'border border-rose-500 bg-rose-50/50 focus:ring-2 focus:ring-rose-500/20'
+                  ? 'border border-rose-400 bg-rose-50/30 focus:ring-2 focus:ring-rose-400/25'
                   : 'bg-[#F4F3F7] focus:ring-2 focus:ring-[#8069BF]/30'
               }`}
             />
@@ -324,7 +324,7 @@ export const DestinationFormDrawer: React.FC<DestinationFormDrawerProps> = ({
 
           {/* Action Footer */}
           <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-2.5">
-            <Button
+            <AdminButton
               type="button"
               variant="outline"
               size="sm"
@@ -333,25 +333,17 @@ export const DestinationFormDrawer: React.FC<DestinationFormDrawerProps> = ({
               className="rounded-xl text-xs"
             >
               Cancel
-            </Button>
-            <Button
+            </AdminButton>
+            <AdminButton
               type="submit"
               size="sm"
               disabled={isPending}
-              className="rounded-xl text-xs font-bold bg-[#8069BF] hover:bg-[#6752A5] text-white shadow-md shadow-[#8069BF]/30 flex items-center gap-1.5 px-4"
+              isLoading={isPending}
+              icon={!isPending ? <ArrowRight className="w-3.5 h-3.5" /> : undefined}
+              className="rounded-xl text-xs font-bold bg-[#8069BF] hover:bg-[#6752A5] text-white shadow-md shadow-[#8069BF]/30 px-4"
             >
-              {isPending ? (
-                <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>Saving...</span>
-                </>
-              ) : (
-                <>
-                  <span>{isEditing ? 'Save Changes' : 'Create Hotspot'}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </>
-              )}
-            </Button>
+              {isEditing ? 'Save Changes' : 'Create Hotspot'}
+            </AdminButton>
           </div>
         </form>
       </SheetContent>

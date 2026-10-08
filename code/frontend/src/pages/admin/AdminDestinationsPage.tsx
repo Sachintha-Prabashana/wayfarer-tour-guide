@@ -9,7 +9,6 @@ import {
   Eye,
   RefreshCw,
 } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
 import { AdminButton } from '@/components/admin/common/AdminButton';
 import {
   useDestinationsQuery,
@@ -289,7 +288,7 @@ export const AdminDestinationsPage: React.FC = () => {
               Showing page {page} of {totalPages} ({total} total)
             </span>
             <div className="flex gap-1.5">
-              <Button
+              <AdminButton
                 variant="outline"
                 size="sm"
                 disabled={page <= 1}
@@ -297,8 +296,8 @@ export const AdminDestinationsPage: React.FC = () => {
                 className="rounded-lg text-xs"
               >
                 Previous
-              </Button>
-              <Button
+              </AdminButton>
+              <AdminButton
                 variant="outline"
                 size="sm"
                 disabled={page >= totalPages}
@@ -306,7 +305,7 @@ export const AdminDestinationsPage: React.FC = () => {
                 className="rounded-lg text-xs"
               >
                 Next
-              </Button>
+              </AdminButton>
             </div>
           </div>
         )}

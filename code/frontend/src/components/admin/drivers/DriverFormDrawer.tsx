@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { UserSquare2, Phone, Award, Loader2, User } from 'lucide-react';
+import { UserSquare2, Phone, Award, User } from 'lucide-react';
 import {
   Sheet,
   SheetContent,
@@ -8,7 +8,7 @@ import {
   SheetDescription,
   SheetFooter,
 } from '@/components/ui/Sheet';
-import { Button } from '@/components/ui/Button';
+import { AdminButton } from '@/components/admin/common/AdminButton';
 import { Input } from '@/components/ui/Input';
 import { Label } from '@/components/ui/Label';
 import { FormMessage } from '@/components/ui/FormMessage';
@@ -143,26 +143,18 @@ const DriverFormContent: React.FC<DriverFormContentProps> = ({ driver, onClose }
       </form>
 
       <SheetFooter className="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2">
-        <Button type="button" variant="outline" onClick={onClose} disabled={isPending} className="rounded-xl text-xs">
+        <AdminButton type="button" variant="outline" onClick={onClose} disabled={isPending} className="rounded-xl text-xs">
           Cancel
-        </Button>
-        <Button
+        </AdminButton>
+        <AdminButton
           type="button"
           onClick={handleSubmit}
           disabled={isPending}
+          isLoading={isPending}
           className="rounded-xl bg-[#8069BF] hover:bg-[#6D57A5] text-white font-bold text-xs shadow-md shadow-[#8069BF]/20"
         >
-          {isPending ? (
-            <div className="flex items-center gap-2">
-              <Loader2 className="w-4 h-4 animate-spin" />
-              <span>Saving...</span>
-            </div>
-          ) : isEditing ? (
-            'Update Driver'
-          ) : (
-            'Save Driver'
-          )}
-        </Button>
+          {isEditing ? 'Update Driver' : 'Save Driver'}
+        </AdminButton>
       </SheetFooter>
     </>
   );

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { MessageSquare, ExternalLink, Loader2, CheckCircle2, Copy } from 'lucide-react';
+import { MessageSquare, ExternalLink, CheckCircle2, Copy } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -8,7 +8,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/Dialog';
-import { Button } from '@/components/ui/Button';
+import { AdminButton } from '@/components/admin/common/AdminButton';
 import { useCreateVehicleRequestMutation } from '@/hooks/queries/useVehicleRequestsQuery';
 import type { Vehicle } from '@/types/vehicle';
 import { toast } from 'sonner';
@@ -105,35 +105,26 @@ export const WhatsAppDispatchModal: React.FC<WhatsAppDispatchModalProps> = ({
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                 <span className="font-semibold">Dispatch Token Generated!</span>
               </div>
-              <Button size="sm" variant="outline" onClick={handleCopyLink} className="h-7 text-[10px] gap-1">
-                <Copy className="w-3 h-3" />
+              <AdminButton size="sm" variant="outline" onClick={handleCopyLink} icon={<Copy className="w-3 h-3" />} className="h-7 text-[10px]">
                 Copy Link
-              </Button>
+              </AdminButton>
             </div>
           )}
         </div>
 
         <DialogFooter className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-          <Button variant="outline" onClick={onClose} className="rounded-xl text-xs">
+          <AdminButton variant="outline" onClick={onClose} className="rounded-xl text-xs">
             Close
-          </Button>
-          <Button
+          </AdminButton>
+          <AdminButton
             onClick={handleDispatch}
             disabled={dispatchMutation.isPending}
-            className="rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/30 flex items-center gap-1.5"
+            isLoading={dispatchMutation.isPending}
+            icon={<ExternalLink className="w-4 h-4" />}
+            className="rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/30"
           >
-            {dispatchMutation.isPending ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Generating Request...</span>
-              </>
-            ) : (
-              <>
-                <ExternalLink className="w-4 h-4" />
-                <span>Send via WhatsApp</span>
-              </>
-            )}
-          </Button>
+            Send via WhatsApp
+          </AdminButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

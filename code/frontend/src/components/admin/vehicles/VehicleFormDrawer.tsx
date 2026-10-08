@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Car, Upload, X, Loader2, Users, Building2, ShieldCheck } from 'lucide-react';
+import { Car, Upload, X, Users, Building2, ShieldCheck } from 'lucide-react';
 import {
   Sheet,
   SheetContent,
@@ -10,7 +10,7 @@ import {
   SheetDescription,
   SheetFooter,
 } from '@/components/ui/Sheet';
-import { Button } from '@/components/ui/Button';
+import { AdminButton } from '@/components/admin/common/AdminButton';
 import { Input } from '@/components/ui/Input';
 import { Label } from '@/components/ui/Label';
 import { FormMessage } from '@/components/ui/FormMessage';
@@ -193,7 +193,7 @@ const VehicleFormContent: React.FC<VehicleFormContentProps> = ({
                 setValueAs: (v) => (v === '' || v === null ? null : Number(v)),
               })}
               className={`w-full text-xs font-semibold px-3 py-2 rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-[#8069BF] ${
-                errors.partnerId ? 'border-rose-500 bg-rose-50/50' : 'border-amber-300'
+                errors.partnerId ? 'border-rose-400 bg-rose-50/30 focus:ring-rose-400/25' : 'border-amber-300'
               }`}
             >
               <option value="">-- Choose Partner --</option>
@@ -248,7 +248,7 @@ const VehicleFormContent: React.FC<VehicleFormContentProps> = ({
               id="vehicleTypeId"
               {...register('vehicleTypeId', { valueAsNumber: true })}
               className={`w-full text-xs font-semibold px-3 py-2 rounded-xl border bg-white focus:outline-none focus:ring-2 focus:ring-[#8069BF] ${
-                errors.vehicleTypeId ? 'border-rose-500 bg-rose-50/50' : 'border-slate-200'
+                errors.vehicleTypeId ? 'border-rose-400 bg-rose-50/30 focus:ring-rose-400/25' : 'border-slate-200'
               }`}
             >
               {vehicleTypes?.map((vt) => (
@@ -330,26 +330,18 @@ const VehicleFormContent: React.FC<VehicleFormContentProps> = ({
       </form>
 
       <SheetFooter className="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2">
-        <Button type="button" variant="outline" onClick={onClose} disabled={isPending} className="rounded-xl text-xs">
+        <AdminButton type="button" variant="outline" onClick={onClose} disabled={isPending} className="rounded-xl text-xs">
           Cancel
-        </Button>
-        <Button
+        </AdminButton>
+        <AdminButton
           type="button"
           onClick={handleSubmit(onFormSubmit)}
           disabled={isPending}
+          isLoading={isPending}
           className="rounded-xl bg-[#8069BF] hover:bg-[#6D57A5] text-white font-bold text-xs shadow-md shadow-[#8069BF]/20"
         >
-          {isPending ? (
-            <div className="flex items-center gap-2">
-              <Loader2 className="w-4 h-4 animate-spin" />
-              <span>Saving...</span>
-            </div>
-          ) : isEditing ? (
-            'Update Vehicle'
-          ) : (
-            'Save Vehicle'
-          )}
-        </Button>
+          {isEditing ? 'Update Vehicle' : 'Save Vehicle'}
+        </AdminButton>
       </SheetFooter>
     </>
   );

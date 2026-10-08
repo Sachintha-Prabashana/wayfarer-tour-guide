@@ -14,7 +14,6 @@ import {
   Loader2,
   Power,
 } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
 import { AdminButton } from '@/components/admin/common/AdminButton';
 import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
@@ -277,9 +276,12 @@ export const GuidesTab: React.FC = () => {
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0 rounded-lg">
+                        <button
+                          type="button"
+                          className="inline-flex items-center justify-center h-8 w-8 p-0 rounded-lg hover:bg-slate-100 text-slate-500 transition cursor-pointer"
+                        >
                           <MoreVertical className="w-4 h-4 text-slate-500" />
-                        </Button>
+                        </button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-40 text-xs">
                         <DropdownMenuItem

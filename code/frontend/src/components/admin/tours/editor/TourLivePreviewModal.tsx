@@ -1,7 +1,7 @@
 import React from 'react';
 import type { TourPackage } from '@/types/tour';
 import { Dialog, DialogContent } from '@/components/ui/Dialog';
-import { Button } from '@/components/ui/Button';
+import { AdminButton } from '@/components/admin/common/AdminButton';
 import { useCurrency } from '@/hooks/useCurrency';
 import { Clock, Sparkles, CheckCircle, Calendar, X } from 'lucide-react';
 
@@ -194,13 +194,12 @@ export const TourLivePreviewModal: React.FC<TourLivePreviewModalProps> = ({
               {tour.isPublished !== false ? 'Published Live' : 'Draft (Unpublished)'}
             </strong>
           </div>
-          <Button
-            type="button"
+          <AdminButton
+            variant="outline"
             onClick={onClose}
-            className="rounded-xl text-xs font-bold bg-[#8069BF] text-white"
           >
             Close Preview
-          </Button>
+          </AdminButton>
         </div>
       </DialogContent>
     </Dialog>

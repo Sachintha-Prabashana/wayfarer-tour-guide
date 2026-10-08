@@ -12,7 +12,6 @@ import {
   Loader2,
   Power,
 } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
 import { AdminButton } from '@/components/admin/common/AdminButton';
 import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
@@ -226,9 +225,12 @@ export const DriversTab: React.FC = () => {
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0 rounded-lg">
+                        <button
+                          type="button"
+                          className="inline-flex items-center justify-center h-8 w-8 p-0 rounded-lg hover:bg-slate-100 text-slate-500 transition cursor-pointer"
+                        >
                           <MoreVertical className="w-4 h-4" />
-                        </Button>
+                        </button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-40 rounded-xl">
                         <DropdownMenuItem onClick={() => handleOpenView(driver)} className="gap-2 text-xs">
@@ -263,7 +265,7 @@ export const DriversTab: React.FC = () => {
               Showing page {page} of {totalPages} ({total} total chauffeurs)
             </span>
             <div className="flex gap-2">
-              <Button
+              <AdminButton
                 variant="outline"
                 size="sm"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
@@ -271,8 +273,8 @@ export const DriversTab: React.FC = () => {
                 className="rounded-xl text-xs"
               >
                 Previous
-              </Button>
-              <Button
+              </AdminButton>
+              <AdminButton
                 variant="outline"
                 size="sm"
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
@@ -280,7 +282,7 @@ export const DriversTab: React.FC = () => {
                 className="rounded-xl text-xs"
               >
                 Next
-              </Button>
+              </AdminButton>
             </div>
           </div>
         )}

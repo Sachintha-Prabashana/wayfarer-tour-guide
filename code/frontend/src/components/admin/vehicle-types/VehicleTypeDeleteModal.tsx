@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, Loader2, Trash2 } from 'lucide-react';
+import { AlertTriangle, Trash2 } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -8,7 +8,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/Dialog';
-import { Button } from '@/components/ui/Button';
+import { AdminButton } from '@/components/admin/common/AdminButton';
 import { useDeleteVehicleTypeMutation } from '@/hooks/queries/useVehicleTypesQuery';
 import type { VehicleType } from '@/types/vehicleType';
 
@@ -52,33 +52,25 @@ export const VehicleTypeDeleteModal: React.FC<VehicleTypeDeleteModalProps> = ({
         </div>
 
         <DialogFooter className="mt-6 flex flex-col-reverse sm:flex-row gap-2 sm:justify-end border-t border-slate-100 pt-4">
-          <Button
+          <AdminButton
             type="button"
             variant="outline"
             onClick={onClose}
             disabled={deleteMutation.isPending}
-            className="rounded-xl px-5 text-xs font-semibold text-slate-700 border-slate-200 hover:bg-slate-50"
+            className="rounded-xl px-5 text-xs"
           >
             Cancel
-          </Button>
-          <Button
+          </AdminButton>
+          <AdminButton
             type="button"
+            variant="danger"
             onClick={() => deleteMutation.mutate(vehicleType.id)}
-            disabled={deleteMutation.isPending}
-            className="rounded-xl px-5 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-md shadow-rose-600/20 flex items-center justify-center gap-1.5"
+            isLoading={deleteMutation.isPending}
+            icon={<Trash2 className="w-4 h-4" />}
+            className="rounded-xl px-5 text-xs shadow-md shadow-rose-600/20"
           >
-            {deleteMutation.isPending ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Deleting...</span>
-              </>
-            ) : (
-              <>
-                <Trash2 className="w-4 h-4" />
-                <span>Delete Category</span>
-              </>
-            )}
-          </Button>
+            Delete Category
+          </AdminButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

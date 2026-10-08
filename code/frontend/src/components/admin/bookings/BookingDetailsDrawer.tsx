@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/Sheet';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { AdminButton } from '@/components/admin/common/AdminButton';
 import { BookingStatusBadge } from './BookingStatusBadge';
 import { BookingStatusStepper } from './BookingStatusStepper';
 import { AssignVehicleDriverModal } from './AssignVehicleDriverModal';
@@ -307,7 +307,7 @@ Quote: $${booking.quotedPriceUSD} USD`;
                   <span>Operations & Guiding Resources</span>
                 </h3>
 
-                <Button
+                <AdminButton
                   size="sm"
                   variant="outline"
                   onClick={() => setIsAssignModalOpen(true)}
@@ -316,7 +316,7 @@ Quote: $${booking.quotedPriceUSD} USD`;
                   {booking.assignedVehicle || booking.assignedDriver || booking.assignedGuide
                     ? 'Re-assign / Modify'
                     : '+ Assign Vehicle, Driver & Guide'}
-                </Button>
+                </AdminButton>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
@@ -499,15 +499,15 @@ Quote: $${booking.quotedPriceUSD} USD`;
                   <DollarSign className="w-4 h-4 text-[#C9A74D]" />
                   <span>Financial & Payment Status</span>
                 </h3>
-                <Button
+                <AdminButton
                   type="button"
                   size="sm"
                   onClick={() => setIsQuoteModalOpen(true)}
-                  className="h-7 px-3 text-xs font-bold bg-[#8069BF] hover:bg-[#6c55aa] text-white rounded-lg shadow-xs flex items-center gap-1.5 cursor-pointer"
+                  icon={<Calculator className="w-3.5 h-3.5" />}
+                  className="h-7 px-3 text-xs font-bold bg-[#8069BF] hover:bg-[#6c55aa] text-white rounded-lg shadow-xs cursor-pointer"
                 >
-                  <Calculator className="w-3.5 h-3.5" />
-                  <span>{booking.quotedPriceUSD ? 'Adjust Quote' : 'Generate Quote'}</span>
-                </Button>
+                  {booking.quotedPriceUSD ? 'Adjust Quote' : 'Generate Quote'}
+                </AdminButton>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -606,14 +606,14 @@ Quote: $${booking.quotedPriceUSD} USD`;
                   onChange={(e) => setNewNoteText(e.target.value)}
                   className="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 bg-[#FAF8F5] focus:outline-none focus:border-[#8069BF]"
                 />
-                <Button
+                <AdminButton
                   type="submit"
                   size="sm"
+                  icon={<PlusCircle className="w-3.5 h-3.5" />}
                   className="bg-[#8069BF] text-white text-xs h-auto py-2"
                 >
-                  <PlusCircle className="w-3.5 h-3.5 mr-1" />
                   Post
-                </Button>
+                </AdminButton>
               </form>
             </div>
           </div>

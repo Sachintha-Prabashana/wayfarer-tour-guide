@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { TourPackageFormData } from '@/types/tour';
-import { Button } from '@/components/ui/Button';
+import { AdminButton } from '@/components/admin/common/AdminButton';
 import { Input } from '@/components/ui/Input';
 import {
   Plus,
@@ -27,11 +27,14 @@ import galleImg from '@/assets/images/galle_fort_ramparts.jpg';
 import mirissaImg from '@/assets/images/mirissa.jpg';
 import vanImg from '@/assets/images/van.jpg';
 
+import { FormMessage } from '@/components/ui/FormMessage';
+
 interface MediaGalleryManagerProps {
   formData: TourPackageFormData;
   onChange: (updated: Partial<TourPackageFormData>) => void;
   onCoverFileChange?: (file: File | null) => void;
   onGalleryFilesChange?: (files: File[]) => void;
+  errors?: Record<string, string>;
 }
 
 const MAX_GALLERY_IMAGES = 5;
@@ -55,6 +58,7 @@ export const MediaGalleryManager: React.FC<MediaGalleryManagerProps> = ({
   onChange,
   onCoverFileChange,
   onGalleryFilesChange,
+  errors,
 }) => {
   const [customUrlInput, setCustomUrlInput] = useState('');
 
@@ -188,6 +192,13 @@ export const MediaGalleryManager: React.FC<MediaGalleryManagerProps> = ({
           </div>
         </div>
 
+        {(errors?.image || errors?.imageUrl || errors?.images) && (
+          <FormMessage
+            error={errors.image || errors.imageUrl || errors.images}
+            className="text-xs font-semibold p-3 bg-rose-50/50 rounded-xl border border-rose-200"
+          />
+        )}
+
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           <div className="md:col-span-7">
             {formData.image ? (
@@ -255,16 +266,15 @@ export const MediaGalleryManager: React.FC<MediaGalleryManagerProps> = ({
                 </label>
 
                 {formData.image && (
-                  <Button
-                    type="button"
+                  <AdminButton
                     variant="outline"
+                    size="sm"
+                    icon={<Trash2 className="w-3.5 h-3.5" />}
                     onClick={handleClearCoverPhoto}
-                    className="py-2.5 px-3 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 font-bold text-xs flex items-center justify-center gap-1.5 transition"
                     title="Remove current cover photo"
                   >
-                    <Trash2 className="w-4 h-4" />
-                    <span>Clear</span>
-                  </Button>
+                    Clear
+                  </AdminButton>
                 )}
               </div>
             </div>
@@ -415,15 +425,15 @@ export const MediaGalleryManager: React.FC<MediaGalleryManagerProps> = ({
                   placeholder="https://images.unsplash.com/..."
                   className="rounded-xl text-xs h-9 bg-white"
                 />
-                <Button
-                  type="button"
+                <AdminButton
+                  variant="primary"
+                  size="sm"
+                  icon={<Plus className="w-3.5 h-3.5" />}
                   onClick={handleAddCustomUrl}
                   disabled={!customUrlInput.trim()}
-                  className="rounded-xl bg-[#8069BF] hover:bg-[#6D57A5] text-white font-bold text-xs h-9 px-3 gap-1"
                 >
-                  <Plus className="w-3.5 h-3.5" />
                   Add
-                </Button>
+                </AdminButton>
               </div>
             </div>
           </div>

@@ -7,7 +7,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/Dialog';
-import { Button } from '@/components/ui/Button';
+import { AdminButton } from '@/components/admin/common/AdminButton';
 import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
 import {
@@ -16,7 +16,6 @@ import {
   Percent,
   Sparkles,
   Send,
-  Loader2,
 } from 'lucide-react';
 import type { BookingItem } from '@/types/booking';
 import { useCurrency } from '@/hooks/useCurrency';
@@ -453,26 +452,23 @@ const QuoteCalculatorForm: React.FC<QuoteCalculatorFormProps> = ({
         </div>
 
         <DialogFooter className="pt-2 flex items-center justify-between gap-3">
-          <Button
+          <AdminButton
             type="button"
             variant="outline"
             onClick={onClose}
             className="rounded-xl text-xs h-10 px-5"
           >
             Cancel
-          </Button>
-          <Button
+          </AdminButton>
+          <AdminButton
             type="submit"
             disabled={quoteMutation.isPending || totalQuotedAmount <= 0}
-            className="rounded-xl text-xs font-bold h-10 px-6 bg-[#8069BF] hover:bg-[#6c55aa] text-white shadow-lg shadow-[#8069BF]/25 flex items-center gap-2 cursor-pointer"
+            isLoading={quoteMutation.isPending}
+            icon={!quoteMutation.isPending ? <Send className="w-4 h-4" /> : undefined}
+            className="rounded-xl text-xs font-bold h-10 px-6 bg-[#8069BF] hover:bg-[#6c55aa] text-white shadow-lg shadow-[#8069BF]/25 cursor-pointer"
           >
-            {quoteMutation.isPending ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Send className="w-4 h-4" />
-            )}
-            <span>Send Formal Quote (${totalQuotedAmount} USD)</span>
-          </Button>
+            Send Formal Quote (${totalQuotedAmount} USD)
+          </AdminButton>
         </DialogFooter>
       </form>
     </DialogContent>

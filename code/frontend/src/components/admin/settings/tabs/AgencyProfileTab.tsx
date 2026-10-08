@@ -85,7 +85,7 @@ export const AgencyProfileTab: React.FC<AgencyProfileTabProps> = ({ initialData 
             placeholder="e.g. Wayfarer Ceylon Private Ltd"
             className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
               errors.companyName
-                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                ? 'border-rose-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-400/25 bg-rose-50/30'
                 : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
             }`}
           />
@@ -109,7 +109,7 @@ export const AgencyProfileTab: React.FC<AgencyProfileTabProps> = ({ initialData 
             placeholder="e.g. SLTDA/SQA/PRO/01294"
             className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
               errors.sltdaLicenseNo
-                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                ? 'border-rose-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-400/25 bg-rose-50/30'
                 : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
             }`}
           />
@@ -133,7 +133,7 @@ export const AgencyProfileTab: React.FC<AgencyProfileTabProps> = ({ initialData 
             placeholder="+94 77 123 4567"
             className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
               errors.primaryPhone
-                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                ? 'border-rose-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-400/25 bg-rose-50/30'
                 : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
             }`}
           />
@@ -157,7 +157,7 @@ export const AgencyProfileTab: React.FC<AgencyProfileTabProps> = ({ initialData 
             placeholder="+94 77 123 4567"
             className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
               errors.whatsappNumber
-                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                ? 'border-rose-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-400/25 bg-rose-50/30'
                 : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
             }`}
           />
@@ -181,7 +181,7 @@ export const AgencyProfileTab: React.FC<AgencyProfileTabProps> = ({ initialData 
             placeholder="concierge@wayfarer.lk"
             className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
               errors.inquiryEmail
-                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                ? 'border-rose-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-400/25 bg-rose-50/30'
                 : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
             }`}
           />
@@ -205,7 +205,7 @@ export const AgencyProfileTab: React.FC<AgencyProfileTabProps> = ({ initialData 
             placeholder="support@wayfarer.lk"
             className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
               errors.supportEmail
-                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                ? 'border-rose-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-400/25 bg-rose-50/30'
                 : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
             }`}
           />
@@ -229,7 +229,7 @@ export const AgencyProfileTab: React.FC<AgencyProfileTabProps> = ({ initialData 
             placeholder="Bespoke Sri Lankan Journeys & Chauffeured Travel"
             className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
               errors.tagline
-                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                ? 'border-rose-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-400/25 bg-rose-50/30'
                 : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
             }`}
           />
@@ -253,7 +253,7 @@ export const AgencyProfileTab: React.FC<AgencyProfileTabProps> = ({ initialData 
             placeholder="Level 14, West Tower, World Trade Center, Colombo 01, Sri Lanka"
             className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
               errors.officeAddress
-                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                ? 'border-rose-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-400/25 bg-rose-50/30'
                 : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
             }`}
           />
@@ -277,7 +277,7 @@ export const AgencyProfileTab: React.FC<AgencyProfileTabProps> = ({ initialData 
             placeholder="24/7 Operations & Concierge Desk"
             className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
               errors.businessHours
-                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                ? 'border-rose-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-400/25 bg-rose-50/30'
                 : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
             }`}
           />
@@ -301,7 +301,7 @@ export const AgencyProfileTab: React.FC<AgencyProfileTabProps> = ({ initialData 
             placeholder="https://tripadvisor.com/wayfarer_ceylon"
             className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
               errors.tripAdvisorUrl
-                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                ? 'border-rose-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-400/25 bg-rose-50/30'
                 : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
             }`}
           />

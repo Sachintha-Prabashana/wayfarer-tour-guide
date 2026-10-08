@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { TourPackage } from '@/types/tour';
-import { Button } from '@/components/ui/Button';
+import { AdminButton } from '@/components/admin/common/AdminButton';
 import { Input } from '@/components/ui/Input';
 import { CheckCircle, XCircle, Sparkles, Plus, Trash2 } from 'lucide-react';
 
@@ -117,15 +117,15 @@ export const InclusionsExclusionsEditor: React.FC<InclusionsExclusionsEditorProp
               }
             }}
           />
-          <Button
-            type="button"
+          <AdminButton
+            variant="primary"
             size="sm"
+            icon={<Plus className="w-3.5 h-3.5" />}
             onClick={() => handleAddHighlight()}
-            className="rounded-xl text-xs font-bold bg-[#8069BF] hover:bg-[#6752A5] text-white shrink-0"
+            className="shrink-0"
           >
-            <Plus className="w-3.5 h-3.5 mr-1" />
             Add Highlight
-          </Button>
+          </AdminButton>
         </div>
 
         {/* List */}
@@ -204,15 +204,15 @@ export const InclusionsExclusionsEditor: React.FC<InclusionsExclusionsEditorProp
               }
             }}
           />
-          <Button
-            type="button"
+          <AdminButton
+            variant="primary"
             size="sm"
+            icon={<Plus className="w-3.5 h-3.5" />}
             onClick={() => handleAddIncluded()}
-            className="rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
+            className="shrink-0"
           >
-            <Plus className="w-3.5 h-3.5 mr-1" />
             Add Inclusion
-          </Button>
+          </AdminButton>
         </div>
 
         <div className="space-y-2">
@@ -290,15 +290,15 @@ export const InclusionsExclusionsEditor: React.FC<InclusionsExclusionsEditorProp
               }
             }}
           />
-          <Button
-            type="button"
+          <AdminButton
+            variant="primary"
             size="sm"
+            icon={<Plus className="w-3.5 h-3.5" />}
             onClick={() => handleAddExcluded()}
-            className="rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white shrink-0"
+            className="shrink-0"
           >
-            <Plus className="w-3.5 h-3.5 mr-1" />
             Add Exclusion
-          </Button>
+          </AdminButton>
         </div>
 
         <div className="space-y-2">

@@ -115,7 +115,7 @@ export const AccountSecurityTab: React.FC = () => {
               placeholder="Enter current password"
               className={`w-full h-10 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
                 errors.currentPassword
-                  ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                  ? 'border-rose-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-400/25 bg-rose-50/30'
                   : 'border-slate-200 focus:border-[#8069BF] bg-white'
               }`}
             />
@@ -138,7 +138,7 @@ export const AccountSecurityTab: React.FC = () => {
               placeholder="Minimum 8 characters"
               className={`w-full h-10 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
                 errors.newPassword
-                  ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                  ? 'border-rose-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-400/25 bg-rose-50/30'
                   : 'border-slate-200 focus:border-[#8069BF] bg-white'
               }`}
             />
@@ -159,7 +159,7 @@ export const AccountSecurityTab: React.FC = () => {
               placeholder="Re-enter new password"
               className={`w-full h-10 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
                 errors.confirmPassword
-                  ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                  ? 'border-rose-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-400/25 bg-rose-50/30'
                   : 'border-slate-200 focus:border-[#8069BF] bg-white'
               }`}
             />

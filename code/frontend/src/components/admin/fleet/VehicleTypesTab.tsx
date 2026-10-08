@@ -10,7 +10,6 @@ import {
   Power,
   Image as ImageIcon,
 } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
 import { AdminButton } from '@/components/admin/common/AdminButton';
 import { Badge } from '@/components/ui/Badge';
 import {
@@ -165,9 +164,12 @@ export const VehicleTypesTab: React.FC = () => {
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0 rounded-lg">
+                        <button
+                          type="button"
+                          className="inline-flex items-center justify-center h-8 w-8 p-0 rounded-lg hover:bg-slate-100 text-slate-500 transition cursor-pointer"
+                        >
                           <MoreVertical className="w-4 h-4" />
-                        </Button>
+                        </button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-40 rounded-xl">
                         <DropdownMenuItem onClick={() => handleOpenEdit(vt)} className="gap-2 text-xs">

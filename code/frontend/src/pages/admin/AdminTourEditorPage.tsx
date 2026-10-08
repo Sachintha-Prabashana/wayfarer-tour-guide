@@ -13,7 +13,7 @@ import { ItineraryBuilder } from '@/components/admin/tours/editor/ItineraryBuild
 import { DestinationsVehiclesLinker } from '@/components/admin/tours/editor/DestinationsVehiclesLinker';
 import { InclusionsExclusionsEditor } from '@/components/admin/tours/editor/InclusionsExclusionsEditor';
 import { TourLivePreviewModal } from '@/components/admin/tours/editor/TourLivePreviewModal';
-import { Button } from '@/components/ui/Button';
+import { AdminButton } from '@/components/admin/common/AdminButton';
 import {
   ArrowLeft,
   Save,
@@ -24,11 +24,38 @@ import {
   MapPin,
   ListCheck,
   Loader2,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
-import { toast } from 'sonner';
 import { createTourSchema } from '@/validations/tour.schema';
 
-type EditorTab = 'general' | 'media' | 'itinerary' | 'destinations' | 'inclusions';
+type EditorTab = 'general' | 'itinerary' | 'media' | 'destinations' | 'inclusions';
+
+const TAB_STEPS: EditorTab[] = ['general', 'itinerary', 'media', 'destinations', 'inclusions'];
+
+const TAB_INDEX_MAP: Record<EditorTab, number> = {
+  general: 0,
+  itinerary: 1,
+  media: 2,
+  destinations: 3,
+  inclusions: 4,
+};
+
+const TAB_LABELS: Record<EditorTab, string> = {
+  general: 'General & Pricing',
+  itinerary: 'Itinerary Builder',
+  media: 'Media Gallery',
+  destinations: 'Destinations',
+  inclusions: 'Inclusions & Exclusions',
+};
+
+const TAB_ICONS: Record<EditorTab, React.ComponentType<{ className?: string }>> = {
+  general: Tag,
+  itinerary: CalendarDays,
+  media: ImageIcon,
+  destinations: MapPin,
+  inclusions: ListCheck,
+};
 
 const DEFAULT_FORM_DATA: TourPackageFormData = {
   title: '',
@@ -136,6 +163,123 @@ const AdminTourEditorForm: React.FC<AdminTourEditorFormProps> = ({
     }
   };
 
+  const validateStep = (step: EditorTab): boolean => {
+    const newErrors: Record<string, string> = {};
+
+    if (step === 'general') {
+      if (!formData.title || !formData.title.trim()) {
+        newErrors.title = 'Tour title is required';
+      } else if (formData.title.length > 150) {
+        newErrors.title = 'Title cannot exceed 150 characters';
+      }
+
+      if (formData.durationDays === undefined || formData.durationDays === null || isNaN(Number(formData.durationDays))) {
+        newErrors.durationDays = 'Duration (Days) is required';
+      } else if (Number(formData.durationDays) < 1) {
+        newErrors.durationDays = 'Duration must be at least 1 day';
+      } else if (Number(formData.durationDays) > 60) {
+        newErrors.durationDays = 'Duration cannot exceed 60 days';
+      }
+
+      const price = formData.basePrice !== undefined ? formData.basePrice : formData.priceUSD;
+      if (price === undefined || price === null || isNaN(Number(price))) {
+        newErrors.basePrice = 'Base starting price is required';
+      } else if (Number(price) < 0) {
+        newErrors.basePrice = 'Base price cannot be negative';
+      }
+    }
+
+    if (step === 'itinerary') {
+      const days = formData.itinerary || [];
+      if (days.length === 0) {
+        newErrors.itinerary = 'At least 1 itinerary day is required';
+      } else {
+        days.forEach((day, idx) => {
+          if (!day.title || !day.title.trim()) {
+            newErrors[`itinerary.${idx}.title`] = `Day ${day.day || idx + 1} title is required`;
+          }
+          if (!day.description || !day.description.trim()) {
+            newErrors[`itinerary.${idx}.description`] = `Day ${day.day || idx + 1} narrative description is required`;
+          }
+        });
+      }
+    }
+
+    if (step === 'destinations') {
+      const destIds = formData.destinationIds || [];
+      const destNames = formData.destinations || [];
+      if (destIds.length === 0 && destNames.length === 0) {
+        newErrors.destinationIds = 'Please select at least one destination covered by this tour.';
+      }
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors((prev) => ({ ...prev, ...newErrors }));
+      return false;
+    }
+
+    // Clear step-specific errors if valid
+    setErrors((prev) => {
+      const next = { ...prev };
+      if (step === 'general') {
+        delete next.title;
+        delete next.durationDays;
+        delete next.durationNights;
+        delete next.basePrice;
+        delete next.priceUSD;
+      } else if (step === 'itinerary') {
+        delete next.itinerary;
+        Object.keys(next).forEach((k) => {
+          if (k.startsWith('itinerary.')) delete next[k];
+        });
+      } else if (step === 'destinations') {
+        delete next.destinationIds;
+        delete next.destinationId;
+      }
+      return next;
+    });
+
+    return true;
+  };
+
+  const handleTabChange = (targetTab: EditorTab) => {
+    const currentIdx = TAB_INDEX_MAP[activeTab];
+    const targetIdx = TAB_INDEX_MAP[targetTab];
+
+    // Going backward or clicking same tab is always permitted
+    if (targetIdx <= currentIdx) {
+      setActiveTab(targetTab);
+      return;
+    }
+
+    // If advancing forward, validate all preceding steps
+    for (let i = currentIdx; i < targetIdx; i++) {
+      const stepToValidate = TAB_STEPS[i];
+      const isValid = validateStep(stepToValidate);
+      if (!isValid) {
+        setActiveTab(stepToValidate);
+        return;
+      }
+    }
+
+    setActiveTab(targetTab);
+  };
+
+  const handleNextStep = () => {
+    const currentIdx = TAB_INDEX_MAP[activeTab];
+    if (currentIdx < TAB_STEPS.length - 1) {
+      const nextTab = TAB_STEPS[currentIdx + 1];
+      handleTabChange(nextTab);
+    }
+  };
+
+  const handlePrevStep = () => {
+    const currentIdx = TAB_INDEX_MAP[activeTab];
+    if (currentIdx > 0) {
+      setActiveTab(TAB_STEPS[currentIdx - 1]);
+    }
+  };
+
   const handleSave = () => {
     const rawPayload = {
       title: formData.title,
@@ -166,15 +310,19 @@ const AdminTourEditorForm: React.FC<AdminTourEditorFormProps> = ({
       });
       setErrors(errMap);
 
+      // Automatically switch to the earliest tab containing errors without a disruptive toast
       const firstError = result.error.issues[0];
-      toast.error(firstError?.message || 'Please fix the errors in the form');
       const path = firstError?.path[0];
       if (path === 'title' || path === 'slug' || path === 'durationDays' || path === 'basePrice') {
         setActiveTab('general');
       } else if (path === 'itinerary') {
         setActiveTab('itinerary');
+      } else if (path === 'images' || path === 'imageUrl') {
+        setActiveTab('media');
       } else if (path === 'destinationIds' || path === 'destinationId') {
         setActiveTab('destinations');
+      } else if (path === 'inclusions' || path === 'exclusions') {
+        setActiveTab('inclusions');
       }
       return;
     }
@@ -208,6 +356,8 @@ const AdminTourEditorForm: React.FC<AdminTourEditorFormProps> = ({
     }
   };
 
+  const currentStepIdx = TAB_INDEX_MAP[activeTab];
+
   return (
     <div className="space-y-6">
       {/* Top Header */}
@@ -230,93 +380,57 @@ const AdminTourEditorForm: React.FC<AdminTourEditorFormProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
-          <Button
-            type="button"
+          <AdminButton
             variant="outline"
+            icon={<Eye className="w-4 h-4" />}
             onClick={() => setIsPreviewOpen(true)}
-            className="rounded-xl text-xs font-bold gap-1.5"
           >
-            <Eye className="w-4 h-4" />
-            <span>Live Preview</span>
-          </Button>
+            Live Preview
+          </AdminButton>
 
-          <Button
-            type="button"
+          <AdminButton
+            variant="primary"
+            icon={<Save className="w-4 h-4" />}
+            isLoading={isSaving}
             onClick={handleSave}
-            disabled={isSaving}
-            className="rounded-xl bg-[#8069BF] hover:bg-[#6D57A5] text-white font-bold text-xs shadow-md shadow-[#8069BF]/20 gap-2"
           >
-            {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-            <span>{isEditing ? 'Update Package' : 'Save Package'}</span>
-          </Button>
+            {isEditing ? 'Update Package' : 'Save Package'}
+          </AdminButton>
         </div>
       </div>
 
       {/* Tabs Navigation */}
-      <div className="flex flex-wrap gap-2 p-1.5 bg-slate-100/80 rounded-2xl border border-slate-200 w-fit">
-        <button
-          type="button"
-          onClick={() => setActiveTab('general')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition ${
-            activeTab === 'general' ? 'bg-white text-[#8069BF] shadow-xs' : 'text-slate-600 hover:text-slate-900'
-          }`}
-        >
-          <Tag className="w-4 h-4" />
-          <span>1. General & Pricing</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('itinerary')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition ${
-            activeTab === 'itinerary' ? 'bg-white text-[#8069BF] shadow-xs' : 'text-slate-600 hover:text-slate-900'
-          }`}
-        >
-          <CalendarDays className="w-4 h-4" />
-          <span>2. Itinerary Builder</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('media')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition ${
-            activeTab === 'media' ? 'bg-white text-[#8069BF] shadow-xs' : 'text-slate-600 hover:text-slate-900'
-          }`}
-        >
-          <ImageIcon className="w-4 h-4" />
-          <span>3. Media Gallery</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('destinations')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition ${
-            activeTab === 'destinations' ? 'bg-white text-[#8069BF] shadow-xs' : 'text-slate-600 hover:text-slate-900'
-          }`}
-        >
-          <MapPin className="w-4 h-4" />
-          <span>4. Destinations</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('inclusions')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition ${
-            activeTab === 'inclusions' ? 'bg-white text-[#8069BF] shadow-xs' : 'text-slate-600 hover:text-slate-900'
-          }`}
-        >
-          <ListCheck className="w-4 h-4" />
-          <span>5. Inclusions & Exclusions</span>
-        </button>
+      <div className="overflow-x-auto no-scrollbar -mx-1 px-1 pb-1">
+        <div className="bg-white p-1 sm:p-1.5 rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-xs flex flex-nowrap items-center gap-1 sm:gap-1.5 w-max">
+          {TAB_STEPS.map((tabKey, idx) => {
+            const isActive = activeTab === tabKey;
+            const Icon = TAB_ICONS[tabKey];
+            return (
+              <button
+                key={tabKey}
+                type="button"
+                onClick={() => handleTabChange(tabKey)}
+                className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-lg sm:rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                  isActive
+                    ? 'bg-[#1F1B26] text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                }`}
+              >
+                <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#C9A74D]' : 'text-slate-400'}`} />
+                <span>{`${idx + 1}. ${TAB_LABELS[tabKey]}`}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Active Tab Panel */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xs">
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-8">
         {activeTab === 'general' && (
           <GeneralPricingForm formData={formData} onChange={handleUpdate} errors={errors} />
         )}
         {activeTab === 'itinerary' && (
-          <ItineraryBuilder formData={formData} onChange={handleUpdate} />
+          <ItineraryBuilder formData={formData} onChange={handleUpdate} errors={errors} />
         )}
         {activeTab === 'media' && (
           <MediaGalleryManager
@@ -324,14 +438,51 @@ const AdminTourEditorForm: React.FC<AdminTourEditorFormProps> = ({
             onChange={handleUpdate}
             onCoverFileChange={setCoverImageFile}
             onGalleryFilesChange={setGalleryFiles}
+            errors={errors}
           />
         )}
         {activeTab === 'destinations' && (
-          <DestinationsVehiclesLinker formData={formData} onChange={handleUpdate} />
+          <DestinationsVehiclesLinker formData={formData} onChange={handleUpdate} errors={errors} />
         )}
         {activeTab === 'inclusions' && (
           <InclusionsExclusionsEditor formData={formData} onChange={handleUpdate} />
         )}
+
+        {/* Step Navigation Controls Footer */}
+        <div className="flex items-center justify-between pt-6 border-t border-slate-100">
+          <div>
+            {currentStepIdx > 0 && (
+              <AdminButton
+                variant="outline"
+                icon={<ChevronLeft className="w-4 h-4" />}
+                onClick={handlePrevStep}
+              >
+                Back: {TAB_LABELS[TAB_STEPS[currentStepIdx - 1]]}
+              </AdminButton>
+            )}
+          </div>
+
+          <div className="flex items-center gap-3">
+            {currentStepIdx < TAB_STEPS.length - 1 ? (
+              <AdminButton
+                variant="primary"
+                onClick={handleNextStep}
+              >
+                <span>Continue: {TAB_LABELS[TAB_STEPS[currentStepIdx + 1]]}</span>
+                <ChevronRight className="w-4 h-4" />
+              </AdminButton>
+            ) : (
+              <AdminButton
+                variant="primary"
+                icon={<Save className="w-4 h-4" />}
+                isLoading={isSaving}
+                onClick={handleSave}
+              >
+                {isEditing ? 'Update Tour Package' : 'Save & Publish Tour'}
+              </AdminButton>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Preview Modal */}
