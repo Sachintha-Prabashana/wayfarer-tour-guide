@@ -2,10 +2,10 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { buildFleetDetailPath } from '@/routes/routePaths';
 import { useCurrency } from '@/hooks/useCurrency';
-import type { FleetVehicle } from '@/data/fleetData';
+import type { FleetVehiclePresentation } from '@/types/fleet';
 
 export interface VehicleComparisonCardProps {
-  vehicle: FleetVehicle;
+  vehicle: FleetVehiclePresentation;
 }
 
 export const VehicleComparisonCard: React.FC<VehicleComparisonCardProps> = ({ vehicle }) => {

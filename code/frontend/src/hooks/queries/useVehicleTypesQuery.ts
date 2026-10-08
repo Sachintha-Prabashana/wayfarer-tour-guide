@@ -12,6 +12,7 @@ import type {
 export const VEHICLE_TYPE_KEYS = {
   all: ['vehicleTypes'] as const,
   publicList: () => [...VEHICLE_TYPE_KEYS.all, 'public'] as const,
+  publicDetail: (id: number | string) => [...VEHICLE_TYPE_KEYS.all, 'public', String(id)] as const,
   adminLists: () => [...VEHICLE_TYPE_KEYS.all, 'adminList'] as const,
   adminList: (params?: VehicleTypeQueryParams) =>
     [...VEHICLE_TYPE_KEYS.adminLists(), params] as const,
@@ -21,6 +22,15 @@ export const usePublicVehicleTypesQuery = () => {
   return useQuery({
     queryKey: VEHICLE_TYPE_KEYS.publicList(),
     queryFn: () => vehicleTypeService.getActivePublic(),
+    staleTime: 1000 * 60 * 10,
+  });
+};
+
+export const usePublicVehicleTypeByIdQuery = (id: number | string | undefined) => {
+  return useQuery({
+    queryKey: VEHICLE_TYPE_KEYS.publicDetail(id || ''),
+    queryFn: () => vehicleTypeService.getPublicById(id!),
+    enabled: !!id,
     staleTime: 1000 * 60 * 10,
   });
 };

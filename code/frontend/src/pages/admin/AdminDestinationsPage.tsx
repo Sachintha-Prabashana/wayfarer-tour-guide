@@ -9,7 +9,7 @@ import {
   Eye,
   RefreshCw,
 } from 'lucide-react';
-import { AdminButton } from '@/components/admin/common/AdminButton';
+import { AdminButton, AdminTableEmptyState } from '@/components/admin/common';
 import {
   useDestinationsQuery,
   useUpdateDestinationMutation,
@@ -175,31 +175,65 @@ export const AdminDestinationsPage: React.FC = () => {
 
       {/* Destinations Table */}
       <div className="bg-white rounded-2xl border border-[#7C7296]/15 shadow-sm overflow-hidden">
-        {isLoading ? (
-          <div className="p-12 text-center text-slate-400 text-xs flex items-center justify-center gap-2">
-            <RefreshCw className="w-4 h-4 animate-spin text-[#8069BF]" />
-            Loading destinations from backend...
-          </div>
-        ) : destinations.length === 0 ? (
-          <div className="p-12 text-center space-y-2">
-            <MapPin className="w-8 h-8 text-slate-300 mx-auto" />
-            <p className="text-sm font-bold text-slate-700">No destinations found</p>
-            <p className="text-xs text-slate-400">Try adjusting your filters or create a new destination.</p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#F4F3F7] text-slate-500 font-bold uppercase tracking-wider text-[10px] border-b border-[#7C7296]/15">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-[#F4F3F7] text-slate-500 font-bold uppercase tracking-wider text-[10px] border-b border-[#7C7296]/15">
+              <tr>
+                <th className="py-3.5 px-4">Destination</th>
+                <th className="py-3.5 px-4">Region</th>
+                <th className="py-3.5 px-4">Linked Tours</th>
+                <th className="py-3.5 px-4">Spotlight</th>
+                <th className="py-3.5 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
+              {isLoading ? (
                 <tr>
-                  <th className="py-3.5 px-4">Destination</th>
-                  <th className="py-3.5 px-4">Region</th>
-                  <th className="py-3.5 px-4">Linked Tours</th>
-                  <th className="py-3.5 px-4">Spotlight</th>
-                  <th className="py-3.5 px-4 text-right">Actions</th>
+                  <td colSpan={5} className="py-12 text-center text-slate-400 text-xs">
+                    <div className="flex items-center justify-center gap-2">
+                      <RefreshCw className="w-4 h-4 animate-spin text-[#8069BF]" />
+                      Loading destinations from backend...
+                    </div>
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
-                {destinations.map((dest) => (
+              ) : destinations.length === 0 ? (
+                <AdminTableEmptyState
+                  colSpan={5}
+                  icon={MapPin}
+                  title={
+                    search || selectedRegion !== 'all' || featuredOnly !== undefined
+                      ? 'No destinations found'
+                      : 'No destinations in catalog'
+                  }
+                  description={
+                    search || selectedRegion !== 'all' || featuredOnly !== undefined
+                      ? 'No destinations match your current search or filter criteria.'
+                      : 'Start building your travel network by adding popular attractions and spots across Sri Lanka.'
+                  }
+                  onClearFilters={
+                    search || selectedRegion !== 'all' || featuredOnly !== undefined
+                      ? () => {
+                          setSearch('');
+                          setSelectedRegion('all');
+                          setFeaturedOnly(undefined);
+                        }
+                      : undefined
+                  }
+                  action={
+                    !search && selectedRegion === 'all' && featuredOnly === undefined
+                      ? {
+                          label: 'Add Destination',
+                          onClick: () => {
+                            setEditingDestination(null);
+                            setIsFormDrawerOpen(true);
+                          },
+                          icon: <Plus className="w-4 h-4" />,
+                        }
+                      : undefined
+                  }
+                />
+              ) : (
+                destinations.map((dest) => (
                   <tr key={dest.id} className="hover:bg-slate-50/70 transition">
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-3">
@@ -275,11 +309,11 @@ export const AdminDestinationsPage: React.FC = () => {
                       </div>
                     </td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
 
         {/* Pagination */}
         {totalPages > 1 && (

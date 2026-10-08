@@ -1,9 +1,13 @@
 import React, { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { getFleetVehicleById, FLEET_DATA, type FleetVehicle } from '@/data/fleetData';
 import { PUBLIC_ROUTES } from '@/routes/routePaths';
 import { useCurrency } from '@/hooks/useCurrency';
 import { SeoHead } from '@/components/common/SeoHead';
+import {
+  usePublicVehicleTypeByIdQuery,
+  usePublicVehicleTypesQuery,
+} from '@/hooks/queries/useVehicleTypesQuery';
+import { getVehicleTypePresentation } from '@/types/fleet';
 
 // Modular Fleet Components
 import { VehicleQuickMetrics } from '@/components/fleet/VehicleQuickMetrics';
@@ -17,6 +21,8 @@ import {
   ArrowRight,
   CheckCircle2,
   MessageCircle,
+  Car,
+  AlertCircle,
 } from 'lucide-react';
 
 export const VehicleDetailsPage: React.FC = () => {
@@ -24,14 +30,14 @@ export const VehicleDetailsPage: React.FC = () => {
   const navigate = useNavigate();
   const { formatPrice } = useCurrency();
 
-  // Find vehicle by ID or fallback to first vehicle
-  const vehicle: FleetVehicle = getFleetVehicleById(id || '') || FLEET_DATA[0];
+  const { data: vehicleType, isLoading, isError } = usePublicVehicleTypeByIdQuery(id);
+  const { data: allTypes } = usePublicVehicleTypesQuery();
 
   // Booking Widget State
   const [charterType, setCharterType] = useState<'multi-day' | 'airport'>('multi-day');
   const [startDate, setStartDate] = useState<string>('2026-03-15');
   const [endDate, setEndDate] = useState<string>('2026-03-22');
-  const [pickupLocation, setPickupLocation] = useState<string>('Bandaranaike Int\'l Airport (CMB)');
+  const [pickupLocation, setPickupLocation] = useState<string>("Bandaranaike Int'l Airport (CMB)");
   const [childSeatAddon, setChildSeatAddon] = useState<boolean>(true);
 
   // Calculate rental duration in days
@@ -45,7 +51,55 @@ export const VehicleDetailsPage: React.FC = () => {
   };
 
   const daysCount = calculateDays();
+
+  // Loading State
+  if (isLoading) {
+    return (
+      <div className="bg-[#faf8f5] text-[#1c1924] min-h-screen py-16 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto space-y-8 animate-pulse">
+          <div className="h-6 w-48 bg-slate-200 rounded" />
+          <div className="h-12 w-2/3 bg-slate-200 rounded-lg" />
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+            <div className="lg:col-span-2 h-96 bg-slate-200 rounded-2xl" />
+            <div className="h-96 bg-slate-200 rounded-2xl" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Not Found / Error State
+  if (isError || !vehicleType) {
+    return (
+      <div className="bg-[#faf8f5] text-[#1c1924] min-h-screen flex items-center justify-center p-6">
+        <div className="bg-white rounded-3xl p-8 max-w-md w-full text-center space-y-4 shadow-xl border border-slate-200">
+          <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto">
+            <AlertCircle className="w-6 h-6" />
+          </div>
+          <h2 className="text-xl font-bold text-[#1F1B26]">Vehicle Category Not Found</h2>
+          <p className="text-xs text-slate-500">
+            The requested fleet vehicle tier does not exist or is currently inactive.
+          </p>
+          <div className="pt-2">
+            <Link
+              to={PUBLIC_ROUTES.HOME}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1c3829] text-white text-xs font-bold hover:bg-[#14291e] transition shadow-md"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back to Home</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const vehicle = getVehicleTypePresentation(vehicleType);
   const totalPriceUSD = vehicle.pricePerDayUSD * daysCount;
+
+  const otherVehicles = (allTypes || [])
+    .filter((vt) => String(vt.id) !== String(vehicleType.id))
+    .map(getVehicleTypePresentation);
 
   const handleReserveClick = () => {
     navigate(PUBLIC_ROUTES.QUOTE_REQUEST, {
@@ -118,90 +172,142 @@ export const VehicleDetailsPage: React.FC = () => {
 
             {/* SLTDA Official Badge */}
             <div className="shrink-0 self-start">
-              <div className="bg-white px-4 py-3 rounded-2xl border border-[#e8e2d5] shadow-xs flex items-center gap-2.5 text-xs text-[#1c3829] font-bold">
-                <CheckCircle2 className="w-4 h-4 text-[#ca9e48] shrink-0" />
-                <span>Official SLTDA Licensed Chauffeur & Carrier</span>
+              <div className="bg-[#f0e8d5] border border-[#e2d6bc] px-4 py-2.5 rounded-2xl flex items-center gap-3">
+                <div className="w-8 h-8 rounded-xl bg-[#1c3829] text-[#e0bd58] flex items-center justify-center font-bold text-xs">
+                  LK
+                </div>
+                <div>
+                  <span className="text-[10px] font-extrabold text-[#7a591e] uppercase tracking-wider block">
+                    TOURIST BOARD VERIFIED
+                  </span>
+                  <span className="text-xs font-bold text-[#1c1924]">
+                    SLTDA Certified Chauffeur Fleet
+                  </span>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Quick Metrics Component */}
+          {/* 5-Column Key Performance Highlights */}
           <VehicleQuickMetrics metrics={vehicle.quickMetrics} />
         </div>
       </div>
 
-      {/* ─── 2. VISUAL FLEET PORTFOLIO COMPONENT ─── */}
-      <VehiclePortfolio portfolio={vehicle.portfolio} vehicleName={vehicle.name} />
-
-      {/* ─── 3. TWO-COLUMN MAIN CONTENT (Overview + Specs & Sticky Booking Widget) ─── */}
+      {/* ─── 2. MAIN CONTENT & STICKY BOOKING SECTION ────────────────────────── */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 items-start">
-          
-          {/* Left Column (2/3 width) - Overview & Specifications */}
+          {/* LEFT 2 COLUMNS: Visual Showcase & Specifications */}
           <div className="lg:col-span-2 space-y-10">
-            {/* Overview Copy Section */}
-            <div className="space-y-4">
-              <span className="text-xs font-bold uppercase tracking-widest text-[#7a591e]">
-                THE WAYFARER STANDARD
-              </span>
-              <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#17151e]">
-                Curated for the Mountain Switchbacks of Ceylon
+            {/* Primary Hero Photo Showcase */}
+            <div className="relative rounded-3xl overflow-hidden shadow-xl border border-[#e8e2d5] bg-slate-900 group">
+              <div className="h-80 sm:h-[420px] w-full">
+                <img
+                  src={vehicle.image}
+                  alt={vehicle.name}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                />
+              </div>
+
+              {/* Badges on Hero Image */}
+              <div className="absolute top-4 left-4 flex flex-wrap gap-2">
+                <span className="bg-black/60 backdrop-blur-md text-white text-xs font-bold px-3 py-1.5 rounded-xl border border-white/20 flex items-center gap-1.5">
+                  <Car className="w-3.5 h-3.5 text-[#e0bd58]" />
+                  <span>{vehicle.modelBadge}</span>
+                </span>
+                <span className="bg-[#1c3829]/90 backdrop-blur-md text-[#e0bd58] text-xs font-bold px-3 py-1.5 rounded-xl border border-[#2b523c]">
+                  {vehicle.guestBadge}
+                </span>
+              </div>
+
+              {/* Bottom Inclusions Bar on Image */}
+              <div className="absolute bottom-0 inset-x-0 bg-linear-to-t from-black/85 via-black/40 to-transparent p-6 text-white flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-4 text-xs font-medium">
+                  <span className="flex items-center gap-1.5 text-emerald-400">
+                    <CheckCircle2 className="w-4 h-4" /> 100% Guaranteed Private
+                  </span>
+                  <span className="flex items-center gap-1.5 text-slate-200">
+                    <CheckCircle2 className="w-4 h-4 text-[#e0bd58]" /> Unlimited Fuel Included
+                  </span>
+                </div>
+                <span className="text-xs text-slate-300 italic">{vehicle.model}</span>
+              </div>
+            </div>
+
+            {/* Vehicle Overview Narrative */}
+            <div className="bg-white p-8 rounded-3xl border border-[#e8e2d5] space-y-4 shadow-xs">
+              <div className="text-xs font-extrabold uppercase tracking-widest text-[#7a591e]">
+                VEHICLE OVERVIEW & CAPABILITY
+              </div>
+              <h3 className="text-2xl font-serif font-bold text-[#1c1924]">
+                Engineered for Island Touring in Utmost Comfort
               </h3>
-              <div className="space-y-3 text-sm text-[#4a453e] leading-relaxed">
+              <div className="space-y-3 text-xs sm:text-sm text-[#5d586c] leading-relaxed">
                 {vehicle.overviewParagraphs.map((para, idx) => (
                   <p key={idx}>{para}</p>
                 ))}
               </div>
-            </div>
 
-            {/* Technical & Comfort Specifications Grid */}
-            <div className="space-y-6 pt-4 border-t border-[#ece6d9]">
-              <div className="flex items-center justify-between">
-                <h4 className="text-xl font-serif font-bold text-[#17151e]">
-                  Technical & Comfort Specifications
-                </h4>
-                <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#1c3829] bg-[#e4ede6] border border-[#cbe0d0] px-3 py-1 rounded-md">
-                  {vehicle.modelBadge}
+              {/* Recommended Travelers Pill */}
+              <div className="pt-4 border-t border-[#f0e8d5] flex items-center gap-3">
+                <span className="text-xs font-bold text-[#1c1924]">Best Suited For:</span>
+                <span className="text-xs font-semibold bg-[#faf6eb] text-[#7a591e] px-3 py-1.5 rounded-lg border border-[#f0e6cf]">
+                  {vehicle.recommendedFor}
                 </span>
               </div>
+            </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Standard Equipment & Safety Specs Grid */}
+            <div className="space-y-4">
+              <div className="text-xs font-extrabold uppercase tracking-widest text-[#7a591e]">
+                STANDARD SPECIFICATIONS
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                 {vehicle.specCards.map((spec, idx) => (
                   <VehicleSpecCard key={idx} spec={spec} />
                 ))}
               </div>
             </div>
 
-            {/* ─── 4. THE HUMAN ELEMENT (Chauffeur Showcase Card) ─── */}
-            <div className="bg-white rounded-2xl border border-[#e8e2d5] p-6 sm:p-8 space-y-6 shadow-xs">
-              <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-center">
-                <div className="relative w-full sm:w-44 h-48 rounded-xl overflow-hidden shrink-0 border border-slate-200">
+            {/* Dedicated Chauffeur Profile */}
+            <div className="bg-[#1c3829] text-white p-8 rounded-3xl shadow-xl space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2b523c] pb-6">
+                <div>
+                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#e0bd58]">
+                    PROFESSIONAL CREW
+                  </span>
+                  <h3 className="text-2xl font-serif font-bold text-white mt-1">
+                    Your Dedicated Chauffeur-Guide
+                  </h3>
+                </div>
+                <div className="px-3 py-1.5 rounded-xl bg-[#13261b] border border-[#2b523c] text-xs font-semibold text-[#e0bd58] self-start">
+                  ✓ SLTDA Licensed & Insured
+                </div>
+              </div>
+
+              <div className="flex flex-col md:flex-row gap-6 items-start">
+                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden shrink-0 border border-white/20 bg-slate-800">
                   <img
                     src={vehicle.chauffeur.image}
                     alt={vehicle.chauffeur.name}
                     className="w-full h-full object-cover"
                   />
-                  <div className="absolute top-2 left-2 bg-[#1c3829] text-white text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded">
-                    CHAUFFEUR GUIDE CERTIFIED
-                  </div>
                 </div>
 
                 <div className="space-y-3">
-                  <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#7a591e]">
-                    THE HUMAN ELEMENT
-                  </span>
-                  <h4 className="text-xl font-serif font-bold text-[#17151e]">
-                    Not Just a Driver — Your Island Navigator
-                  </h4>
-                  <p className="text-xs text-[#5d586c] leading-relaxed">
+                  <div>
+                    <h4 className="text-lg font-bold text-white">{vehicle.chauffeur.name}</h4>
+                    <p className="text-xs text-[#e0bd58] font-medium">{vehicle.chauffeur.title}</p>
+                  </div>
+
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
                     {vehicle.chauffeur.description}
                   </p>
 
-                  <div className="flex flex-wrap gap-4 pt-1">
-                    {vehicle.chauffeur.highlights.map((h, i) => (
-                      <div key={i} className="flex items-center gap-1.5 text-xs font-bold text-[#1c3829]">
-                        <CheckCircle2 className="w-4 h-4 text-[#ca9e48]" />
-                        <span>{h}</span>
+                  <div className="space-y-1.5 pt-1">
+                    {vehicle.chauffeur.highlights.map((item, idx) => (
+                      <div key={idx} className="flex items-center gap-2 text-xs text-slate-200">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#e0bd58] shrink-0" />
+                        <span>{item}</span>
                       </div>
                     ))}
                   </div>
@@ -209,258 +315,215 @@ export const VehicleDetailsPage: React.FC = () => {
               </div>
             </div>
 
-            {/* ─── 5. COMPREHENSIVE INCLUSIONS ─── */}
-            <div className="bg-white rounded-2xl border border-[#e8e2d5] p-6 sm:p-8 space-y-6 shadow-xs">
-              <div>
-                <h4 className="text-xl font-serif font-bold text-[#17151e]">
-                  Comprehensive Inclusions & Operational Guarantees
-                </h4>
-                <p className="text-xs text-[#5d586c] mt-1">
-                  Wayfarer operates with zero hidden charges. Our daily charter price covers all operational and personnel aspects of your transit.
-                </p>
+            {/* Optimal Routes Recommendations */}
+            <div className="space-y-4">
+              <div className="text-xs font-extrabold uppercase tracking-widest text-[#7a591e]">
+                RECOMMENDED ITINERARIES FOR THIS VEHICLE
               </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                {vehicle.inclusions.map((inclusion, idx) => (
-                  <div key={idx} className="flex items-start gap-2.5 text-xs text-[#2c2823]">
-                    <CheckCircle2 className="w-4 h-4 text-[#ca9e48] shrink-0 mt-0.5" />
-                    <span>{inclusion}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* ─── 6. OPTIMAL TOPOGRAPHY ─── */}
-            <div className="space-y-4 pt-4 border-t border-[#ece6d9]">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-widest text-[#7a591e]">
-                  OPTIMAL TOPOGRAPHY
-                </span>
-                <h4 className="text-2xl font-serif font-bold text-[#17151e] mt-0.5">
-                  Curated Routes Tailored for {vehicle.category === 'suv' ? '4WD' : vehicle.name}
-                </h4>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {vehicle.optimalRoutes.map((route, idx) => (
                   <VehicleRouteCard key={idx} route={route} />
                 ))}
               </div>
             </div>
-
           </div>
 
-          {/* ─── Right Column (1/3 width) - Sticky Interactive Booking Card ─── */}
-          <div className="lg:col-span-1 sticky top-6 space-y-6">
-            <div className="bg-white rounded-3xl border border-[#e8e2d5] p-6 sm:p-7 shadow-xl space-y-6">
-              
-              {/* Daily Rate & Title */}
-              <div className="border-b border-[#f0ece1] pb-5">
+          {/* RIGHT 1 COLUMN: Sticky Instant Booking / Quote Widget */}
+          <div className="lg:col-span-1 lg:sticky lg:top-8 space-y-6">
+            <div className="bg-white rounded-3xl p-6 sm:p-7 border border-[#e8e2d5] shadow-xl space-y-6">
+              {/* Pricing Header */}
+              <div className="space-y-1 border-b border-[#f0e8d5] pb-5">
+                <span className="text-[11px] font-bold uppercase tracking-widest text-[#7a591e] block">
+                  ALL-INCLUSIVE DAILY RATE
+                </span>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-extrabold text-[#17151e]">
+                  <span className="text-3xl sm:text-4xl font-black text-[#1c1924]">
                     {formatPrice(vehicle.pricePerDayUSD)}
                   </span>
-                  <span className="text-xs text-[#5d586c] font-medium">/ day (all-inclusive)</span>
+                  <span className="text-xs text-[#5d586c] font-medium">/ per day</span>
                 </div>
-                <p className="text-xs text-[#7e768a] mt-1">
-                  Vehicle, private chauffeur guide, fuel & expressway tolls included
+                <p className="text-[11px] text-emerald-700 font-semibold pt-1">
+                  ✓ Fuel, Chauffeur Allowance, Highway Tolls & Taxes Included
                 </p>
               </div>
 
-              {/* Charter Type Tabs */}
-              <div className="space-y-2">
-                <label className="text-xs font-bold text-[#1c1924] block">Charter Type</label>
-                <div className="bg-[#f5f0e6] p-1 rounded-xl border border-[#e8e2d5] flex items-center">
-                  <button
-                    type="button"
-                    onClick={() => setCharterType('multi-day')}
-                    className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${
-                      charterType === 'multi-day'
-                        ? 'bg-[#1c3829] text-white shadow-xs'
-                        : 'text-[#5d586c] hover:text-[#1c1924]'
-                    }`}
-                  >
-                    Multi-Day Tour
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCharterType('airport')}
-                    className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${
-                      charterType === 'airport'
-                        ? 'bg-[#1c3829] text-white shadow-xs'
-                        : 'text-[#5d586c] hover:text-[#1c1924]'
-                    }`}
-                  >
-                    Airport Transfer
-                  </button>
+              {/* Charter Configuration Form */}
+              <div className="space-y-4 text-xs">
+                {/* Service Type Radio */}
+                <div className="space-y-1.5">
+                  <label className="font-bold text-[#1c1924] block">Service Type</label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setCharterType('multi-day')}
+                      className={`p-2.5 rounded-xl border font-bold text-center transition cursor-pointer ${
+                        charterType === 'multi-day'
+                          ? 'bg-[#1c3829] text-white border-[#1c3829]'
+                          : 'bg-[#faf8f5] text-[#5d586c] border-[#e8e2d5] hover:border-[#1c3829]'
+                      }`}
+                    >
+                      Multi-Day Island Tour
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCharterType('airport')}
+                      className={`p-2.5 rounded-xl border font-bold text-center transition cursor-pointer ${
+                        charterType === 'airport'
+                          ? 'bg-[#1c3829] text-white border-[#1c3829]'
+                          : 'bg-[#faf8f5] text-[#5d586c] border-[#e8e2d5] hover:border-[#1c3829]'
+                      }`}
+                    >
+                      Airport / Point-to-Point
+                    </button>
+                  </div>
+                </div>
+
+                {/* Date Selectors */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <label className="font-bold text-[#1c1924] block">Start Date</label>
+                    <input
+                      type="date"
+                      value={startDate}
+                      onChange={(e) => setStartDate(e.target.value)}
+                      className="w-full p-2.5 rounded-xl border border-[#e8e2d5] bg-[#faf8f5] text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#1c3829]"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="font-bold text-[#1c1924] block">End Date</label>
+                    <input
+                      type="date"
+                      value={endDate}
+                      onChange={(e) => setEndDate(e.target.value)}
+                      className="w-full p-2.5 rounded-xl border border-[#e8e2d5] bg-[#faf8f5] text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#1c3829]"
+                    />
+                  </div>
+                </div>
+
+                {/* Pickup Location */}
+                <div className="space-y-1">
+                  <label className="font-bold text-[#1c1924] block">Pickup Location</label>
+                  <input
+                    type="text"
+                    value={pickupLocation}
+                    onChange={(e) => setPickupLocation(e.target.value)}
+                    placeholder="Hotel name or Airport (CMB)"
+                    className="w-full p-2.5 rounded-xl border border-[#e8e2d5] bg-[#faf8f5] text-xs focus:outline-none focus:ring-2 focus:ring-[#1c3829]"
+                  />
+                </div>
+
+                {/* Add-on Toggle */}
+                <div className="pt-2">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={childSeatAddon}
+                      onChange={(e) => setChildSeatAddon(e.target.checked)}
+                      className="rounded text-[#1c3829] focus:ring-[#1c3829]"
+                    />
+                    <span className="text-xs text-[#5d586c]">
+                      Complimentary Infant/Child Safety Seat (ISOFIX)
+                    </span>
+                  </label>
                 </div>
               </div>
 
-              {/* Start & End Date Inputs */}
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-xs font-bold text-[#1c1924] mb-1 block">Start Date</label>
-                  <input
-                    type="date"
-                    value={startDate}
-                    onChange={(e) => setStartDate(e.target.value)}
-                    className="w-full bg-[#faf8f5] border border-[#e8e2d5] rounded-xl px-3 py-2 text-xs font-medium text-[#1c1924] outline-none focus:border-[#ca9e48]"
-                  />
+              {/* Price Calculation Box */}
+              <div className="bg-[#faf6eb] p-4 rounded-2xl border border-[#f0e6cf] space-y-2">
+                <div className="flex items-center justify-between text-xs text-[#7a591e]">
+                  <span>Duration:</span>
+                  <span className="font-bold text-[#1c1924]">{daysCount} Days</span>
                 </div>
-                <div>
-                  <label className="text-xs font-bold text-[#1c1924] mb-1 block">End Date</label>
-                  <input
-                    type="date"
-                    value={endDate}
-                    onChange={(e) => setEndDate(e.target.value)}
-                    className="w-full bg-[#faf8f5] border border-[#e8e2d5] rounded-xl px-3 py-2 text-xs font-medium text-[#1c1924] outline-none focus:border-[#ca9e48]"
-                  />
+                <div className="flex items-center justify-between text-xs text-[#7a591e]">
+                  <span>Daily Rate:</span>
+                  <span className="font-bold text-[#1c1924]">
+                    {formatPrice(vehicle.pricePerDayUSD)}
+                  </span>
+                </div>
+                <div className="border-t border-[#e8dcc4] pt-2 flex items-center justify-between">
+                  <span className="text-xs font-bold text-[#1c1924]">Estimated Charter:</span>
+                  <span className="text-lg font-black text-[#1c3829]">
+                    {formatPrice(totalPriceUSD)}
+                  </span>
                 </div>
               </div>
 
-              {/* Pickup Location Select */}
-              <div>
-                <label className="text-xs font-bold text-[#1c1924] mb-1 block">Pickup Location</label>
-                <select
-                  value={pickupLocation}
-                  onChange={(e) => setPickupLocation(e.target.value)}
-                  className="w-full bg-[#faf8f5] border border-[#e8e2d5] rounded-xl px-3 py-2.5 text-xs font-medium text-[#1c1924] outline-none focus:border-[#ca9e48]"
+              {/* Action Buttons */}
+              <div className="space-y-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={handleReserveClick}
+                  className="w-full py-3.5 px-4 rounded-xl bg-[#1c3829] hover:bg-[#14291e] text-white text-xs sm:text-sm font-bold shadow-lg shadow-[#1c3829]/20 transition flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <option>Bandaranaike Int'l Airport (CMB)</option>
-                  <option>Colombo City / Mount Lavinia Hotel</option>
-                  <option>Kandy Cultural Center Hotel</option>
-                  <option>Galle Fort / Mirissa Resort</option>
-                  <option>Custom Villa / Private Residence</option>
-                </select>
-              </div>
+                  <span>Request Custom Quote for This Vehicle</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
 
-              {/* Add-on Checkbox */}
-              <div className="bg-[#faf8f5] p-3 rounded-xl border border-[#e8e2d5] flex items-center justify-between">
-                <label className="flex items-center gap-2 text-xs font-medium text-[#1c1924] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={childSeatAddon}
-                    onChange={(e) => setChildSeatAddon(e.target.checked)}
-                    className="accent-[#ca9e48] rounded"
-                  />
-                  <span>Britax Child Safety Seat</span>
-                </label>
-                <span className="text-[10px] font-bold text-[#1c3829] bg-[#e4ede6] px-2 py-0.5 rounded">
-                  Complimentary
-                </span>
-              </div>
-
-              {/* Dynamic Price Breakdown */}
-              <div className="space-y-2.5 pt-2 border-t border-[#f0ece1] text-xs">
-                <div className="flex justify-between text-[#5d586c]">
-                  <span>Charter ({daysCount} {daysCount === 1 ? 'Day' : 'Days'} @ {formatPrice(vehicle.pricePerDayUSD)}/day)</span>
-                  <span className="font-semibold text-[#1c1924]">{formatPrice(totalPriceUSD)}</span>
-                </div>
-                <div className="flex justify-between text-[#5d586c]">
-                  <span>Chauffeur Meals & Lodging</span>
-                  <span className="font-bold text-[#1c3829]">Included</span>
-                </div>
-                <div className="flex justify-between text-[#5d586c]">
-                  <span>Expressway Tolls & Fuel</span>
-                  <span className="font-bold text-[#1c3829]">Included</span>
-                </div>
-                <div className="flex justify-between text-[#5d586c]">
-                  <span>Unlimited 5G Wi-Fi & Coconuts</span>
-                  <span className="font-bold text-[#1c3829]">Included</span>
-                </div>
-              </div>
-
-              {/* Total Estimated Price */}
-              <div className="pt-3 border-t border-[#1c1924]/10 flex items-baseline justify-between">
-                <span className="text-sm font-bold text-[#1c1924]">Total Estimated</span>
-                <span className="text-2xl font-extrabold text-[#17151e]">
-                  {formatPrice(totalPriceUSD)}
-                </span>
-              </div>
-
-              {/* Primary Action Button */}
-              <button
-                type="button"
-                onClick={handleReserveClick}
-                className="w-full bg-[#ca9e48] hover:bg-[#b88f3a] active:scale-[0.99] text-[#1c3829] font-bold text-xs py-4 rounded-xl shadow-md shadow-amber-900/10 flex items-center justify-center gap-2 transition cursor-pointer"
-              >
-                <span>Reserve This Vehicle</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-
-              {/* Secondary Action */}
-              <Link
-                to={PUBLIC_ROUTES.CUSTOM_TOUR}
-                className="w-full border border-[#e8e2d5] hover:bg-[#faf8f5] text-[#1c1924] font-bold text-xs py-3 rounded-xl flex items-center justify-center transition"
-              >
-                Add to Custom Tour Planner
-              </Link>
-
-              {/* WhatsApp Dispatch Help Box */}
-              <div className="p-4 rounded-2xl bg-[#faf6eb] border border-[#f0e6cf] text-xs space-y-2">
-                <p className="font-bold text-[#7a591e] flex items-center gap-1.5">
-                  <MessageCircle className="w-4 h-4 text-[#ca9e48]" />
-                  <span>Need Baggage or Route Clarification?</span>
-                </p>
-                <p className="text-[#5d586c] text-[11px] leading-relaxed">
-                  Connect with Senior Island Dispatch directly on WhatsApp for real-time luggage dimension checks or tailored transit advice.
-                </p>
                 <a
-                  href="https://wa.me/94112345678"
+                  href="https://wa.me/94770000000?text=Hi%20Wayfarer,%20I'm%20interested%20in%20reserving%20the%20Prado%20fleet."
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-bold text-[#1c3829] hover:underline flex items-center gap-1 mt-1 text-[11px]"
+                  className="w-full py-2.5 px-4 rounded-xl bg-[#faf8f5] hover:bg-[#ede5d5] text-[#1c1924] border border-[#e8e2d5] text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <span>Chat with Dispatch: +94 11 234 5678</span>
-                  <ArrowRight className="w-3 h-3 text-[#ca9e48]" />
+                  <MessageCircle className="w-4 h-4 text-emerald-600" />
+                  <span>Chat with Tour Concierge on WhatsApp</span>
                 </a>
               </div>
 
-              {/* Free Cancellation Guarantee */}
-              <div className="text-center space-y-1 pt-1">
-                <p className="text-[11px] text-[#7e768a]">
-                  🛡️ Free cancellation up to 72 hours prior to arrival
-                </p>
-                <p className="text-[10px] text-[#9b94a8]">
-                  SLTDA Registered Luxury Fleet Operator · Lic. TA/2022/419
-                </p>
+              {/* Guarantees List */}
+              <div className="border-t border-[#f0e8d5] pt-4 space-y-2 text-[11px] text-[#5d586c]">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>Free cancellation up to 48h prior to pickup</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>No hidden fuel surcharges or highway toll fees</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>Verified English-speaking Sri Lankan chauffeur</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ─── 3. ASYMMETRIC VISUAL PORTFOLIO SECTION ──────────────────────────── */}
+      <VehiclePortfolio portfolio={vehicle.portfolio} vehicleName={vehicle.name} />
+
+      {/* ─── 4. ALTERNATIVE FLEET COMPARISON SECTION ─────────────────────────── */}
+      {otherVehicles.length > 0 && (
+        <div className="bg-[#faf8f5] py-16 border-t border-[#ece6d9]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-widest text-[#7a591e]">
+                  ALTERNATIVE TRANSPORTS
+                </span>
+                <h3 className="text-2xl font-serif font-bold text-[#17151e] mt-0.5">
+                  Explore Other Fleet Categories
+                </h3>
               </div>
 
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      {/* ─── 7. ALTERNATIVE TRANSPORTS SECTION ───────────────────────────────── */}
-      <div className="bg-[#faf7fc] py-16 border-t border-[#ece6d9]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="flex items-center justify-between">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-widest text-[#7a591e]">
-                ALTERNATIVE TRANSPORTS
-              </span>
-              <h3 className="text-2xl font-serif font-bold text-[#17151e] mt-0.5">
-                Explore Other Fleet Categories
-              </h3>
+              <a
+                href="/#fleet"
+                className="text-xs font-bold text-[#1c3829] hover:text-[#ca9e48] transition flex items-center gap-1"
+              >
+                <span>View Full Fleet Comparison</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </a>
             </div>
 
-            <a
-              href="/#fleet"
-              className="text-xs font-bold text-[#1c3829] hover:text-[#ca9e48] transition flex items-center gap-1"
-            >
-              <span>View Full Fleet Comparison</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </a>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {FLEET_DATA.filter((v) => v.id !== vehicle.id).map((other) => (
-              <VehicleComparisonCard key={other.id} vehicle={other} />
-            ))}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {otherVehicles.map((other) => (
+                <VehicleComparisonCard key={other.id} vehicle={other} />
+              ))}
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

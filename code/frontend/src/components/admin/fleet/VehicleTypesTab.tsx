@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Car,
   Plus,
   Users,
   Briefcase,
@@ -10,7 +11,7 @@ import {
   Power,
   Image as ImageIcon,
 } from 'lucide-react';
-import { AdminButton } from '@/components/admin/common/AdminButton';
+import { AdminButton, AdminTableEmptyState } from '@/components/admin/common';
 import { Badge } from '@/components/ui/Badge';
 import {
   Table,
@@ -102,11 +103,20 @@ export const VehicleTypesTab: React.FC = () => {
                 </TableCell>
               </TableRow>
             ) : !vehicleTypes || vehicleTypes.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={5} className="h-40 text-center text-slate-400 text-xs">
-                  No vehicle types configured.
-                </TableCell>
-              </TableRow>
+              <AdminTableEmptyState
+                colSpan={5}
+                icon={Car}
+                title="No vehicle types configured"
+                description="Create vehicle categories (Sedan, Van, Luxury SUV, Mini Bus) to classify your fleet and define passenger capacities."
+                action={{
+                  label: 'Add Vehicle Type',
+                  onClick: () => {
+                    setEditingType(null);
+                    setIsFormOpen(true);
+                  },
+                  icon: <Plus className="w-4 h-4" />,
+                }}
+              />
             ) : (
               vehicleTypes.map((vt) => (
                 <TableRow key={vt.id} className="hover:bg-slate-50/80 transition">

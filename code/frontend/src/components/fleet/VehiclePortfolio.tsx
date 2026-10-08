@@ -1,9 +1,9 @@
 import React from 'react';
 import { ShieldCheck } from 'lucide-react';
-import type { FleetVehicle } from '@/data/fleetData';
+import type { FleetVehiclePresentation } from '@/types/fleet';
 
 export interface VehiclePortfolioProps {
-  portfolio: FleetVehicle['portfolio'];
+  portfolio: FleetVehiclePresentation['portfolio'];
   vehicleName: string;
 }
 

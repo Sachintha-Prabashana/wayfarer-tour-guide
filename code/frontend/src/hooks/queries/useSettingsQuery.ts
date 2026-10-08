@@ -4,6 +4,7 @@ import { settingsService } from '@/services/settingsService';
 import type { ApiErrorResponse } from '@/types/types';
 import type {
   SystemSettingsState,
+  PublicSettings,
   AgencyProfile,
   BookingPolicies,
   DispatchRules,
@@ -27,12 +28,21 @@ export const useAllSettingsQuery = () => {
   });
 };
 
+export const usePublicSettingsQuery = () => {
+  return useQuery<PublicSettings>({
+    queryKey: ['public', 'settings'],
+    queryFn: () => settingsService.getPublicSettings(),
+    staleTime: 5 * 60 * 1000, // 5 minutes cache
+  });
+};
+
 export const useUpdateAgencyProfileMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: AgencyProfile) => settingsService.updateAgencyProfile(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'settings'] });
+      queryClient.invalidateQueries({ queryKey: ['public', 'settings'] });
       toast.success('Agency & Concierge Profile updated successfully.');
     },
     onError: (err: AxiosError<ApiErrorResponse>) => {
@@ -47,6 +57,7 @@ export const useUpdateBookingPoliciesMutation = () => {
     mutationFn: (payload: BookingPolicies) => settingsService.updateBookingPolicies(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'settings'] });
+      queryClient.invalidateQueries({ queryKey: ['public', 'settings'] });
       toast.success('Booking & Financial Policies updated successfully.');
     },
     onError: (err: AxiosError<ApiErrorResponse>) => {
@@ -61,6 +72,7 @@ export const useUpdateDispatchRulesMutation = () => {
     mutationFn: (payload: DispatchRules) => settingsService.updateDispatchRules(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'settings'] });
+      queryClient.invalidateQueries({ queryKey: ['public', 'settings'] });
       toast.success('Dispatch & Automation parameters updated successfully.');
     },
     onError: (err: AxiosError<ApiErrorResponse>) => {

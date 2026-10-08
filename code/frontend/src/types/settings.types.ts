@@ -36,6 +36,12 @@ export interface SystemSettingsState {
   dispatch_rules: DispatchRules;
 }
 
+export interface PublicSettings {
+  agencyProfile: AgencyProfile;
+  currencies: string[];
+  defaultCurrency: string;
+}
+
 export interface UserSessionItem {
   id: number;
   deviceName?: string;

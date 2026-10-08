@@ -9,20 +9,28 @@ interface AgencyProfileTabProps {
   initialData?: AgencyProfile;
 }
 
+const getInitialFormState = (initialData?: AgencyProfile): AgencyProfile => ({
+  companyName: initialData?.companyName || '',
+  tagline: initialData?.tagline || '',
+  sltdaLicenseNo: initialData?.sltdaLicenseNo || '',
+  primaryPhone: initialData?.primaryPhone || '',
+  whatsappNumber: initialData?.whatsappNumber || '',
+  inquiryEmail: initialData?.inquiryEmail || '',
+  supportEmail: initialData?.supportEmail || '',
+  officeAddress: initialData?.officeAddress || '',
+  businessHours: initialData?.businessHours || '',
+  instagramUrl: initialData?.instagramUrl || '',
+  tripAdvisorUrl: initialData?.tripAdvisorUrl || '',
+});
+
 export const AgencyProfileTab: React.FC<AgencyProfileTabProps> = ({ initialData }) => {
-  const [form, setForm] = useState<AgencyProfile>(() => ({
-    companyName: initialData?.companyName || '',
-    tagline: initialData?.tagline || '',
-    sltdaLicenseNo: initialData?.sltdaLicenseNo || '',
-    primaryPhone: initialData?.primaryPhone || '',
-    whatsappNumber: initialData?.whatsappNumber || '',
-    inquiryEmail: initialData?.inquiryEmail || '',
-    supportEmail: initialData?.supportEmail || '',
-    officeAddress: initialData?.officeAddress || '',
-    businessHours: initialData?.businessHours || '',
-    instagramUrl: initialData?.instagramUrl || '',
-    tripAdvisorUrl: initialData?.tripAdvisorUrl || '',
-  }));
+  const [prevInitialData, setPrevInitialData] = useState(initialData);
+  const [form, setForm] = useState<AgencyProfile>(() => getInitialFormState(initialData));
+
+  if (initialData !== prevInitialData) {
+    setPrevInitialData(initialData);
+    setForm(getInitialFormState(initialData));
+  }
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const mutation = useUpdateAgencyProfileMutation();

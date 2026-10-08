@@ -6,6 +6,7 @@ import type {
   DispatchRules,
   UserSessionItem,
   StaffUser,
+  PublicSettings,
 } from '@/types/settings.types';
 
 export const settingsService = {
@@ -15,7 +16,7 @@ export const settingsService = {
     return res.data?.data ?? res.data;
   },
 
-  getPublicSettings: async () => {
+  getPublicSettings: async (): Promise<PublicSettings> => {
     const res = await api.get('/settings/public');
     return res.data?.data ?? res.data;
   },

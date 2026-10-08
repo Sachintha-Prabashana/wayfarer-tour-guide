@@ -1,9 +1,11 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AdminButton } from '@/components/admin/common/AdminButton';
+import { AdminButton, AdminTableEmptyState } from '@/components/admin/common';
 import { useCurrency } from '@/hooks/useCurrency';
-import { buildAdminTourEditPath, buildTourDetailPath } from '@/routes/routePaths';
+import { buildAdminTourEditPath, buildTourDetailPath, ADMIN_ROUTES } from '@/routes/routePaths';
 import {
+  Compass,
+  Plus,
   Edit3,
   Copy,
   Trash2,
@@ -81,27 +83,10 @@ export const TourAdminTable: React.FC<TourAdminTableProps> = ({
     );
   }
 
-  if (tours.length === 0) {
-    return (
-      <div className="bg-white rounded-3xl border border-dashed border-slate-300 p-12 text-center space-y-4">
-        <div className="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-2xl">
-          🧭
-        </div>
-        <div>
-          <h3 className="text-base font-bold text-[#1F1B26]">No Tour Packages Found</h3>
-          <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-            No tour packages match your active search or filter criteria. Try clearing filters or
-            create a new package.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
       {/* Desktop / Tablet Table View */}
-      <div className="hidden lg:block overflow-x-auto">
+      <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-slate-200/80 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -115,7 +100,20 @@ export const TourAdminTable: React.FC<TourAdminTableProps> = ({
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 text-xs">
-            {tours.map((tour) => {
+            {tours.length === 0 ? (
+              <AdminTableEmptyState
+                colSpan={7}
+                icon={Compass}
+                title="No Tour Packages Found"
+                description="No tour packages match your active search or filter criteria. Try clearing filters or create a new signature tour package."
+                action={{
+                  label: 'Create Tour Package',
+                  to: ADMIN_ROUTES.TOUR_CREATE,
+                  icon: <Plus className="w-4 h-4" />,
+                }}
+              />
+            ) : (
+              tours.map((tour) => {
               const isPublished = tour.status === 'PUBLISHED';
               const isFeatured = tour.isFeatured;
               const nights =
@@ -313,7 +311,7 @@ export const TourAdminTable: React.FC<TourAdminTableProps> = ({
                   </td>
                 </tr>
               );
-            })}
+            }))}
           </tbody>
         </table>
       </div>

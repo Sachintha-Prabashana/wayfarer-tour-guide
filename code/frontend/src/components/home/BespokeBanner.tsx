@@ -5,7 +5,7 @@ import { Pencil, ShieldCheck } from 'lucide-react';
 
 export const BespokeBanner: React.FC = () => {
   return (
-    <section id="bespoke" className="bg-[#faf7fc] py-16 px-4 sm:px-6 lg:px-8">
+    <section id="bespoke" className="bg-[#f4eff6]/95 py-16 px-4 sm:px-6 lg:px-8 transition-colors">
       <div className="max-w-7xl mx-auto">
         <div className="relative rounded-3xl overflow-hidden shadow-2xl shadow-purple-950/10 min-h-[380px] sm:min-h-[420px] flex items-center">
           {/* Background Image */}

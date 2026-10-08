@@ -80,11 +80,11 @@ export const AdminSummaryCard: React.FC<AdminSummaryCardProps> = ({
 
   const renderIcon = () => {
     if (!icon) return null;
-    if (typeof icon === 'function') {
-      const IconComponent = icon as LucideIcon;
-      return <IconComponent className="w-5 h-5" />;
+    if (React.isValidElement(icon)) {
+      return icon;
     }
-    return icon;
+    const IconComponent = icon as React.ComponentType<{ className?: string }>;
+    return <IconComponent className="w-5 h-5" />;
   };
 
   return (

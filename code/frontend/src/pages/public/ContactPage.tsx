@@ -2,40 +2,50 @@ import React, { useState } from 'react'
 import { Phone, Mail, MapPin, MessageSquare, Clock, ShieldCheck, ChevronDown, Sparkles } from 'lucide-react'
 import { InquiryForm } from '@/components/inquiry/InquiryForm'
 import { SeoHead } from '@/components/common/SeoHead'
+import { usePublicSettingsQuery } from '@/hooks/queries/useSettingsQuery'
 
 export const ContactPage: React.FC = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(0)
+  const { data: publicSettings } = usePublicSettingsQuery()
+  const profile = publicSettings?.agencyProfile
+
+  const phone = profile?.primaryPhone || '+94 11 234 5678'
+  const email = profile?.inquiryEmail || 'inquiries@wayfarertours.lk'
+  const whatsapp = profile?.whatsappNumber || '+94 77 123 4567'
+  const address = profile?.officeAddress || '42 Galle Road, Colombo 03'
+  const cleanWhatsapp = whatsapp.replace(/[^0-9]/g, '')
+  const cleanPhone = phone.replace(/[^0-9+]/g, '')
 
   const contactCards = [
     {
       icon: MessageSquare,
       title: 'WhatsApp Instant Support',
-      value: '+94 77 123 4567',
+      value: whatsapp,
       subtext: 'Fastest response (under 15 mins)',
       actionText: 'Chat on WhatsApp',
-      link: 'https://wa.me/94771234567',
+      link: `https://wa.me/${cleanWhatsapp}`,
       badge: 'Recommended',
     },
     {
       icon: Phone,
       title: '24/7 Chauffeur Hotline',
-      value: '+94 11 234 5678',
+      value: phone,
       subtext: 'Round-the-clock emergency support',
       actionText: 'Call Now',
-      link: 'tel:+94112345678',
+      link: `tel:${cleanPhone}`,
     },
     {
       icon: Mail,
       title: 'Email Reservations',
-      value: 'inquiries@wayfarertours.lk',
+      value: email,
       subtext: 'Detailed itinerary & quote requests',
       actionText: 'Send Email',
-      link: 'mailto:inquiries@wayfarertours.lk',
+      link: `mailto:${email}`,
     },
     {
       icon: MapPin,
-      title: 'Colombo Headquarters',
-      value: '42 Galle Road, Colombo 03',
+      title: `${profile?.companyName || 'Wayfarer'} Headquarters`,
+      value: address,
       subtext: 'Mon – Sat (8:30 AM – 6:00 PM IST)',
       actionText: 'Get Directions',
       link: 'https://maps.google.com',

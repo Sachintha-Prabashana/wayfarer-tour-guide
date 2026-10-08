@@ -1,11 +1,13 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Globe, ChevronDown, Check, Search, X } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
+import { usePublicSettingsQuery } from '@/hooks/queries/useSettingsQuery';
 import { SUPPORTED_COUNTRIES } from '@/data/currencyData';
 import { toast } from 'sonner';
 
 export const CountryCurrencyPicker: React.FC = () => {
   const { currentCountry, currentCurrency, setCountry } = useCurrency();
+  const { data: publicSettings } = usePublicSettingsQuery();
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -33,7 +35,18 @@ export const CountryCurrencyPicker: React.FC = () => {
     };
   }, [isOpen]);
 
-  const filteredCountries = SUPPORTED_COUNTRIES.filter(
+  const allowedCurrencies = publicSettings?.currencies;
+
+  const availableCountries = useMemo(() => {
+    if (!allowedCurrencies || allowedCurrencies.length === 0) {
+      return SUPPORTED_COUNTRIES;
+    }
+    return SUPPORTED_COUNTRIES.filter((c) =>
+      allowedCurrencies.includes(c.currency)
+    );
+  }, [allowedCurrencies]);
+
+  const filteredCountries = availableCountries.filter(
     (c) =>
       c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       c.code.toLowerCase().includes(searchQuery.toLowerCase()) ||

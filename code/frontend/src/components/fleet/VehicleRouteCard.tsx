@@ -1,5 +1,5 @@
 import React from 'react';
-import type { FleetVehicleRoute } from '@/data/fleetData';
+import type { FleetVehicleRoute } from '@/types/fleet';
 
 export interface VehicleRouteCardProps {
   route: FleetVehicleRoute;

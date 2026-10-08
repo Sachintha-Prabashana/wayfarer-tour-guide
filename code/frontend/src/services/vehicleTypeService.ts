@@ -8,9 +8,14 @@ import type {
 } from '@/types/vehicleType';
 
 export const vehicleTypeService = {
-  // Public Endpoint
+  // Public Endpoints
   async getActivePublic(): Promise<VehicleType[]> {
     const response = await api.get<ApiResponse<VehicleType[]>>('/vehicle-types');
+    return response.data.data;
+  },
+
+  async getPublicById(id: number | string): Promise<VehicleType> {
+    const response = await api.get<ApiResponse<VehicleType>>(`/vehicle-types/${id}`);
     return response.data.data;
   },
 

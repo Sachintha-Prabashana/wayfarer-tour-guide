@@ -14,7 +14,7 @@ import {
   Loader2,
   Power,
 } from 'lucide-react';
-import { AdminButton } from '@/components/admin/common/AdminButton';
+import { AdminButton, AdminTableEmptyState } from '@/components/admin/common';
 import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
 import {
@@ -158,34 +158,67 @@ export const GuidesTab: React.FC = () => {
 
       {/* Guides Data Table */}
       <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
-        {isLoading ? (
-          <div className="p-12 text-center space-y-3">
-            <Loader2 className="w-8 h-8 animate-spin text-[#8069BF] mx-auto" />
-            <p className="text-xs font-semibold text-slate-500">Loading licensed tour guides...</p>
-          </div>
-        ) : guides.length === 0 ? (
-          <div className="p-12 text-center space-y-3">
-            <Compass className="w-10 h-10 text-slate-300 mx-auto" />
-            <h3 className="font-bold text-sm text-[#1F1B26]">No Tour Guides Found</h3>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              No registered tour guides match your search criteria. Click Register New Guide to add one.
-            </p>
-          </div>
-        ) : (
-          <Table>
-            <TableHeader className="bg-slate-50/80 border-b border-slate-100">
+        <Table>
+          <TableHeader className="bg-slate-50/80 border-b border-slate-100">
+            <TableRow>
+              <TableHead className="text-xs font-extrabold text-[#1F1B26]">Tour Guide</TableHead>
+              <TableHead className="text-xs font-extrabold text-[#1F1B26]">SLTDA License & Type</TableHead>
+              <TableHead className="text-xs font-extrabold text-[#1F1B26]">Spoken Languages</TableHead>
+              <TableHead className="text-xs font-extrabold text-[#1F1B26]">Contact Details</TableHead>
+              <TableHead className="text-xs font-extrabold text-[#1F1B26]">Rating & Rate</TableHead>
+              <TableHead className="text-xs font-extrabold text-[#1F1B26]">Status</TableHead>
+              <TableHead className="text-xs font-extrabold text-[#1F1B26] text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {isLoading ? (
               <TableRow>
-                <TableHead className="text-xs font-extrabold text-[#1F1B26]">Tour Guide</TableHead>
-                <TableHead className="text-xs font-extrabold text-[#1F1B26]">SLTDA License & Type</TableHead>
-                <TableHead className="text-xs font-extrabold text-[#1F1B26]">Spoken Languages</TableHead>
-                <TableHead className="text-xs font-extrabold text-[#1F1B26]">Contact Details</TableHead>
-                <TableHead className="text-xs font-extrabold text-[#1F1B26]">Rating & Rate</TableHead>
-                <TableHead className="text-xs font-extrabold text-[#1F1B26]">Status</TableHead>
-                <TableHead className="text-xs font-extrabold text-[#1F1B26] text-right">Actions</TableHead>
+                <TableCell colSpan={7} className="py-12 text-center">
+                  <div className="flex flex-col items-center justify-center gap-2">
+                    <Loader2 className="w-6 h-6 animate-spin text-[#8069BF]" />
+                    <p className="text-xs font-semibold text-slate-500">Loading licensed tour guides...</p>
+                  </div>
+                </TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {guides.map((g) => (
+            ) : guides.length === 0 ? (
+              <AdminTableEmptyState
+                colSpan={7}
+                icon={Compass}
+                title={
+                  search || selectedLanguage !== 'all' || selectedType !== 'all' || selectedStatus !== 'all'
+                    ? 'No tour guides found'
+                    : 'No tour guides registered'
+                }
+                description={
+                  search || selectedLanguage !== 'all' || selectedType !== 'all' || selectedStatus !== 'all'
+                    ? 'No tour guides match your active search or filter criteria.'
+                    : 'Register certified national tourist guides, chauffeur guides, and site specialists.'
+                }
+                onClearFilters={
+                  search || selectedLanguage !== 'all' || selectedType !== 'all' || selectedStatus !== 'all'
+                    ? () => {
+                        setSearch('');
+                        setSelectedLanguage('all');
+                        setSelectedType('all');
+                        setSelectedStatus('all');
+                      }
+                    : undefined
+                }
+                action={
+                  !search && selectedLanguage === 'all' && selectedType === 'all' && selectedStatus === 'all'
+                    ? {
+                        label: 'Register New Guide',
+                        onClick: () => {
+                          setEditingGuide(null);
+                          setIsFormOpen(true);
+                        },
+                        icon: <Plus className="w-4 h-4" />,
+                      }
+                    : undefined
+                }
+              />
+            ) : (
+              guides.map((g) => (
                 <TableRow key={g.id} className="hover:bg-slate-50/70 transition">
                   <TableCell>
                     <div className="flex items-center gap-3">
@@ -326,10 +359,10 @@ export const GuidesTab: React.FC = () => {
                     </DropdownMenu>
                   </TableCell>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        )}
+              ))
+            )}
+          </TableBody>
+        </Table>
       </div>
 
       {/* Modals & Drawers */}

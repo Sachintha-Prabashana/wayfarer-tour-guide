@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Users, Shield, Mail, Phone, Loader2, Search } from 'lucide-react';
 import { useStaffUsersQuery, useUpdateUserStatusMutation } from '@/hooks/queries/useSettingsQuery';
+import { AdminTableEmptyState } from '@/components/admin/common';
 
 export const TeamManagementTab: React.FC = () => {
   const { data: rawStaffList, isLoading } = useStaffUsersQuery();
@@ -72,36 +73,49 @@ export const TeamManagementTab: React.FC = () => {
       </div>
 
       {/* Staff Table */}
-      {isLoading ? (
-        <div className="py-12 flex flex-col items-center justify-center gap-2">
-          <Loader2 className="w-6 h-6 animate-spin text-[#8069BF]" />
-          <p className="text-xs text-slate-500">Loading user accounts...</p>
-        </div>
-      ) : filteredStaff.length === 0 ? (
-        <div className="py-12 px-4 text-center bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
-          <Users className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-          <p className="text-xs font-semibold text-slate-600">No user accounts found matching your filter ({roleFilter}).</p>
-          {roleFilter === 'GUIDE' && (
-            <p className="text-[11px] text-slate-400 mt-1.5 max-w-md mx-auto">
-              Note: Chauffeur Guides created under <span className="font-semibold text-slate-600">Fleet & Guides Management</span> are operational profiles. User login accounts with the <span className="font-semibold text-[#8069BF]">GUIDE</span> role will appear here once registered.
-            </p>
-          )}
-        </div>
-      ) : (
-        <div className="overflow-x-auto rounded-2xl border border-slate-200/80">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead>
-              <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[10px]">
-                <th className="py-3 px-4">User</th>
-                <th className="py-3 px-4">Role</th>
-                <th className="py-3 px-4">Contact</th>
-                <th className="py-3 px-4">Joined Date</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+      <div className="overflow-x-auto rounded-2xl border border-slate-200/80 bg-white">
+        <table className="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[10px]">
+              <th className="py-3 px-4">User</th>
+              <th className="py-3 px-4">Role</th>
+              <th className="py-3 px-4">Contact</th>
+              <th className="py-3 px-4">Joined Date</th>
+              <th className="py-3 px-4">Status</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {isLoading ? (
+              <tr>
+                <td colSpan={6} className="py-12 text-center">
+                  <div className="flex flex-col items-center justify-center gap-2">
+                    <Loader2 className="w-6 h-6 animate-spin text-[#8069BF]" />
+                    <p className="text-xs text-slate-500">Loading user accounts...</p>
+                  </div>
+                </td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {filteredStaff.map((u) => {
+            ) : filteredStaff.length === 0 ? (
+              <AdminTableEmptyState
+                colSpan={6}
+                icon={Users}
+                title={search || roleFilter !== 'ALL' ? 'No user accounts found' : 'No user accounts'}
+                description={
+                  search || roleFilter !== 'ALL'
+                    ? `No user accounts match your active search or role filter (${roleFilter}).`
+                    : 'User accounts and staff members registered in the system will appear here.'
+                }
+                onClearFilters={
+                  search || roleFilter !== 'ALL'
+                    ? () => {
+                        setSearch('');
+                        setRoleFilter('ALL');
+                      }
+                    : undefined
+                }
+              />
+            ) : (
+              filteredStaff.map((u) => {
                 const isRoleAdmin = u.role === 'ADMIN';
                 const isRoleGuide = u.role === 'GUIDE';
                 return (
@@ -185,11 +199,11 @@ export const TeamManagementTab: React.FC = () => {
                     </td>
                   </tr>
                 );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 };

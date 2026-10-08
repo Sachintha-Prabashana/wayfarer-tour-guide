@@ -12,7 +12,7 @@ import {
   Loader2,
   Power,
 } from 'lucide-react';
-import { AdminButton } from '@/components/admin/common/AdminButton';
+import { AdminButton, AdminTableEmptyState } from '@/components/admin/common';
 import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
 import {
@@ -156,17 +156,29 @@ export const DriversTab: React.FC = () => {
                 </TableCell>
               </TableRow>
             ) : drivers.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={5} className="h-48 text-center">
-                  <div className="flex flex-col items-center justify-center gap-2 text-slate-400">
-                    <UserSquare2 className="w-8 h-8 text-slate-300" />
-                    <span className="text-sm font-bold text-slate-700">No chauffeurs found</span>
-                    <p className="text-xs max-w-sm">
-                      {search ? 'Try adjusting your search criteria.' : 'Register your first company driver.'}
-                    </p>
-                  </div>
-                </TableCell>
-              </TableRow>
+              <AdminTableEmptyState
+                colSpan={5}
+                icon={UserSquare2}
+                title={search ? 'No chauffeurs found' : 'No chauffeurs registered'}
+                description={
+                  search
+                    ? 'No drivers match your active search criteria.'
+                    : 'Register your licensed company drivers and chauffeur guides to assign them to bookings.'
+                }
+                onClearFilters={search ? () => setSearch('') : undefined}
+                action={
+                  !search
+                    ? {
+                        label: 'Add Chauffeur',
+                        onClick: () => {
+                          setEditingDriver(null);
+                          setIsFormOpen(true);
+                        },
+                        icon: <Plus className="w-4 h-4" />,
+                      }
+                    : undefined
+                }
+              />
             ) : (
               drivers.map((driver) => (
                 <TableRow key={driver.id} className="hover:bg-slate-50/80 transition">

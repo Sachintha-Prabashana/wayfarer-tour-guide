@@ -19,7 +19,7 @@ import {
   TableCell,
 } from '@/components/ui/Table';
 import { Input } from '@/components/ui/Input';
-import { AdminButton } from '@/components/admin/common/AdminButton';
+import { AdminButton, AdminTableEmptyState } from '@/components/admin/common';
 import { Badge } from '@/components/ui/Badge';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/Tabs';
 import {
@@ -45,6 +45,7 @@ import {
   UserCheck,
   Trash2,
   Calendar,
+  CalendarDays,
   Users,
   ChevronLeft,
   ChevronRight,
@@ -512,75 +513,95 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
                 </TableRow>
               ))
             ) : (
-              <TableRow>
-                <TableCell colSpan={columns.length} className="h-32 text-center text-slate-400">
-                  No bookings found matching your search and filter criteria.
-                </TableCell>
-              </TableRow>
+              <AdminTableEmptyState
+                colSpan={columns.length}
+                icon={CalendarDays}
+                title={
+                  globalFilter || statusFilter !== 'ALL'
+                    ? 'No bookings found'
+                    : 'No bookings recorded'
+                }
+                description={
+                  globalFilter || statusFilter !== 'ALL'
+                    ? 'No bookings match your active search term or status filter criteria.'
+                    : 'Incoming quote requests and client reservations will appear here.'
+                }
+                onClearFilters={
+                  globalFilter || statusFilter !== 'ALL'
+                    ? () => {
+                        setGlobalFilter('');
+                        setStatusFilter('ALL');
+                      }
+                    : undefined
+                }
+                clearFiltersLabel="Clear Booking Filters"
+              />
             )}
           </TableBody>
         </Table>
 
         {/* Pagination & Row Count Footer */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 border-t border-slate-100 bg-slate-50/50 text-xs text-slate-500">
-          <div className="flex items-center gap-2">
-            <span>
-              Showing{' '}
-              <strong>
-                {table.getState().pagination.pageIndex * table.getState().pagination.pageSize + 1}
-              </strong>{' '}
-              to{' '}
-              <strong>
-                {Math.min(
-                  (table.getState().pagination.pageIndex + 1) *
-                    table.getState().pagination.pageSize,
-                  filteredData.length,
-                )}
-              </strong>{' '}
-              of <strong>{filteredData.length}</strong> bookings
-            </span>
+        {filteredData.length > 0 && (
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 border-t border-slate-100 bg-slate-50/50 text-xs text-slate-500">
+            <div className="flex items-center gap-2">
+              <span>
+                Showing{' '}
+                <strong>
+                  {table.getState().pagination.pageIndex * table.getState().pagination.pageSize + 1}
+                </strong>{' '}
+                to{' '}
+                <strong>
+                  {Math.min(
+                    (table.getState().pagination.pageIndex + 1) *
+                      table.getState().pagination.pageSize,
+                    filteredData.length,
+                  )}
+                </strong>{' '}
+                of <strong>{filteredData.length}</strong> bookings
+              </span>
 
-            <select
-              value={table.getState().pagination.pageSize}
-              onChange={(e) => {
-                table.setPageSize(Number(e.target.value));
-              }}
-              className="h-7 px-2 text-xs rounded-lg border border-slate-200 bg-white"
-            >
-              {[10, 20, 30, 50].map((pageSize) => (
-                <option key={pageSize} value={pageSize}>
-                  Show {pageSize}
-                </option>
-              ))}
-            </select>
-          </div>
+              <select
+                value={table.getState().pagination.pageSize}
+                onChange={(e) => {
+                  table.setPageSize(Number(e.target.value));
+                }}
+                className="h-7 px-2 text-xs rounded-lg border border-slate-200 bg-white"
+              >
+                {[10, 20, 30, 50].map((pageSize) => (
+                  <option key={pageSize} value={pageSize}>
+                    Show {pageSize}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <div className="flex items-center gap-1.5">
-            <AdminButton
-              variant="outline"
-              size="sm"
-              icon={<ChevronLeft className="w-3.5 h-3.5" />}
-              onClick={() => table.previousPage()}
-              disabled={!table.getCanPreviousPage()}
-              className="h-8 px-2.5 rounded-lg text-xs"
-            >
-              Previous
-            </AdminButton>
-            <span className="text-xs font-semibold px-2">
-              Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount() || 1}
-            </span>
-            <AdminButton
-              variant="outline"
-              size="sm"
-              onClick={() => table.nextPage()}
-              disabled={!table.getCanNextPage()}
-              className="h-8 px-2.5 rounded-lg text-xs"
-            >
-              Next
-              <ChevronRight className="w-3.5 h-3.5 ml-1" />
-            </AdminButton>
+            <div className="flex items-center gap-1.5">
+              <AdminButton
+                variant="outline"
+                size="sm"
+                icon={<ChevronLeft className="w-3.5 h-3.5" />}
+                onClick={() => table.previousPage()}
+                disabled={!table.getCanPreviousPage()}
+                className="h-8 px-2.5 rounded-lg text-xs"
+              >
+                Previous
+              </AdminButton>
+              <span className="text-xs font-semibold px-2">
+                Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount() || 1}
+              </span>
+              <AdminButton
+                variant="outline"
+                size="sm"
+                onClick={() => table.nextPage()}
+                disabled={!table.getCanNextPage()}
+                className="h-8 px-2.5 rounded-lg text-xs"
+              >
+                Next
+                <ChevronRight className="w-3.5 h-3.5 ml-1" />
+              </AdminButton>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

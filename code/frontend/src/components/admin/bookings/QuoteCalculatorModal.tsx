@@ -20,6 +20,7 @@ import {
 import type { BookingItem } from '@/types/booking';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useQuoteBookingMutation } from '@/hooks/queries/useBookingsQuery';
+import { useAllSettingsQuery } from '@/hooks/queries/useSettingsQuery';
 import { toast } from 'sonner';
 
 interface QuoteCalculatorModalProps {
@@ -41,10 +42,13 @@ const QuoteCalculatorForm: React.FC<QuoteCalculatorFormProps> = ({
   onQuoteSuccess,
 }) => {
   const { formatPrice } = useCurrency();
+  const { data: systemSettings } = useAllSettingsQuery();
   const quoteMutation = useQuoteBookingMutation(() => {
     onQuoteSuccess?.();
     onClose();
   });
+
+  const configuredDeposit = systemSettings?.booking_policies?.depositPercentage ?? 30;
 
   const durationDays = Math.max(1, booking.durationDays || 1);
   const nights = Math.max(0, durationDays - 1);
@@ -74,11 +78,12 @@ const QuoteCalculatorForm: React.FC<QuoteCalculatorFormProps> = ({
   );
   const [markupPercent, setMarkupPercent] = useState<number>(18);
   const [discountAmount, setDiscountAmount] = useState<number>(0);
-  const [depositPercent, setDepositPercent] = useState<number>(30);
+  const [customDepositPercent, setCustomDepositPercent] = useState<number | null>(null);
+  const depositPercent = customDepositPercent ?? configuredDeposit;
   const [quoteNotes, setQuoteNotes] = useState<string>(
     booking.quotedPriceUSD && booking.quotedPriceUSD > 0 && booking.quoteNotes
       ? booking.quoteNotes
-      : `Includes private air-conditioned vehicle, dedicated English-speaking chauffeur, all highway tolls & fuel. 30% advance deposit confirms booking.`,
+      : `Includes private air-conditioned vehicle, dedicated English-speaking chauffeur, all highway tolls & fuel. ${configuredDeposit}% advance deposit confirms booking.`,
   );
 
   // Derived Calculations
@@ -374,7 +379,7 @@ const QuoteCalculatorForm: React.FC<QuoteCalculatorFormProps> = ({
                   min="10"
                   max="100"
                   value={depositPercent}
-                  onChange={(e) => setDepositPercent(Number(e.target.value) || 30)}
+                  onChange={(e) => setCustomDepositPercent(Number(e.target.value) || 0)}
                   className="h-9 text-xs font-bold bg-[#FAF8F5]"
                 />
                 <span className="absolute right-3 top-2.5 text-slate-400 font-bold">%</span>

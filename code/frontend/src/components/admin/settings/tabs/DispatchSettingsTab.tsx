@@ -9,13 +9,21 @@ interface DispatchSettingsTabProps {
   initialData?: DispatchRules;
 }
 
+const getInitialFormState = (initialData?: DispatchRules): DispatchRules => ({
+  vehicleRequestExpiryHours: initialData?.vehicleRequestExpiryHours ?? 24,
+  autoNotifyPartnersOnBooking: initialData?.autoNotifyPartnersOnBooking ?? true,
+  autoSendVoucherOnPayment: initialData?.autoSendVoucherOnPayment ?? true,
+  adminNotificationEmail: initialData?.adminNotificationEmail || 'ops@wayfarer.lk',
+});
+
 export const DispatchSettingsTab: React.FC<DispatchSettingsTabProps> = ({ initialData }) => {
-  const [form, setForm] = useState<DispatchRules>(() => ({
-    vehicleRequestExpiryHours: initialData?.vehicleRequestExpiryHours ?? 24,
-    autoNotifyPartnersOnBooking: initialData?.autoNotifyPartnersOnBooking ?? true,
-    autoSendVoucherOnPayment: initialData?.autoSendVoucherOnPayment ?? true,
-    adminNotificationEmail: initialData?.adminNotificationEmail || 'ops@wayfarer.lk',
-  }));
+  const [prevInitialData, setPrevInitialData] = useState(initialData);
+  const [form, setForm] = useState<DispatchRules>(() => getInitialFormState(initialData));
+
+  if (initialData !== prevInitialData) {
+    setPrevInitialData(initialData);
+    setForm(getInitialFormState(initialData));
+  }
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const mutation = useUpdateDispatchRulesMutation();

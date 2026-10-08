@@ -1,28 +1,29 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Eye, Sparkles } from 'lucide-react';
+import { ArrowRight, MapPin, Compass, AlertCircle } from 'lucide-react';
 import { PUBLIC_ROUTES, buildTourDetailPath } from '@/routes/routePaths';
 import { useFeaturedToursQuery } from '@/hooks/queries/useToursQuery';
 import { useCurrency } from '@/hooks/useCurrency';
-import sigiriyaImg from '@/assets/images/sigiriya_hero_bg.jpg';
 
 export const FeaturedTours: React.FC = () => {
   const { formatPrice } = useCurrency();
-  const { data: featuredTours = [], isLoading } = useFeaturedToursQuery(3);
+  const { data: featuredTours = [], isLoading, isError } = useFeaturedToursQuery(3);
+
+  const hasTours = featuredTours.length > 0;
 
   return (
-    <section id="tours" className="bg-[#f4eff6]/95 py-20 px-4 sm:px-6 lg:px-8 transition-colors">
+    <section id="tours" className="bg-[#faf7fc] py-20 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto space-y-12">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <span className="text-xs font-bold tracking-widest text-[#c9a74d] uppercase block">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#58448c] block">
               CURATED ITINERARIES
             </span>
-            <h2 className="text-3xl sm:text-5xl font-bold text-slate-900 tracking-tight leading-tight">
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#17151e] tracking-tight leading-tight">
               Experience Sri Lanka
             </h2>
-            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+            <p className="text-[#5d586c] text-sm sm:text-base leading-relaxed">
               From ancient sacred temples to wild sapphire coasts — every tour is personally guided
               with luxury private transfers.
             </p>
@@ -31,122 +32,168 @@ export const FeaturedTours: React.FC = () => {
           {/* Right Section Link */}
           <Link
             to={PUBLIC_ROUTES.TOURS}
-            className="inline-flex items-center gap-1.5 text-[#8069bf] hover:text-[#6b46c1] font-semibold text-sm transition-colors group self-start md:self-end"
+            className="inline-flex items-center gap-1.5 text-[#58448c] hover:text-[#42316c] font-bold text-xs sm:text-sm transition-colors group self-start md:self-end"
           >
             <span>View all packages</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform text-[#ca9e48]" />
           </Link>
         </div>
 
-        {/* Tour Cards Grid */}
-        {isLoading ? (
+        {/* Loading Skeletons */}
+        {isLoading && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {[1, 2, 3].map((n) => (
               <div
                 key={n}
-                className="rounded-2xl bg-white border border-slate-200/80 p-6 space-y-4 animate-pulse h-96"
+                className="rounded-2xl bg-white/60 border border-[#ede7f6] p-6 space-y-5 animate-pulse"
               >
-                <div className="h-48 bg-slate-100 rounded-xl w-full" />
-                <div className="h-4 bg-slate-100 rounded w-1/3" />
-                <div className="h-6 bg-slate-100 rounded w-3/4" />
-                <div className="h-4 bg-slate-100 rounded w-full" />
+                <div className="h-52 sm:h-56 rounded-xl bg-slate-200/80" />
+                <div className="space-y-3">
+                  <div className="h-6 w-3/4 bg-slate-200/80 rounded-md" />
+                  <div className="h-4 w-full bg-slate-200/60 rounded-md" />
+                  <div className="h-4 w-2/3 bg-slate-200/60 rounded-md" />
+                </div>
+                <div className="flex gap-2 pt-2">
+                  <div className="h-6 w-20 bg-slate-200/60 rounded-md" />
+                  <div className="h-6 w-24 bg-slate-200/60 rounded-md" />
+                </div>
+                <div className="pt-4 border-t border-slate-100 flex justify-between">
+                  <div className="h-4 w-24 bg-slate-200/60 rounded" />
+                  <div className="h-4 w-20 bg-slate-200/60 rounded" />
+                </div>
               </div>
             ))}
           </div>
-        ) : (
+        )}
+
+        {/* Error State */}
+        {!isLoading && isError && (
+          <div className="text-center py-12 bg-rose-50/50 border border-rose-100 rounded-3xl p-8 max-w-lg mx-auto space-y-3">
+            <AlertCircle className="w-8 h-8 text-rose-500 mx-auto" />
+            <h3 className="text-base font-bold text-slate-900">Itineraries Unavailable</h3>
+            <p className="text-xs text-slate-500">
+              Unable to load tour packages at the moment. Please try again or contact our travel desk directly.
+            </p>
+          </div>
+        )}
+
+        {/* Empty State (When DB has 0 tours) */}
+        {!isLoading && !isError && !hasTours && (
+          <div className="text-center py-12 bg-white/60 border border-[#ede7f6] rounded-3xl p-8 max-w-lg mx-auto space-y-4">
+            <div className="w-12 h-12 rounded-2xl bg-[#8069BF]/10 text-[#8069BF] flex items-center justify-center mx-auto">
+              <Compass className="w-6 h-6" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-base font-bold text-slate-900">Curated Itineraries Updating</h3>
+              <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                Our pre-designed tour packages are currently being updated in the system. You can design your own bespoke tour or request a custom itinerary.
+              </p>
+            </div>
+            <div className="pt-2">
+              <Link
+                to={PUBLIC_ROUTES.CUSTOM_TOUR}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1c3829] text-white text-xs font-bold hover:bg-[#14291e] transition shadow-md cursor-pointer"
+              >
+                <span>Design Custom Tour</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {/* Database Tours Grid */}
+        {!isLoading && !isError && hasTours && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {featuredTours.map((tour) => {
-              const image = tour.imageUrl || sigiriyaImg;
-              const duration = `${tour.durationDays} Days / ${tour.durationNights || Math.max(0, tour.durationDays - 1)} Nights`;
+              const image = tour.imageUrl || '/images/sigiriya.jpg';
+              const duration = `${tour.durationDays} Days / ${
+                tour.durationNights || Math.max(0, tour.durationDays - 1)
+              } Nights`;
               const priceUSD = tour.basePrice ? Number(tour.basePrice) : 450;
               const destinationNames =
                 tour.destinations && tour.destinations.length > 0
                   ? tour.destinations.map((d) => d.name).join(' • ')
                   : tour.destination?.name || 'Sri Lanka Highlights';
               const tourPath = buildTourDetailPath(tour.slug || String(tour.id));
+              const pills = [
+                tour.tourType || 'Curated Signature Tour',
+                'Private Chauffeur',
+                'Customizable',
+                'All-Inclusive Fuel',
+              ];
 
               return (
-                <div
+                <Link
                   key={tour.id}
-                  className="group flex flex-col rounded-2xl bg-white border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
+                  to={tourPath}
+                  className="group relative rounded-2xl bg-[#f5f0fa] border border-[#ede7f6] p-6 flex flex-col justify-between space-y-5 transition-all duration-300 hover:shadow-xl hover:shadow-purple-900/10 hover:-translate-y-1.5 cursor-pointer block"
                 >
-                  {/* Image Container */}
-                  <Link to={tourPath} className="relative h-64 w-full overflow-hidden bg-slate-100 block">
-                    <img
-                      src={image}
-                      alt={tour.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
+                  <div className="space-y-4">
+                    {/* Image Container with Floating Badges */}
+                    <div className="relative h-52 sm:h-56 rounded-xl overflow-hidden bg-slate-200">
+                      <img
+                        src={image}
+                        alt={tour.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                        loading="lazy"
+                      />
 
-                    {/* Duration Badge (Top Left) */}
-                    <div className="absolute top-4 left-4">
-                      <span className="px-3 py-1 rounded-md text-xs font-semibold bg-slate-950/80 backdrop-blur-md text-white shadow-xs">
-                        {duration}
-                      </span>
-                    </div>
+                      {/* Top-Left Duration Badge */}
+                      <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md text-slate-800 text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm border border-white/50 flex items-center gap-1.5">
+                        <span>{duration}</span>
+                      </div>
 
-                    {/* Featured Badge */}
-                    {tour.isFeatured && (
-                      <div className="absolute top-4 right-4">
-                        <span className="px-3 py-1 rounded-md text-xs backdrop-blur-md shadow-xs bg-[#c9a74d]/90 text-white font-bold flex items-center gap-1">
-                          <Sparkles className="w-3 h-3" />
-                          <span>Featured</span>
+                      {/* Top-Right Price Badge */}
+                      <div className="absolute top-3 right-3 bg-slate-900/85 backdrop-blur-md border border-slate-700/80 text-[#e0bd58] text-xs font-extrabold px-3 py-1.5 rounded-lg shadow-md">
+                        {formatPrice(priceUSD)}{' '}
+                        <span className="text-[10px] text-slate-300 font-normal">/ person</span>
+                      </div>
+
+                      {/* Hover Overlay Hint */}
+                      <div className="absolute inset-0 bg-slate-950/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                        <span className="bg-white/90 backdrop-blur-md text-[#1c1924] font-bold text-xs px-4 py-2 rounded-xl shadow-lg flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-transform">
+                          Explore Itinerary & Route{' '}
+                          <ArrowRight className="w-3.5 h-3.5 text-[#ca9e48]" />
                         </span>
                       </div>
-                    )}
-                  </Link>
+                    </div>
 
-                  {/* Card Body */}
-                  <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
+                    {/* Title & Description */}
                     <div className="space-y-2">
-                      <span className="text-xs font-medium text-[#8069bf] block">
-                        {tour.tourType || 'Curated Signature Tour'}
-                      </span>
-                      <Link to={tourPath} className="block">
-                        <h3 className="text-xl font-bold text-slate-900 group-hover:text-[#8069bf] transition-colors leading-snug">
-                          {tour.title}
-                        </h3>
-                      </Link>
-                      <p className="text-xs text-slate-400 font-medium">{destinationNames}</p>
-                      {tour.description && (
-                        <p className="text-xs text-slate-600 leading-relaxed line-clamp-2 pt-1">
-                          {tour.description}
-                        </p>
-                      )}
+                      <h3 className="text-xl font-extrabold text-[#1c1924] group-hover:text-[#58448c] transition-colors flex items-center justify-between">
+                        <span>{tour.title}</span>
+                        <ArrowRight className="w-4 h-4 text-[#ca9e48] opacity-0 group-hover:opacity-100 transition-opacity" />
+                      </h3>
+                      <p className="text-xs sm:text-sm text-[#635d72] leading-relaxed min-h-[44px] line-clamp-2">
+                        {tour.description ||
+                          'Complete private guided island itinerary tailored with handpicked heritage accommodations and verified private transfers.'}
+                      </p>
                     </div>
 
-                    {/* Bottom Pricing & Action Link */}
-                    <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-                      <div>
-                        <span className="text-[11px] text-slate-400 block font-medium">
-                          Starting from
+                    {/* Tag Pills */}
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {pills.map((pill, idx) => (
+                        <span
+                          key={idx}
+                          className="inline-flex items-center px-3 py-1 rounded-md text-[11px] font-medium bg-[#eae3f3] text-[#4a4556]"
+                        >
+                          {pill}
                         </span>
-                        <div className="text-slate-900 font-extrabold text-base">
-                          From {formatPrice(priceUSD)}{' '}
-                          <span className="text-slate-500 font-normal text-xs">/ person</span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <Link
-                          to={tourPath}
-                          className="p-2 rounded-lg text-slate-400 hover:text-[#8069bf] hover:bg-slate-100 transition cursor-pointer"
-                          title="View Tour Details"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </Link>
-
-                        <Link
-                          to={tourPath}
-                          className="inline-flex items-center gap-1 text-[#8069bf] hover:text-[#6b46c1] text-xs font-bold transition-colors cursor-pointer"
-                        >
-                          <span>View Tour</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </Link>
-                      </div>
+                      ))}
                     </div>
                   </div>
-                </div>
+
+                  {/* Bottom Meta Information Bar */}
+                  <div className="pt-4 border-t border-[#eae3f3] flex items-center justify-between text-xs text-[#746e82] font-medium">
+                    <span className="flex items-center gap-1 truncate max-w-[65%]">
+                      <MapPin className="w-3.5 h-3.5 text-[#ca9e48] shrink-0" />
+                      <span className="truncate">{destinationNames}</span>
+                    </span>
+                    <span className="text-[11px] text-[#1b3829] font-semibold flex items-center gap-1">
+                      <Compass className="w-3.5 h-3.5 text-[#ca9e48]" /> Signature Tour
+                    </span>
+                  </div>
+                </Link>
               );
             })}
           </div>

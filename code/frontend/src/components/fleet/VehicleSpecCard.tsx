@@ -1,6 +1,6 @@
 import React from 'react';
 import { Car, Shield, Wifi, Sparkles, Briefcase, HeartHandshake } from 'lucide-react';
-import type { FleetVehicleSpecCard } from '@/data/fleetData';
+import type { FleetVehicleSpecCard } from '@/types/fleet';
 
 export interface VehicleSpecCardProps {
   spec: FleetVehicleSpecCard;

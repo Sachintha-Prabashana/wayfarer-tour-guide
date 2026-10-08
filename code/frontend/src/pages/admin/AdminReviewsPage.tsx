@@ -21,6 +21,7 @@ import {
   useDeleteReviewMutation,
 } from '@/hooks/queries/useReviewsQuery';
 import type { ReviewStatus, TourReviewItem } from '@/types/review';
+import { AdminEmptyState } from '@/components/admin/common';
 
 export const AdminReviewsPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<ReviewStatus>('PENDING');
@@ -307,8 +308,18 @@ export const AdminReviewsPage: React.FC = () => {
         ))}
 
         {!isLoading && reviews.length === 0 && (
-          <div className="p-12 text-center bg-white rounded-3xl border border-slate-200 text-slate-400">
-            No guest reviews found in this moderation status.
+          <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs">
+            <AdminEmptyState
+              icon={MessageCircle}
+              title="No guest reviews found"
+              description={
+                search
+                  ? `No reviews match your search "${search}" under ${activeTab.toLowerCase()} status.`
+                  : `There are currently no reviews in ${activeTab.toLowerCase()} status.`
+              }
+              onClearFilters={search ? () => setSearch('') : undefined}
+              clearFiltersLabel="Clear Search"
+            />
           </div>
         )}
       </div>

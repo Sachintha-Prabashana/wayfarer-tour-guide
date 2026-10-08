@@ -9,17 +9,25 @@ interface BookingPoliciesTabProps {
   initialData?: BookingPolicies;
 }
 
+const getInitialFormState = (initialData?: BookingPolicies): BookingPolicies => ({
+  depositPercentage: initialData?.depositPercentage ?? 20,
+  quoteExpiryDays: initialData?.quoteExpiryDays ?? 7,
+  minAdvanceBookingHours: initialData?.minAdvanceBookingHours ?? 24,
+  taxPercentage: initialData?.taxPercentage ?? 18,
+  tourismLevyPercentage: initialData?.tourismLevyPercentage ?? 1,
+  defaultCurrency: initialData?.defaultCurrency || 'USD',
+  supportedCurrencies: initialData?.supportedCurrencies || ['USD', 'LKR', 'EUR', 'GBP', 'AUD'],
+  freeCancellationDaysThreshold: initialData?.freeCancellationDaysThreshold ?? 14,
+});
+
 export const BookingPoliciesTab: React.FC<BookingPoliciesTabProps> = ({ initialData }) => {
-  const [form, setForm] = useState<BookingPolicies>(() => ({
-    depositPercentage: initialData?.depositPercentage ?? 20,
-    quoteExpiryDays: initialData?.quoteExpiryDays ?? 7,
-    minAdvanceBookingHours: initialData?.minAdvanceBookingHours ?? 24,
-    taxPercentage: initialData?.taxPercentage ?? 18,
-    tourismLevyPercentage: initialData?.tourismLevyPercentage ?? 1,
-    defaultCurrency: initialData?.defaultCurrency || 'USD',
-    supportedCurrencies: initialData?.supportedCurrencies || ['USD', 'LKR', 'EUR', 'GBP', 'AUD'],
-    freeCancellationDaysThreshold: initialData?.freeCancellationDaysThreshold ?? 14,
-  }));
+  const [prevInitialData, setPrevInitialData] = useState(initialData);
+  const [form, setForm] = useState<BookingPolicies>(() => getInitialFormState(initialData));
+
+  if (initialData !== prevInitialData) {
+    setPrevInitialData(initialData);
+    setForm(getInitialFormState(initialData));
+  }
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const mutation = useUpdateBookingPoliciesMutation();

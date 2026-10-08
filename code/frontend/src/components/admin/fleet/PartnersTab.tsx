@@ -14,7 +14,7 @@ import {
   Loader2,
   Power,
 } from 'lucide-react';
-import { AdminButton } from '@/components/admin/common/AdminButton';
+import { AdminButton, AdminTableEmptyState } from '@/components/admin/common';
 import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
 import {
@@ -159,17 +159,29 @@ export const PartnersTab: React.FC = () => {
                 </TableCell>
               </TableRow>
             ) : partners.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={6} className="h-48 text-center">
-                  <div className="flex flex-col items-center justify-center gap-2 text-slate-400">
-                    <Building2 className="w-8 h-8 text-slate-300" />
-                    <span className="text-sm font-bold text-slate-700">No partners found</span>
-                    <p className="text-xs max-w-sm">
-                      {search ? 'Try adjusting your search filter.' : 'Register your first fleet supplier to get started.'}
-                    </p>
-                  </div>
-                </TableCell>
-              </TableRow>
+              <AdminTableEmptyState
+                colSpan={6}
+                icon={Building2}
+                title={search ? 'No partners found' : 'No partners registered'}
+                description={
+                  search
+                    ? 'No fleet partners match your active search criteria.'
+                    : 'Connect external vehicle suppliers and transport partner agencies to expand your fleet.'
+                }
+                onClearFilters={search ? () => setSearch('') : undefined}
+                action={
+                  !search
+                    ? {
+                        label: 'Add Partner',
+                        onClick: () => {
+                          setEditingPartner(null);
+                          setIsFormOpen(true);
+                        },
+                        icon: <Plus className="w-4 h-4" />,
+                      }
+                    : undefined
+                }
+              />
             ) : (
               partners.map((partner) => (
                 <TableRow key={partner.id} className="hover:bg-slate-50/80 transition">

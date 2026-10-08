@@ -14,7 +14,7 @@ import {
   Power,
   Image as ImageIcon,
 } from 'lucide-react';
-import { AdminButton } from '@/components/admin/common/AdminButton';
+import { AdminButton, AdminTableEmptyState } from '@/components/admin/common';
 import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
 import {
@@ -182,17 +182,37 @@ export const VehiclesTab: React.FC = () => {
                 </TableCell>
               </TableRow>
             ) : vehicles.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={6} className="h-48 text-center">
-                  <div className="flex flex-col items-center justify-center gap-2 text-slate-400">
-                    <Car className="w-8 h-8 text-slate-300" />
-                    <span className="text-sm font-bold text-slate-700">No vehicles found</span>
-                    <p className="text-xs max-w-sm">
-                      {search ? 'Try adjusting your search criteria.' : 'Add your first vehicle to the fleet catalog.'}
-                    </p>
-                  </div>
-                </TableCell>
-              </TableRow>
+              <AdminTableEmptyState
+                colSpan={6}
+                icon={Car}
+                title={search || sourceFilter !== 'all' || selectedTypeId !== 'all' ? 'No vehicles found' : 'No vehicles in fleet'}
+                description={
+                  search || sourceFilter !== 'all' || selectedTypeId !== 'all'
+                    ? 'No vehicles match your active search or filter criteria.'
+                    : 'Register sedans, vans, luxury SUVs, or buses into your fleet catalog.'
+                }
+                onClearFilters={
+                  search || sourceFilter !== 'all' || selectedTypeId !== 'all'
+                    ? () => {
+                        setSearch('');
+                        setSourceFilter('all');
+                        setSelectedTypeId('all');
+                      }
+                    : undefined
+                }
+                action={
+                  !search && sourceFilter === 'all' && selectedTypeId === 'all'
+                    ? {
+                        label: 'Add Vehicle',
+                        onClick: () => {
+                          setEditingVehicle(null);
+                          setIsFormOpen(true);
+                        },
+                        icon: <Plus className="w-4 h-4" />,
+                      }
+                    : undefined
+                }
+              />
             ) : (
               vehicles.map((v) => (
                 <TableRow key={v.id} className="hover:bg-slate-50/80 transition">
