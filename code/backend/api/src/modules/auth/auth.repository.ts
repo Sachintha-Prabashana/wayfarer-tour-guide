@@ -55,6 +55,34 @@ export class AuthRepository {
     });
   }
 
+  async findActiveSessionsByUserId(userId: number): Promise<UserSession[]> {
+    return this.prisma.userSession.findMany({
+      where: {
+        userId,
+        revokedAt: null,
+        expiresAt: {
+          gt: new Date(),
+        },
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+  }
+
+  async revokeUserSessionById(userId: number, id: number): Promise<{ count: number }> {
+    return this.prisma.userSession.updateMany({
+      where: {
+        id,
+        userId,
+        revokedAt: null,
+      },
+      data: {
+        revokedAt: new Date(),
+      },
+    });
+  }
+
   async deleteExpiredSessions(): Promise<{ count: number }> {
     return this.prisma.userSession.deleteMany({
       where: {

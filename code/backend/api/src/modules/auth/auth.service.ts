@@ -174,4 +174,28 @@ export class AuthService {
     await this.authRepository.revokeAllUserSessions(userId);
     return { message: 'Logged out from all sessions successfully' };
   }
+
+  /**
+   * Retrieve active sessions for the user.
+   */
+  async getUserActiveSessions(userId: number) {
+    const sessions = await this.authRepository.findActiveSessionsByUserId(userId);
+    return sessions.map((s) => ({
+      id: s.id,
+      deviceName: s.deviceName || 'Web Browser',
+      deviceType: s.deviceType || 'Desktop',
+      ipAddress: s.ipAddress || 'Unknown',
+      location: s.location || 'Local',
+      createdAt: s.createdAt,
+      expiresAt: s.expiresAt,
+    }));
+  }
+
+  /**
+   * Revoke a specific user session by id.
+   */
+  async revokeSessionById(userId: number, sessionId: number): Promise<{ message: string }> {
+    await this.authRepository.revokeUserSessionById(userId, sessionId);
+    return { message: 'Session revoked successfully' };
+  }
 }

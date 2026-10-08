@@ -119,7 +119,7 @@ export const TourDetailsPage: React.FC = () => {
 
             {/* Verified Reviews */}
             <TourReviewsSection
-              tourId={tour.id}
+              tourId={tour.id ?? ''}
               tourTitle={tour.title}
             />
           </div>
