@@ -1,9 +1,9 @@
 import React, { useState, useMemo } from 'react';
+import { toast } from 'sonner';
 import { BookingsMetricsCards } from '@/components/admin/bookings/BookingsMetricsCards';
 import { BookingsTable } from '@/components/admin/bookings/BookingsTable';
 import { BookingDetailsDrawer } from '@/components/admin/bookings/BookingDetailsDrawer';
 import { AssignVehicleDriverModal } from '@/components/admin/bookings/AssignVehicleDriverModal';
-import { Button } from '@/components/ui/Button';
 import {
   useAdminBookingsQuery,
   useUpdateBookingStatusMutation,
@@ -18,8 +18,7 @@ import type {
   BookingResponse,
   ApiBookingStatus,
 } from '@/types/booking';
-import { Download, CalendarCheck, Loader2 } from 'lucide-react';
-import { toast } from 'sonner';
+import { CalendarCheck, Loader2 } from 'lucide-react';
 
 /**
  * Maps backend BookingResponse to frontend BookingItem structure
@@ -166,50 +165,6 @@ export const AdminBookingsPage: React.FC = () => {
   };
 
 
-  // Export CSV summary
-  const handleExportCSV = () => {
-    const headers = [
-      'Reference ID',
-      'Type',
-      'Customer Name',
-      'Email',
-      'Phone',
-      'Tour Title',
-      'Start Date',
-      'Duration (Days)',
-      'Status',
-      'Quoted Price USD',
-    ];
-
-    const rows = bookings.map((b) => [
-      b.referenceId,
-      b.type,
-      `"${b.customerName}"`,
-      b.customerEmail,
-      b.customerPhone,
-      `"${b.tourTitle}"`,
-      b.startDate,
-      b.durationDays,
-      b.status,
-      b.quotedPriceUSD,
-    ]);
-
-    const csvContent =
-      'data:text/csv;charset=utf-8,' +
-      [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
-
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute(
-      'download',
-      `wayfarer_bookings_${new Date().toISOString().split('T')[0]}.csv`,
-    );
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    toast.success('Bookings exported to CSV successfully');
-  };
 
   return (
     <div className="space-y-6">
@@ -228,18 +183,6 @@ export const AdminBookingsPage: React.FC = () => {
             Manage incoming Standard Tour Bookings, Custom Itinerary Requests, and Chauffeur
             Assignments
           </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleExportCSV}
-            className="text-xs text-slate-700 rounded-xl"
-          >
-            <Download className="w-3.5 h-3.5 mr-1 text-[#8069BF]" />
-            <span>Export CSV</span>
-          </Button>
         </div>
       </div>
 

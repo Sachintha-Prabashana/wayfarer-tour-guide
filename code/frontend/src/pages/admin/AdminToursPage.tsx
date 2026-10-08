@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { ADMIN_ROUTES } from '@/routes/routePaths';
 import {
   useAdminToursQuery,
@@ -14,8 +13,8 @@ import {
 } from '@/components/admin/tours/TourAdminFilterConsole';
 import { TourAdminTable } from '@/components/admin/tours/TourAdminTable';
 import { TourDeleteConfirmModal } from '@/components/admin/tours/TourDeleteConfirmModal';
-import { Button } from '@/components/ui/Button';
-import { Plus } from 'lucide-react';
+import { AdminButton } from '@/components/admin/common/AdminButton';
+import { Plus, Compass } from 'lucide-react';
 
 const INITIAL_FILTERS: TourAdminFilterState = {
   searchQuery: '',
@@ -27,7 +26,6 @@ const INITIAL_FILTERS: TourAdminFilterState = {
 };
 
 export const AdminToursPage: React.FC = () => {
-  const navigate = useNavigate();
 
   // Filters & Pagination State
   const [page, setPage] = useState(1);
@@ -71,24 +69,28 @@ export const AdminToursPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold font-outfit text-[#1F1B26]">
-            Tour & Itinerary Packages
-          </h1>
-          <p className="text-xs text-slate-500 mt-1">
+      {/* Header Banner */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/70 backdrop-blur-md p-6 rounded-3xl border border-slate-200/80 shadow-xs">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <div className="p-2 rounded-xl bg-[#8069BF]/15 text-[#8069BF]">
+              <Compass className="w-5 h-5" />
+            </div>
+            <h2 className="text-xl font-extrabold text-[#1F1B26] font-outfit">
+              Tour & Itinerary Packages
+            </h2>
+          </div>
+          <p className="text-xs text-[#79767D]">
             Manage your catalog of signature tours, all-inclusive packages, and custom itineraries.
           </p>
         </div>
 
-        <Button
-          onClick={() => navigate(ADMIN_ROUTES.TOUR_CREATE)}
-          className="rounded-xl bg-[#8069BF] hover:bg-[#6D57A5] text-white font-bold text-xs shadow-md shadow-[#8069BF]/20 gap-2"
+        <AdminButton
+          to={ADMIN_ROUTES.TOUR_CREATE}
+          icon={<Plus className="w-4 h-4" />}
         >
-          <Plus className="w-4 h-4" />
-          <span>Create Tour Package</span>
-        </Button>
+          Create Tour Package
+        </AdminButton>
       </div>
 
       {/* Metrics Cards */}

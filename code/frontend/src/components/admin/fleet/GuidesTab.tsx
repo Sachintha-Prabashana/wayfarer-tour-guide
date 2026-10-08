@@ -15,6 +15,7 @@ import {
   Power,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { AdminButton } from '@/components/admin/common/AdminButton';
 import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
 import {
@@ -143,17 +144,15 @@ export const GuidesTab: React.FC = () => {
               <option value="inactive">Inactive Only</option>
             </select>
 
-            <Button
+            <AdminButton
               onClick={() => {
                 setEditingGuide(null);
                 setIsFormOpen(true);
               }}
-              size="sm"
-              className="bg-[#8069BF] hover:bg-[#6752A5] text-white text-xs font-bold rounded-xl gap-1.5 shadow-sm"
+              icon={<Plus className="w-4 h-4" />}
             >
-              <Plus className="w-4 h-4" />
-              <span>Register New Guide</span>
-            </Button>
+              Register New Guide
+            </AdminButton>
           </div>
         </div>
       </div>

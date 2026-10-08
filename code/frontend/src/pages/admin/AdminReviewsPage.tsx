@@ -63,13 +63,18 @@ export const AdminReviewsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-[#1F1B26] tracking-tight">
-            Guest Reviews & Moderation Portal
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500">
+      {/* Page Header Banner */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/70 backdrop-blur-md p-6 rounded-3xl border border-slate-200/80 shadow-xs">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <div className="p-2 rounded-xl bg-[#8069BF]/15 text-[#8069BF]">
+              <Star className="w-5 h-5" />
+            </div>
+            <h2 className="text-xl font-extrabold text-[#1F1B26] font-outfit">
+              Guest Reviews & Moderation Portal
+            </h2>
+          </div>
+          <p className="text-xs text-[#79767D]">
             Audit guest submissions, verify booking references, publish live tour feedback, and spotlight top testimonials.
           </p>
         </div>

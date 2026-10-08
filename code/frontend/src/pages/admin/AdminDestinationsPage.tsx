@@ -10,6 +10,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { AdminButton } from '@/components/admin/common/AdminButton';
 import {
   useDestinationsQuery,
   useUpdateDestinationMutation,
@@ -83,40 +84,37 @@ export const AdminDestinationsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-7 rounded-3xl bg-gradient-to-r from-[#1F1B26] via-[#2D2638] to-[#1F1B26] text-white border border-[#7C7296]/30 shadow-xl">
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#8069BF]/30 border border-[#8069BF]/50 text-[#C9A74D] text-xs font-bold">
-            <MapPin className="w-3.5 h-3.5" />
-            <span>Sri Lanka Destinations Catalog</span>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/70 backdrop-blur-md p-6 rounded-3xl border border-slate-200/80 shadow-xs">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <div className="p-2 rounded-xl bg-[#8069BF]/15 text-[#8069BF]">
+              <MapPin className="w-5 h-5" />
+            </div>
+            <h2 className="text-xl font-extrabold text-[#1F1B26] font-outfit">
+              Destination Management
+            </h2>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight font-outfit">
-            Destination Management
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-300 font-light max-w-xl">
+          <p className="text-xs text-[#79767D]">
             Add exotic Sri Lankan hotspots, manage regional categorizations, upload Cloudinary photography, and spotlight signature locations.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
-          <Button
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <AdminButton
             variant="outline"
-            size="sm"
             onClick={() => refetch()}
             disabled={isFetching}
-            className="rounded-xl text-xs font-semibold bg-white/5 border-white/20 text-slate-200 hover:bg-white/10 hover:text-white"
+            icon={<RefreshCw className={`w-3.5 h-3.5 mr-1 text-[#8069BF] ${isFetching ? 'animate-spin' : ''}`} />}
           >
-            <RefreshCw className={`w-3.5 h-3.5 mr-1 ${isFetching ? 'animate-spin' : ''}`} />
             Refresh
-          </Button>
+          </AdminButton>
 
-          <Button
-            size="sm"
+          <AdminButton
             onClick={handleOpenCreate}
-            className="rounded-xl text-xs font-bold bg-[#8069BF] hover:bg-[#6752A5] text-white shadow-lg shadow-[#8069BF]/30 flex items-center gap-1.5 px-4 py-2"
+            icon={<Plus className="w-4 h-4" />}
           >
-            <Plus className="w-4 h-4" />
             Add Destination
-          </Button>
+          </AdminButton>
         </div>
       </div>
 

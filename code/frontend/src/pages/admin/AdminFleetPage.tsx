@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Car, Building2, UserSquare2, SlidersHorizontal, Compass } from 'lucide-react';
+import { Car, Building2, UserSquare2, Compass, Layers } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/Tabs';
 import { VehiclesTab } from '@/components/admin/fleet/VehiclesTab';
 import { PartnersTab } from '@/components/admin/fleet/PartnersTab';
@@ -13,16 +13,17 @@ export const AdminFleetPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-7 rounded-3xl bg-gradient-to-r from-[#1F1B26] via-[#2D2638] to-[#1F1B26] text-white border border-[#7C7296]/30 shadow-xl">
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#8069BF]/30 border border-[#8069BF]/50 text-[#C9A74D] text-xs font-bold">
-            <Compass className="w-3.5 h-3.5" />
-            <span>Chauffeured Fleet, Drivers & Tour Guides</span>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/70 backdrop-blur-md p-6 rounded-3xl border border-slate-200/80 shadow-xs">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <div className="p-2 rounded-xl bg-[#8069BF]/15 text-[#8069BF]">
+              <Car className="w-5 h-5" />
+            </div>
+            <h2 className="text-xl font-extrabold text-[#1F1B26] font-outfit">
+              Fleet & Guiding Operations Desk
+            </h2>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black font-outfit tracking-tight text-white">
-            Fleet & Guiding Operations Desk
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-300 max-w-xl">
+          <p className="text-xs text-[#79767D]">
             Command center for managing company-owned transport, supplier fleet partners, licensed chauffeurs, and SLTDA certified tour guides.
           </p>
         </div>
@@ -36,41 +37,41 @@ export const AdminFleetPage: React.FC = () => {
         }
         className="space-y-6"
       >
-        <TabsList className="bg-white p-1 rounded-2xl border border-slate-200 shadow-sm inline-flex flex-wrap gap-1">
+        <TabsList className="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs inline-flex flex-wrap gap-1.5">
           <TabsTrigger
             value="vehicles"
-            className="rounded-xl px-4 py-2 text-xs font-bold gap-2 data-[state=active]:bg-[#8069BF] data-[state=active]:text-white"
+            className="rounded-xl px-4 py-2 text-xs font-bold gap-2 data-[state=active]:bg-[#1F1B26] data-[state=active]:text-white text-slate-600 hover:text-slate-900 transition"
           >
             <Car className="w-4 h-4" />
             <span>Vehicles Inventory</span>
           </TabsTrigger>
           <TabsTrigger
             value="drivers"
-            className="rounded-xl px-4 py-2 text-xs font-bold gap-2 data-[state=active]:bg-[#8069BF] data-[state=active]:text-white"
+            className="rounded-xl px-4 py-2 text-xs font-bold gap-2 data-[state=active]:bg-[#1F1B26] data-[state=active]:text-white text-slate-600 hover:text-slate-900 transition"
           >
             <UserSquare2 className="w-4 h-4" />
             <span>Drivers / Chauffeurs</span>
           </TabsTrigger>
           <TabsTrigger
             value="guides"
-            className="rounded-xl px-4 py-2 text-xs font-bold gap-2 data-[state=active]:bg-emerald-600 data-[state=active]:text-white"
+            className="rounded-xl px-4 py-2 text-xs font-bold gap-2 data-[state=active]:bg-[#1F1B26] data-[state=active]:text-white text-slate-600 hover:text-slate-900 transition"
           >
             <Compass className="w-4 h-4" />
             <span>SLTDA Tour Guides</span>
           </TabsTrigger>
           <TabsTrigger
             value="partners"
-            className="rounded-xl px-4 py-2 text-xs font-bold gap-2 data-[state=active]:bg-[#8069BF] data-[state=active]:text-white"
+            className="rounded-xl px-4 py-2 text-xs font-bold gap-2 data-[state=active]:bg-[#1F1B26] data-[state=active]:text-white text-slate-600 hover:text-slate-900 transition"
           >
             <Building2 className="w-4 h-4" />
             <span>Fleet Partners</span>
           </TabsTrigger>
           <TabsTrigger
             value="types"
-            className="rounded-xl px-4 py-2 text-xs font-bold gap-2 data-[state=active]:bg-[#8069BF] data-[state=active]:text-white"
+            className="rounded-xl px-4 py-2 text-xs font-bold gap-2 data-[state=active]:bg-[#1F1B26] data-[state=active]:text-white text-slate-600 hover:text-slate-900 transition"
           >
-            <SlidersHorizontal className="w-4 h-4" />
-            <span>Categories</span>
+            <Layers className="w-4 h-4" />
+            <span>Vehicle Types & Capacities</span>
           </TabsTrigger>
         </TabsList>
 

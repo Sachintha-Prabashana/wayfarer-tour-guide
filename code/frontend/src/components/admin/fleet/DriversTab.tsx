@@ -13,6 +13,7 @@ import {
   Power,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { AdminButton } from '@/components/admin/common/AdminButton';
 import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
 import {
@@ -125,13 +126,12 @@ export const DriversTab: React.FC = () => {
           </div>
         </div>
 
-        <Button
+        <AdminButton
           onClick={handleOpenCreate}
-          className="rounded-xl bg-[#8069BF] hover:bg-[#6D57A5] text-white font-bold text-xs gap-1.5 shadow-md shadow-[#8069BF]/20"
+          icon={<Plus className="w-4 h-4" />}
         >
-          <Plus className="w-4 h-4" />
-          <span>Add Chauffeur</span>
-        </Button>
+          Add Chauffeur
+        </AdminButton>
       </div>
 
       {/* Table */}

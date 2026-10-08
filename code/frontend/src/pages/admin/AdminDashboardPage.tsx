@@ -14,9 +14,11 @@ import {
   Compass,
   ArrowRight,
   Loader2,
+  LayoutDashboard,
 } from 'lucide-react';
 import { useCurrentMonthDashboardQuery } from '@/hooks/queries/useAnalyticsQuery';
 import { DailyRevenueChart } from '@/components/admin/dashboard/DailyRevenueChart';
+import { AdminButton } from '@/components/admin/common/AdminButton';
 import { ADMIN_ROUTES } from '@/routes/routePaths';
 import { useCurrency } from '@/hooks/useCurrency';
 
@@ -48,35 +50,39 @@ export const AdminDashboardPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* 1. Header Banner & Current Month Identifier */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-7 rounded-3xl bg-gradient-to-r from-[#1F1B26] via-[#2D2638] to-[#1F1B26] text-white border border-[#7C7296]/30 shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/70 backdrop-blur-md p-6 rounded-3xl border border-slate-200/80 shadow-xs">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#8069BF]/30 border border-[#8069BF]/50 text-[#C9A74D] text-xs font-bold">
-            <Compass className="w-3.5 h-3.5" />
-            <span>Executive Command Center · {kpis.monthName}</span>
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="p-2 rounded-xl bg-[#8069BF]/15 text-[#8069BF]">
+              <LayoutDashboard className="w-5 h-5" />
+            </div>
+            <h2 className="text-xl font-extrabold text-[#1F1B26] font-outfit">
+              Operations & Revenue Overview
+            </h2>
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#8069BF]/10 border border-[#8069BF]/20 text-[#8069BF] text-[11px] font-bold">
+              <Compass className="w-3 h-3" />
+              {kpis.monthName}
+            </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black font-outfit tracking-tight text-white">
-            Operations & Revenue Overview
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-300">
+          <p className="text-xs text-[#79767D]">
             Real-time Month-to-Date (MTD) performance telemetry, chauffeur assignments, and guest feedback.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Link
-            to={ADMIN_ROUTES.TOUR_CREATE}
-            className="px-4 py-2.5 rounded-xl bg-[#8069bf] text-white hover:bg-[#6752A5] text-xs font-bold transition flex items-center gap-1.5 shadow-xs"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Create Tour</span>
-          </Link>
-          <Link
+        <div className="flex flex-wrap items-center gap-2">
+          <AdminButton
             to={ADMIN_ROUTES.BOOKINGS}
-            className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition flex items-center gap-1.5 border border-white/20"
+            variant="outline"
+            icon={<CalendarCheck className="w-3.5 h-3.5 text-[#8069BF]" />}
           >
-            <CalendarCheck className="w-4 h-4" />
-            <span>All Bookings</span>
-          </Link>
+            All Bookings
+          </AdminButton>
+          <AdminButton
+            to={ADMIN_ROUTES.TOUR_CREATE}
+            icon={<Plus className="w-4 h-4 text-white" />}
+          >
+            Create Tour
+          </AdminButton>
         </div>
       </div>
 

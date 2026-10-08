@@ -51,6 +51,9 @@ import {
   RefreshCw,
   Phone,
   CheckCircle2,
+  Compass,
+  Sparkles,
+  Layers,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -382,44 +385,56 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
     },
   });
 
+  const typeCounts = useMemo(() => {
+    return {
+      all: data.length,
+      STANDARD_TOUR: data.filter(
+        (d) => d.type === 'STANDARD_TOUR' || (d.type as string) === 'standard_tour',
+      ).length,
+      CUSTOM_TOUR: data.filter(
+        (d) => d.type === 'CUSTOM_TOUR' || (d.type as string) === 'custom_tour',
+      ).length,
+      VEHICLE_ONLY: data.filter(
+        (d) => d.type === 'VEHICLE_ONLY' || (d.type as string) === 'inquiry',
+      ).length,
+    };
+  }, [data]);
+
+  const typeTabs = [
+    { key: 'all', label: 'All Bookings', count: typeCounts.all, icon: Layers },
+    { key: 'STANDARD_TOUR', label: 'Standard Tours', count: typeCounts.STANDARD_TOUR, icon: Compass },
+    { key: 'CUSTOM_TOUR', label: 'Custom Itineraries', count: typeCounts.CUSTOM_TOUR, icon: Sparkles },
+    { key: 'VEHICLE_ONLY', label: 'Vehicle Only', count: typeCounts.VEHICLE_ONLY, icon: Car },
+  ];
+
   return (
     <div className="space-y-4">
       {/* Top Filter & Controls Row */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white/90 backdrop-blur-md p-4 rounded-2xl border border-slate-200/80 shadow-xs">
         {/* Tabs for Category Types */}
         <Tabs value={activeTypeTab} onValueChange={setActiveTypeTab} className="w-full lg:w-auto">
-          <TabsList className="grid grid-cols-4 w-full sm:w-auto">
-            <TabsTrigger value="all">All ({data.length})</TabsTrigger>
-            <TabsTrigger value="STANDARD_TOUR">
-              Standard (
-              {
-                data.filter(
-                  (d) =>
-                    d.type === 'STANDARD_TOUR' || (d.type as string) === 'standard_tour',
-                ).length
-              }
-              )
-            </TabsTrigger>
-            <TabsTrigger value="CUSTOM_TOUR">
-              Custom (
-              {
-                data.filter(
-                  (d) =>
-                    d.type === 'CUSTOM_TOUR' || (d.type as string) === 'custom_tour',
-                ).length
-              }
-              )
-            </TabsTrigger>
-            <TabsTrigger value="VEHICLE_ONLY">
-              Vehicle Only (
-              {
-                data.filter(
-                  (d) =>
-                    d.type === 'VEHICLE_ONLY' || (d.type as string) === 'inquiry',
-                ).length
-              }
-              )
-            </TabsTrigger>
+          <TabsList className="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs inline-flex flex-wrap gap-1.5 h-auto">
+            {typeTabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTypeTab === tab.key;
+              return (
+                <TabsTrigger
+                  key={tab.key}
+                  value={tab.key}
+                  className="rounded-xl px-4 py-2 text-xs font-bold gap-2 data-[state=active]:bg-[#1F1B26] data-[state=active]:text-white text-slate-600 hover:text-slate-900 transition flex items-center"
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{tab.label}</span>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold transition-colors ${
+                      isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </TabsTrigger>
+              );
+            })}
           </TabsList>
         </Tabs>
 

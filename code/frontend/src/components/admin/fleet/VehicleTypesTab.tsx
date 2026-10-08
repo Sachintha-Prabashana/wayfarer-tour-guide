@@ -11,6 +11,7 @@ import {
   Image as ImageIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { AdminButton } from '@/components/admin/common/AdminButton';
 import { Badge } from '@/components/ui/Badge';
 import {
   Table,
@@ -63,21 +64,20 @@ export const VehicleTypesTab: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
         <div>
           <h3 className="text-sm font-bold text-slate-900 font-outfit">Vehicle Classifications & Capacities</h3>
           <p className="text-xs text-slate-500">
-            Define seating capacities and luggage allowances across standard fleet categories.
+            Configure seating limits, luggage allowances, and base rates across vehicle types (Sedan, Luxury Van, Mini Coach, etc.).
           </p>
         </div>
 
-        <Button
+        <AdminButton
           onClick={handleOpenCreate}
-          className="rounded-xl bg-[#8069BF] hover:bg-[#6D57A5] text-white font-bold text-xs gap-1.5 shadow-md shadow-[#8069BF]/20"
+          icon={<Plus className="w-4 h-4" />}
         >
-          <Plus className="w-4 h-4" />
-          <span>Add Category</span>
-        </Button>
+          Add Vehicle Type
+        </AdminButton>
       </div>
 
       {/* Table */}
@@ -85,7 +85,7 @@ export const VehicleTypesTab: React.FC = () => {
         <Table>
           <TableHeader className="bg-slate-50 border-b border-slate-200">
             <TableRow>
-              <TableHead className="text-xs font-bold text-slate-700">Category</TableHead>
+              <TableHead className="text-xs font-bold text-slate-700">Vehicle Type</TableHead>
               <TableHead className="text-xs font-bold text-slate-700">Passenger Capacity</TableHead>
               <TableHead className="text-xs font-bold text-slate-700">Luggage Allowance</TableHead>
               <TableHead className="text-xs font-bold text-slate-700">Status</TableHead>
@@ -98,14 +98,14 @@ export const VehicleTypesTab: React.FC = () => {
                 <TableCell colSpan={5} className="h-40 text-center">
                   <div className="flex flex-col items-center justify-center gap-2 text-slate-400">
                     <Loader2 className="w-6 h-6 animate-spin text-[#8069BF]" />
-                    <span className="text-xs font-medium">Loading vehicle categories...</span>
+                    <span className="text-xs font-medium">Loading vehicle types...</span>
                   </div>
                 </TableCell>
               </TableRow>
             ) : !vehicleTypes || vehicleTypes.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={5} className="h-40 text-center text-slate-400 text-xs">
-                  No vehicle categories configured.
+                  No vehicle types configured.
                 </TableCell>
               </TableRow>
             ) : (

@@ -15,6 +15,7 @@ import {
   Image as ImageIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { AdminButton } from '@/components/admin/common/AdminButton';
 import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
 import {
@@ -149,13 +150,13 @@ export const VehiclesTab: React.FC = () => {
           </select>
         </div>
 
-        <Button
+        <AdminButton
           onClick={handleOpenCreate}
-          className="rounded-xl bg-[#8069BF] hover:bg-[#6D57A5] text-white font-bold text-xs gap-1.5 shadow-md shadow-[#8069BF]/20 shrink-0"
+          icon={<Plus className="w-4 h-4" />}
+          className="shrink-0"
         >
-          <Plus className="w-4 h-4" />
-          <span>Add Vehicle</span>
-        </Button>
+          Add Vehicle
+        </AdminButton>
       </div>
 
       {/* Table */}
