@@ -410,36 +410,38 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
   return (
     <div className="space-y-4">
       {/* Top Filter & Controls Row */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white/90 backdrop-blur-md p-4 rounded-2xl border border-slate-200/80 shadow-xs">
-        {/* Tabs for Category Types */}
-        <Tabs value={activeTypeTab} onValueChange={setActiveTypeTab} className="w-full lg:w-auto">
-          <TabsList className="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs inline-flex flex-wrap gap-1.5 h-auto">
-            {typeTabs.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTypeTab === tab.key;
-              return (
-                <TabsTrigger
-                  key={tab.key}
-                  value={tab.key}
-                  className="rounded-xl px-4 py-2 text-xs font-bold gap-2 data-[state=active]:bg-[#1F1B26] data-[state=active]:text-white text-slate-600 hover:text-slate-900 transition flex items-center"
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{tab.label}</span>
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold transition-colors ${
-                      isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
-                    }`}
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 bg-white/90 backdrop-blur-md p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+        {/* Horizontal Scrollable Tabs */}
+        <Tabs value={activeTypeTab} onValueChange={setActiveTypeTab} className="w-full xl:w-auto">
+          <div className="overflow-x-auto no-scrollbar -mx-1 px-1 pb-1 sm:pb-0">
+            <TabsList className="bg-slate-100/80 sm:bg-white p-1 rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-xs flex flex-nowrap items-center gap-1 w-max">
+              {typeTabs.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeTypeTab === tab.key;
+                return (
+                  <TabsTrigger
+                    key={tab.key}
+                    value={tab.key}
+                    className="rounded-lg sm:rounded-xl px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-bold gap-1.5 sm:gap-2 data-[state=active]:bg-[#1F1B26] data-[state=active]:text-white text-slate-600 hover:text-slate-900 transition flex items-center shrink-0 whitespace-nowrap cursor-pointer"
                   >
-                    {tab.count}
-                  </span>
-                </TabsTrigger>
-              );
-            })}
-          </TabsList>
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    <span>{tab.label}</span>
+                    <span
+                      className={`px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] font-extrabold transition-colors shrink-0 ${
+                        isActive ? 'bg-white/20 text-white' : 'bg-slate-200/70 text-slate-600'
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
+                  </TabsTrigger>
+                );
+              })}
+            </TabsList>
+          </div>
         </Tabs>
 
-        {/* Search & Status Filter */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        {/* Search & Status Filter Console */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-2.5 w-full xl:w-auto">
           <div className="relative flex-1 sm:w-64">
             <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <Input
@@ -447,34 +449,36 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
               placeholder="Search reference, guest, email..."
               value={globalFilter ?? ''}
               onChange={(e) => setGlobalFilter(e.target.value)}
-              className="pl-8 h-9 text-xs rounded-xl bg-slate-50 border-slate-200 focus:bg-white"
+              className="pl-8 h-9 text-xs rounded-xl bg-slate-50 border-slate-200 focus:bg-white w-full"
             />
           </div>
 
-          {/* Status Dropdown */}
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-9 px-3 py-1 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:bg-white focus:outline-none focus:border-[#8069BF]"
-          >
-            <option value="all">All Statuses</option>
-            <option value="NEW">New Requests</option>
-            <option value="QUOTED">Quoted</option>
-            <option value="CONFIRMED">Confirmed</option>
-            <option value="IN_PROGRESS">In Progress</option>
-            <option value="COMPLETED">Completed</option>
-            <option value="CANCELLED">Cancelled</option>
-          </select>
+          <div className="flex items-center gap-2">
+            {/* Status Dropdown */}
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="flex-1 sm:flex-none h-9 px-3 py-1 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:bg-white focus:outline-none focus:border-[#8069BF] cursor-pointer"
+            >
+              <option value="all">All Statuses</option>
+              <option value="NEW">New Requests</option>
+              <option value="QUOTED">Quoted</option>
+              <option value="CONFIRMED">Confirmed</option>
+              <option value="IN_PROGRESS">In Progress</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="CANCELLED">Cancelled</option>
+            </select>
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onRefresh}
-            className="h-9 px-2.5 rounded-xl text-slate-600 hover:text-[#8069BF]"
-            title="Refresh Data"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-          </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onRefresh}
+              className="h-9 px-3 rounded-xl border-slate-200 text-slate-600 hover:text-[#8069BF] hover:bg-slate-50 cursor-pointer shrink-0"
+              title="Refresh Data"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+            </Button>
+          </div>
         </div>
       </div>
 

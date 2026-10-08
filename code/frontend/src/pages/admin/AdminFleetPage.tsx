@@ -37,43 +37,45 @@ export const AdminFleetPage: React.FC = () => {
         }
         className="space-y-6"
       >
-        <TabsList className="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs inline-flex flex-wrap gap-1.5">
-          <TabsTrigger
-            value="vehicles"
-            className="rounded-xl px-4 py-2 text-xs font-bold gap-2 data-[state=active]:bg-[#1F1B26] data-[state=active]:text-white text-slate-600 hover:text-slate-900 transition"
-          >
-            <Car className="w-4 h-4" />
-            <span>Vehicles Inventory</span>
-          </TabsTrigger>
-          <TabsTrigger
-            value="drivers"
-            className="rounded-xl px-4 py-2 text-xs font-bold gap-2 data-[state=active]:bg-[#1F1B26] data-[state=active]:text-white text-slate-600 hover:text-slate-900 transition"
-          >
-            <UserSquare2 className="w-4 h-4" />
-            <span>Drivers / Chauffeurs</span>
-          </TabsTrigger>
-          <TabsTrigger
-            value="guides"
-            className="rounded-xl px-4 py-2 text-xs font-bold gap-2 data-[state=active]:bg-[#1F1B26] data-[state=active]:text-white text-slate-600 hover:text-slate-900 transition"
-          >
-            <Compass className="w-4 h-4" />
-            <span>SLTDA Tour Guides</span>
-          </TabsTrigger>
-          <TabsTrigger
-            value="partners"
-            className="rounded-xl px-4 py-2 text-xs font-bold gap-2 data-[state=active]:bg-[#1F1B26] data-[state=active]:text-white text-slate-600 hover:text-slate-900 transition"
-          >
-            <Building2 className="w-4 h-4" />
-            <span>Fleet Partners</span>
-          </TabsTrigger>
-          <TabsTrigger
-            value="types"
-            className="rounded-xl px-4 py-2 text-xs font-bold gap-2 data-[state=active]:bg-[#1F1B26] data-[state=active]:text-white text-slate-600 hover:text-slate-900 transition"
-          >
-            <Layers className="w-4 h-4" />
-            <span>Vehicle Types & Capacities</span>
-          </TabsTrigger>
-        </TabsList>
+        <div className="overflow-x-auto no-scrollbar -mx-1 px-1 pb-1">
+          <TabsList className="bg-white p-1 sm:p-1.5 rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-xs flex flex-nowrap items-center gap-1 sm:gap-1.5 w-max">
+            <TabsTrigger
+              value="vehicles"
+              className="rounded-lg sm:rounded-xl px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-bold gap-2 data-[state=active]:bg-[#1F1B26] data-[state=active]:text-white text-slate-600 hover:text-slate-900 transition shrink-0 whitespace-nowrap cursor-pointer"
+            >
+              <Car className="w-4 h-4 shrink-0" />
+              <span>Vehicles Inventory</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="drivers"
+              className="rounded-lg sm:rounded-xl px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-bold gap-2 data-[state=active]:bg-[#1F1B26] data-[state=active]:text-white text-slate-600 hover:text-slate-900 transition shrink-0 whitespace-nowrap cursor-pointer"
+            >
+              <UserSquare2 className="w-4 h-4 shrink-0" />
+              <span>Drivers / Chauffeurs</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="guides"
+              className="rounded-lg sm:rounded-xl px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-bold gap-2 data-[state=active]:bg-[#1F1B26] data-[state=active]:text-white text-slate-600 hover:text-slate-900 transition shrink-0 whitespace-nowrap cursor-pointer"
+            >
+              <Compass className="w-4 h-4 shrink-0" />
+              <span>SLTDA Tour Guides</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="partners"
+              className="rounded-lg sm:rounded-xl px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-bold gap-2 data-[state=active]:bg-[#1F1B26] data-[state=active]:text-white text-slate-600 hover:text-slate-900 transition shrink-0 whitespace-nowrap cursor-pointer"
+            >
+              <Building2 className="w-4 h-4 shrink-0" />
+              <span>Fleet Partners</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="types"
+              className="rounded-lg sm:rounded-xl px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-bold gap-2 data-[state=active]:bg-[#1F1B26] data-[state=active]:text-white text-slate-600 hover:text-slate-900 transition shrink-0 whitespace-nowrap cursor-pointer"
+            >
+              <Layers className="w-4 h-4 shrink-0" />
+              <span>Vehicle Types & Capacities</span>
+            </TabsTrigger>
+          </TabsList>
+        </div>
 
         <TabsContent value="vehicles" className="mt-0 focus-visible:outline-none">
           <VehiclesTab />

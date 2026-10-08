@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, Compass, User, LogOut, LayoutDashboard, ShieldCheck } from 'lucide-react';
+import { Menu, X, Compass, User, LogOut, LayoutDashboard } from 'lucide-react';
 import { toast } from 'sonner';
 import { PUBLIC_ROUTES, ADMIN_ROUTES } from '@/routes/routePaths';
 import { CountryCurrencyPicker } from './CountryCurrencyPicker';
@@ -59,6 +59,13 @@ export const PublicHeader: React.FC = () => {
 
   const isStaff = user?.role === 'ADMIN' || user?.role === 'GUIDE';
 
+  const getInitials = (name?: string) => {
+    if (!name) return 'U';
+    const parts = name.trim().split(' ').filter(Boolean);
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  };
+
   return (
     <>
       <header className="sticky top-0 z-50 bg-[#F4F3F7]/95 backdrop-blur-md border-b border-[#7C7296]/20 transition-all shadow-xs">
@@ -95,34 +102,30 @@ export const PublicHeader: React.FC = () => {
           <div className="hidden sm:flex items-center gap-2.5">
             {isAuthenticated && user ? (
               <div className="flex items-center gap-2">
-                {/* Staff Dashboard Link */}
+                {/* Staff Dashboard Icon Link */}
                 {isStaff && (
                   <Link
                     to={user.role === 'ADMIN' ? ADMIN_ROUTES.DASHBOARD : ADMIN_ROUTES.TOURS}
-                    className="flex items-center gap-1.5 h-10 px-3.5 rounded-full bg-[#8069BF] hover:bg-[#6752A5] text-white text-xs font-bold shadow-xs transition"
-                    title="Go to Admin Management Portal"
+                    className="group relative flex items-center justify-center h-10 w-10 rounded-full bg-white/80 hover:bg-white border border-stone-300/80 hover:border-stone-400 text-[#1F1B26] shadow-2xs transition-all duration-300 cursor-pointer"
+                    title="Admin Dashboard"
                   >
-                    <LayoutDashboard className="w-3.5 h-3.5" />
-                    <span>Dashboard</span>
+                    <LayoutDashboard className="w-4 h-4 text-[#1F1B26] group-hover:scale-110 transition-transform duration-300" />
                   </Link>
                 )}
 
-                {/* User Pill with Role Indicator */}
-                <div className="flex items-center gap-2 h-10 pl-3 pr-2 rounded-full bg-white/80 border border-stone-300/80 shadow-2xs">
-                  <div className="flex flex-col text-left">
-                    <span className="text-xs font-bold text-[#1F1B26] leading-tight truncate max-w-[120px]">
-                      {user.name}
-                    </span>
-                    <span className="text-[9px] font-extrabold uppercase text-[#C9A74D] flex items-center gap-0.5">
-                      {isStaff && <ShieldCheck className="w-2.5 h-2.5 inline" />}
-                      {user.role}
-                    </span>
+                {/* User Initials Avatar & Logout */}
+                <div className="flex items-center gap-1.5 h-10 pl-1.5 pr-1.5 rounded-full bg-white/80 border border-stone-300/80 shadow-2xs">
+                  <div
+                    className="w-7 h-7 rounded-full bg-[#1F1B26] text-[#C9A74D] flex items-center justify-center text-[11px] font-bold tracking-wider select-none"
+                    title={`${user.name} (${user.role})`}
+                  >
+                    {getInitials(user.name)}
                   </div>
                   <button
                     type="button"
                     onClick={handleLogout}
                     className="p-1.5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                    title="Sign Out"
+                    title={`Sign Out (${user.name})`}
                   >
                     <LogOut className="w-3.5 h-3.5" />
                   </button>
@@ -193,15 +196,20 @@ export const PublicHeader: React.FC = () => {
             <div className="pt-4 border-t border-stone-200 flex flex-col gap-2.5">
               {isAuthenticated && user ? (
                 <>
-                  <div className="flex items-center justify-between px-3 py-2 bg-white rounded-xl">
-                    <div>
-                      <div className="text-xs font-bold text-[#1F1B26]">{user.name}</div>
-                      <div className="text-[10px] text-[#C9A74D] font-bold">{user.role}</div>
+                  <div className="flex items-center justify-between px-3.5 py-2.5 bg-white rounded-xl border border-stone-200 shadow-2xs">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-8 h-8 rounded-full bg-[#1F1B26] text-[#C9A74D] flex items-center justify-center text-xs font-bold tracking-wider select-none">
+                        {getInitials(user.name)}
+                      </div>
+                      <div className="flex flex-col text-left">
+                        <span className="text-xs font-bold text-[#1F1B26]">{user.name}</span>
+                        <span className="text-[10px] text-[#C9A74D] font-extrabold uppercase">{user.role}</span>
+                      </div>
                     </div>
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="text-xs text-rose-600 font-semibold"
+                      className="text-xs text-rose-600 font-semibold px-2 py-1 rounded hover:bg-rose-50 transition"
                     >
                       Sign Out
                     </button>
@@ -210,10 +218,10 @@ export const PublicHeader: React.FC = () => {
                     <Link
                       to={user.role === 'ADMIN' ? ADMIN_ROUTES.DASHBOARD : ADMIN_ROUTES.TOURS}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center justify-center gap-2 py-3 rounded-xl bg-[#8069BF] text-white text-xs font-bold shadow-md"
+                      className="flex items-center justify-center gap-2 py-3 rounded-xl bg-white border border-stone-300 text-[#1F1B26] text-xs font-bold shadow-xs hover:border-stone-400 transition"
                     >
-                      <LayoutDashboard className="w-4 h-4" />
-                      <span>Staff Dashboard</span>
+                      <LayoutDashboard className="w-4 h-4 text-[#1F1B26]" />
+                      <span>Admin Dashboard</span>
                     </Link>
                   )}
                 </>

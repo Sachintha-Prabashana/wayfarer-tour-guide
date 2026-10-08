@@ -16,7 +16,7 @@ export const AdminLayout: React.FC = () => {
 
       {/* Mobile Drawer Navigation */}
       <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-        <SheetContent side="left" className="p-0 w-64 bg-[#1F1B26] border-r border-[#7C7296]/20">
+        <SheetContent side="left" className="p-0 w-64 bg-white border-r border-slate-200">
           <AdminSidebar onCloseMobile={() => setMobileMenuOpen(false)} />
         </SheetContent>
       </Sheet>
@@ -24,7 +24,7 @@ export const AdminLayout: React.FC = () => {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         <AdminNavbar onOpenMobileMenu={() => setMobileMenuOpen(true)} />
-        <main className="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
+        <main className="flex-1 px-4 sm:px-6 lg:px-8 xl:px-10 py-5 sm:py-8 max-w-[1600px] w-full space-y-6">
           <Outlet />
         </main>
       </div>

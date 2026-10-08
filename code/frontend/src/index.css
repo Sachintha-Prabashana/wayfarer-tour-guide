@@ -123,3 +123,13 @@
     transform: scale(1.08) translate(1%, 0.5%);
   }
 }
+
+/* Hide scrollbar utility for touch/horizontal swipe containers */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
