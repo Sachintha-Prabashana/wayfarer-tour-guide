@@ -73,8 +73,11 @@ export const PublicHeader: React.FC = () => {
           {/* Brand Logo */}
           <Link
             to={PUBLIC_ROUTES.HOME}
-            className="flex items-center gap-1.5 group focus:outline-none"
+            className="flex items-center gap-2.5 group focus:outline-none"
           >
+            <div className="w-9 h-9 rounded-xl overflow-hidden shadow-xs border border-[#C9A74D]/30 group-hover:scale-105 transition-transform duration-200 shrink-0">
+              <img src="/favicon.svg" alt="Wayfarer Brand Logo" className="w-full h-full object-cover" />
+            </div>
             <div className="relative flex items-center">
               <span className="font-serif text-2xl font-bold tracking-tight text-[#1F1B26] relative pb-0.5 group-hover:opacity-90 transition-opacity">
                 Wayfarer

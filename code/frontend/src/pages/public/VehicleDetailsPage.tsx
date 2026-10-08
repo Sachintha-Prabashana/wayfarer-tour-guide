@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { getFleetVehicleById, FLEET_DATA, type FleetVehicle } from '@/data/fleetData';
 import { PUBLIC_ROUTES } from '@/routes/routePaths';
 import { useCurrency } from '@/hooks/useCurrency';
+import { SeoHead } from '@/components/common/SeoHead';
 
 // Modular Fleet Components
 import { VehicleQuickMetrics } from '@/components/fleet/VehicleQuickMetrics';
@@ -63,6 +64,13 @@ export const VehicleDetailsPage: React.FC = () => {
 
   return (
     <div className="bg-[#faf8f5] text-[#1c1924] min-h-screen">
+      <SeoHead
+        title={`${vehicle.name} Private Chauffeur Charter`}
+        description={`Charter our luxury ${vehicle.name} (${vehicle.categoryCode}) in Sri Lanka with dedicated English-speaking chauffeur, unlimited fuel & insurance.`}
+        canonicalUrl={`/fleet/${vehicle.id}`}
+        ogImage={vehicle.image}
+        ogType="product"
+      />
       {/* ─── 1. BREADCRUMBS & HERO SECTION ───────────────────────────────────── */}
       <div className="bg-[#faf8f5] pt-6 pb-10 border-b border-[#ece6d9]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">

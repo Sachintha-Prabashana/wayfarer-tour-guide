@@ -96,8 +96,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       {/* Brand Header */}
       <div className="p-5 sm:p-6 border-b border-slate-200/80 flex items-center justify-between">
         <Link to={ADMIN_ROUTES.DASHBOARD} className="flex items-center gap-2.5 group">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#8069BF] to-[#6752A5] flex items-center justify-center text-white shadow-md shadow-[#8069BF]/25 transition-transform group-hover:scale-105">
-            <Compass className="w-5 h-5 animate-spin-slow" />
+          <div className="w-9 h-9 rounded-xl overflow-hidden shadow-md shadow-[#8069BF]/20 border border-[#8069BF]/30 transition-transform group-hover:scale-105 shrink-0">
+            <img src="/favicon.svg" alt="Wayfarer Logo" className="w-full h-full object-cover" />
           </div>
           <div>
             <div className="font-extrabold text-sm tracking-tight text-[#1F1B26] font-outfit">

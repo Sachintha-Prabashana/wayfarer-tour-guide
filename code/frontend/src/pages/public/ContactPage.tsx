@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Phone, Mail, MapPin, MessageSquare, Clock, ShieldCheck, ChevronDown, Sparkles } from 'lucide-react'
 import { InquiryForm } from '@/components/inquiry/InquiryForm'
+import { SeoHead } from '@/components/common/SeoHead'
 
 export const ContactPage: React.FC = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(0)
@@ -60,8 +61,27 @@ export const ContactPage: React.FC = () => {
     },
   ]
 
+  const faqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: f.a,
+      },
+    })),
+  }
+
   return (
     <div className="min-h-screen bg-[#faf8f5] text-slate-800 pb-24">
+      <SeoHead
+        title="Contact & 24/7 Trip Inquiries"
+        description="Get in touch with Wayfarer Sri Lanka travel specialists for custom tour planning, chauffeur reservations, and instant WhatsApp support."
+        canonicalUrl="/contact"
+        schema={faqSchema}
+      />
       
       {/* Page Hero Header */}
       <section className="relative pt-12 pb-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#f4eff6] via-[#faf8f5] to-[#faf8f5] border-b border-[#e5dfeb]/60">

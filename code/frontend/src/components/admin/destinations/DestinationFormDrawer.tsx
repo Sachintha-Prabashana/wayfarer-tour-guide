@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import {
   Sheet,
   SheetContent,
+  SheetHeader,
   SheetTitle,
   SheetDescription,
 } from '@/components/ui/Sheet';
@@ -158,18 +159,21 @@ export const DestinationFormDrawer: React.FC<DestinationFormDrawerProps> = ({
         className="w-full sm:max-w-lg p-0 flex flex-col bg-white text-[#1F1B26] shadow-2xl border-l border-[#7C7296]/20"
       >
         {/* Drawer Header */}
-        <div className="p-6 bg-gradient-to-r from-[#1F1B26] via-[#2D2638] to-[#1F1B26] text-white shrink-0 border-b border-white/10">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#8069BF]/30 text-[#C9A74D] text-[10px] font-bold uppercase tracking-wider mb-2">
-            <MapPin className="w-3 h-3" />
-            <span>{isEditing ? 'Update Hotspot' : 'Add Hotspot'}</span>
+        <SheetHeader className="p-6 border-b border-slate-100 bg-[#F4F3F7]/50">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#8069BF]/10 text-[#8069BF] flex items-center justify-center">
+              <MapPin className="w-5 h-5" />
+            </div>
+            <div>
+              <SheetTitle className="text-lg font-bold font-outfit text-[#1F1B26]">
+                {isEditing ? `Edit Destination: ${destination?.name}` : 'Add Destination'}
+              </SheetTitle>
+              <SheetDescription className="text-xs text-slate-500">
+                Configure metadata, assign regional territory, and upload high-resolution hero imagery.
+              </SheetDescription>
+            </div>
           </div>
-          <SheetTitle className="text-xl font-bold font-outfit text-white">
-            {isEditing ? `Edit "${destination?.name}"` : 'New Sri Lanka Destination'}
-          </SheetTitle>
-          <SheetDescription className="text-xs text-slate-300 font-light mt-1">
-            Configure metadata, assign regional territory, and upload high-resolution hero imagery.
-          </SheetDescription>
-        </div>
+        </SheetHeader>
 
         {/* Form Body */}
         <form

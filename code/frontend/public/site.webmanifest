@@ -1,0 +1,23 @@
+{
+  "name": "Wayfarer Sri Lanka | Luxury Tours & Transport",
+  "short_name": "Wayfarer",
+  "description": "Curated Luxury Tours, Private Chauffeurs & Bespoke Travel in Sri Lanka",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1F1B26",
+  "theme_color": "#8069BF",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/images/wayfarer_brand_icon.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

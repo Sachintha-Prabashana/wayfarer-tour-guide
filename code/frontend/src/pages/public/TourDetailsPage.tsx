@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { usePublicTourDetailQuery } from '@/hooks/queries/useToursQuery';
 import { PUBLIC_ROUTES } from '@/routes/routePaths';
 import { Loader2 } from 'lucide-react';
+import { SeoHead } from '@/components/common/SeoHead';
 
 // Modular Components
 import { TourDetailsHeader } from '@/components/tours/details/TourDetailsHeader';
@@ -50,6 +51,30 @@ export const TourDetailsPage: React.FC = () => {
     return list;
   }, [tour]);
 
+  const tourSchema = useMemo(() => {
+    if (!tour) return undefined;
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'TouristTrip',
+      name: tour.title,
+      description: tour.description || tour.overview,
+      image: tour.imageUrl || galleryImages[0] || 'https://wayfarersrilanka.com/images/sigiriya_hero_bg.jpg',
+      touristType: 'Luxury Leisure Traveler',
+      offers: {
+        '@type': 'Offer',
+        price: tour.basePrice || tour.priceUSD || '0',
+        priceCurrency: 'USD',
+        availability: 'https://schema.org/InStock',
+        url: `https://wayfarersrilanka.com/tours/${tour.id}`,
+      },
+      provider: {
+        '@type': 'TravelAgency',
+        name: 'Wayfarer Sri Lanka',
+        url: 'https://wayfarersrilanka.com',
+      },
+    };
+  }, [tour, galleryImages]);
+
   if (isLoading) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center text-center p-6 bg-[#faf8f5] gap-3">
@@ -79,6 +104,14 @@ export const TourDetailsPage: React.FC = () => {
 
   return (
     <div className="bg-[#faf8f5] text-[#1F1B26] min-h-screen py-8 px-4 sm:px-6 lg:px-8">
+      <SeoHead
+        title={tour.title}
+        description={tour.description || tour.overview || `Experience ${tour.title} with private luxury transport in Sri Lanka.`}
+        canonicalUrl={`/tours/${tour.id}`}
+        ogImage={tour.imageUrl || galleryImages[0]}
+        ogType="product"
+        schema={tourSchema}
+      />
       <div className="max-w-7xl mx-auto space-y-8">
         {/* 1. Header Section */}
         <TourDetailsHeader tour={tour} />

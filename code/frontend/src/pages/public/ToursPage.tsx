@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { usePublicToursQuery } from '@/hooks/queries/useToursQuery';
+import { SeoHead } from '@/components/common/SeoHead';
 import { TourHeaderStats } from '@/components/tours/TourHeaderStats';
 import { TourFilterConsole, type FilterState } from '@/components/tours/TourFilterConsole';
 import { TourCard } from '@/components/tours/TourCard';
@@ -188,6 +189,11 @@ export const ToursPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#faf8f5] text-slate-800 pb-24">
+      <SeoHead
+        title="Curated Sri Lanka Tour Packages & Private Itineraries"
+        description="Browse all handcrafted Sri Lanka multi-day tour packages, cultural heritage trails, wildlife safaris, and luxury private chauffeur experiences."
+        canonicalUrl="/tours"
+      />
       {/* 1. Header & Quick Stats Bar */}
       <TourHeaderStats
         totalPublishedCount={tours.length}
