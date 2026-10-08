@@ -1,7 +1,8 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../prisma/generated/client.js';
-import { seedAdmins } from './seeders/admin.seed';
+import { seedAdmins } from './seeders/admin.seed.js';
+import { seedSettings } from './seeders/settings.seed.js';
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
@@ -19,6 +20,9 @@ async function main() {
 
   // 1. Seed Core Administrative Users
   await seedAdmins(prisma);
+
+  // 2. Seed System Settings & Policies
+  await seedSettings(prisma);
 
   // Additional modular seeders can be added below:
   // await seedDestinations(prisma);

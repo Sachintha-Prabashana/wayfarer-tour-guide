@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Compass, Loader2 } from 'lucide-react';
+import { Compass, Loader2, Upload, X, User } from 'lucide-react';
+import { toast } from 'sonner';
 import {
   Sheet,
   SheetContent,
@@ -15,6 +16,7 @@ import { Input } from '@/components/ui/Input';
 import { Label } from '@/components/ui/Label';
 import { FormMessage } from '@/components/ui/FormMessage';
 import { useCreateGuideMutation, useUpdateGuideMutation } from '@/hooks/queries/useGuidesQuery';
+import { guideService } from '@/services/guideService';
 import type { Guide, GuideType } from '@/types/guide';
 import {
   createGuideSchema,
@@ -49,6 +51,8 @@ const AVAILABLE_LANGUAGES = [
 
 const GuideFormContent: React.FC<GuideFormContentProps> = ({ initialData, onClose }) => {
   const isEditing = !!initialData;
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
 
   const createMutation = useCreateGuideMutation(() => onClose());
   const updateMutation = useUpdateGuideMutation(() => onClose());
@@ -69,8 +73,8 @@ const GuideFormContent: React.FC<GuideFormContentProps> = ({ initialData, onClos
       sltdaLicenseNo: initialData?.sltdaLicenseNo || '',
       guideType: (initialData?.guideType as GuideType) || 'NATIONAL_GUIDE',
       languages: initialData?.languages || ['English'],
-      experienceYears: initialData?.experienceYears || (initialData ? 1 : 3),
-      rating: initialData?.rating ? Number(initialData.rating) : 5.0,
+      experienceYears: initialData?.experienceYears !== undefined ? initialData.experienceYears : undefined,
+      rating: initialData?.rating !== undefined ? Number(initialData.rating) : undefined,
       avatar: initialData?.avatar || '',
       dailyRateUSD: initialData?.dailyRateUSD ? Number(initialData.dailyRateUSD) : undefined,
       bio: initialData?.bio || '',
@@ -78,6 +82,7 @@ const GuideFormContent: React.FC<GuideFormContentProps> = ({ initialData, onClos
   });
 
   const languages = watch('languages') || [];
+  const watchedAvatar = watch('avatar');
 
   const toggleLanguage = (lang: string) => {
     if (languages.includes(lang)) {
@@ -90,6 +95,31 @@ const GuideFormContent: React.FC<GuideFormContentProps> = ({ initialData, onClos
       }
     } else {
       setValue('languages', [...languages, lang], { shouldValidate: true });
+    }
+  };
+
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('File size exceeds 5MB limit');
+      return;
+    }
+
+    setIsUploadingAvatar(true);
+    try {
+      const res = await guideService.uploadAvatar(file);
+      const url = res.url || res.imageUrl || '';
+      setValue('avatar', url, { shouldValidate: true, shouldDirty: true });
+      toast.success('Avatar photo uploaded successfully');
+    } catch {
+      toast.error('Avatar upload failed. Check connection.');
+    } finally {
+      setIsUploadingAvatar(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
     }
   };
 
@@ -236,7 +266,10 @@ const GuideFormContent: React.FC<GuideFormContentProps> = ({ initialData, onClos
             <Input
               type="number"
               min="0"
-              {...register('experienceYears', { valueAsNumber: true })}
+              placeholder="e.g. 5"
+              {...register('experienceYears', {
+                setValueAs: (v) => (v === '' || v === null || isNaN(Number(v)) ? undefined : Number(v)),
+              })}
               error={Boolean(errors.experienceYears)}
               className="text-xs rounded-xl"
             />
@@ -250,7 +283,10 @@ const GuideFormContent: React.FC<GuideFormContentProps> = ({ initialData, onClos
               step="0.1"
               min="1"
               max="5"
-              {...register('rating', { valueAsNumber: true })}
+              placeholder="e.g. 4.8"
+              {...register('rating', {
+                setValueAs: (v) => (v === '' || v === null || isNaN(Number(v)) ? undefined : Number(v)),
+              })}
               error={Boolean(errors.rating)}
               className="text-xs rounded-xl"
             />
@@ -273,14 +309,55 @@ const GuideFormContent: React.FC<GuideFormContentProps> = ({ initialData, onClos
           </div>
         </div>
 
+        {/* Avatar Photo Upload */}
         <div className="space-y-1.5">
-          <Label>Avatar Photo URL</Label>
-          <Input
-            {...register('avatar')}
-            error={Boolean(errors.avatar)}
-            placeholder="https://images.unsplash.com/..."
-            className="text-xs rounded-xl"
-          />
+          <Label>Guide Avatar Photo</Label>
+          <div className="flex gap-3 items-center">
+            {watchedAvatar ? (
+              <div className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-[#8069BF]/30 shrink-0 group shadow-xs">
+                <img src={watchedAvatar} alt="Guide Avatar Preview" className="w-full h-full object-cover" />
+                <button
+                  type="button"
+                  onClick={() => setValue('avatar', '', { shouldValidate: true, shouldDirty: true })}
+                  className="absolute inset-0 bg-black/60 text-white opacity-0 group-hover:opacity-100 flex items-center justify-center transition cursor-pointer"
+                  title="Remove avatar"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            ) : (
+              <div className="w-16 h-16 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 shrink-0">
+                <User className="w-7 h-7" />
+              </div>
+            )}
+
+            <label className="flex-1 border-2 border-dashed border-slate-200 hover:border-[#8069BF] rounded-xl p-3.5 flex flex-col items-center justify-center cursor-pointer bg-slate-50/50 hover:bg-[#8069BF]/5 transition">
+              {isUploadingAvatar ? (
+                <div className="flex items-center gap-2 text-xs text-[#8069BF] font-bold">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Uploading avatar...</span>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 text-center">
+                  <Upload className="w-4 h-4 text-[#8069BF] shrink-0" />
+                  <div className="text-left">
+                    <p className="text-xs font-bold text-slate-700">
+                      {watchedAvatar ? 'Change Avatar Photo' : 'Upload Avatar Photo'}
+                    </p>
+                    <p className="text-[10px] text-slate-400">JPG, PNG or WEBP (Max 5MB)</p>
+                  </div>
+                </div>
+              )}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleAvatarUpload}
+                disabled={isUploadingAvatar}
+                className="hidden"
+              />
+            </label>
+          </div>
           <FormMessage error={errors.avatar?.message} />
         </div>
 

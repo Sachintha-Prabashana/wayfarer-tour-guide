@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Save, Percent, Clock, DollarSign, CalendarCheck, ShieldAlert, Loader2 } from 'lucide-react';
 import type { BookingPolicies } from '@/types/settings.types';
 import { useUpdateBookingPoliciesMutation } from '@/hooks/queries/useSettingsQuery';
+import { bookingPoliciesSchema } from '@/validations/settings.schema';
+import { validateInput } from '@/utils/validator';
 
 interface BookingPoliciesTabProps {
   initialData?: BookingPolicies;
@@ -19,20 +21,40 @@ export const BookingPoliciesTab: React.FC<BookingPoliciesTabProps> = ({ initialD
     freeCancellationDaysThreshold: initialData?.freeCancellationDaysThreshold ?? 14,
   }));
 
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const mutation = useUpdateBookingPoliciesMutation();
+
+  const clearError = (field: string) => {
+    if (errors[field]) {
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next[field];
+        return next;
+      });
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const result = validateInput(bookingPoliciesSchema, form);
+    if (!result.success) {
+      setErrors(result.errors || {});
+      return;
+    }
+    setErrors({});
     mutation.mutate(form);
   };
 
   const handleCurrencyToggle = (curr: string) => {
+    let updated: string[];
     if (form.supportedCurrencies.includes(curr)) {
       if (form.supportedCurrencies.length === 1) return; // Prevent removing all
-      setForm({ ...form, supportedCurrencies: form.supportedCurrencies.filter((c) => c !== curr) });
+      updated = form.supportedCurrencies.filter((c) => c !== curr);
     } else {
-      setForm({ ...form, supportedCurrencies: [...form.supportedCurrencies, curr] });
+      updated = [...form.supportedCurrencies, curr];
     }
+    setForm({ ...form, supportedCurrencies: updated });
+    clearError('supportedCurrencies');
   };
 
   const allAvailableCurrencies = ['USD', 'LKR', 'EUR', 'GBP', 'AUD', 'CAD', 'JPY', 'SGD', 'AED'];
@@ -68,13 +90,23 @@ export const BookingPoliciesTab: React.FC<BookingPoliciesTabProps> = ({ initialD
               min="0"
               max="100"
               value={form.depositPercentage}
-              onChange={(e) => setForm({ ...form, depositPercentage: Number(e.target.value) })}
-              className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#8069BF] bg-slate-50/50 focus:bg-white transition"
-              required
+              onChange={(e) => {
+                setForm({ ...form, depositPercentage: Number(e.target.value) });
+                clearError('depositPercentage');
+              }}
+              className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
+                errors.depositPercentage
+                  ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                  : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
+              }`}
             />
             <span className="absolute right-3.5 top-3 text-xs font-bold text-slate-400">%</span>
           </div>
-          <p className="text-[11px] text-slate-400 mt-1">Percentage required from guest to confirm custom tour quotation.</p>
+          {errors.depositPercentage ? (
+            <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.depositPercentage}</p>
+          ) : (
+            <p className="text-[11px] text-slate-400 mt-1">Percentage required from guest to confirm custom tour quotation.</p>
+          )}
         </div>
 
         <div>
@@ -87,11 +119,21 @@ export const BookingPoliciesTab: React.FC<BookingPoliciesTabProps> = ({ initialD
             min="1"
             max="60"
             value={form.quoteExpiryDays}
-            onChange={(e) => setForm({ ...form, quoteExpiryDays: Number(e.target.value) })}
-            className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#8069BF] bg-slate-50/50 focus:bg-white transition"
-            required
+            onChange={(e) => {
+              setForm({ ...form, quoteExpiryDays: Number(e.target.value) });
+              clearError('quoteExpiryDays');
+            }}
+            className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
+              errors.quoteExpiryDays
+                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
+            }`}
           />
-          <p className="text-[11px] text-slate-400 mt-1">Number of days before an issued quote expires automatically.</p>
+          {errors.quoteExpiryDays ? (
+            <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.quoteExpiryDays}</p>
+          ) : (
+            <p className="text-[11px] text-slate-400 mt-1">Number of days before an issued quote expires automatically.</p>
+          )}
         </div>
 
         <div>
@@ -104,10 +146,19 @@ export const BookingPoliciesTab: React.FC<BookingPoliciesTabProps> = ({ initialD
             min="1"
             max="168"
             value={form.minAdvanceBookingHours}
-            onChange={(e) => setForm({ ...form, minAdvanceBookingHours: Number(e.target.value) })}
-            className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#8069BF] bg-slate-50/50 focus:bg-white transition"
-            required
+            onChange={(e) => {
+              setForm({ ...form, minAdvanceBookingHours: Number(e.target.value) });
+              clearError('minAdvanceBookingHours');
+            }}
+            className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
+              errors.minAdvanceBookingHours
+                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
+            }`}
           />
+          {errors.minAdvanceBookingHours && (
+            <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.minAdvanceBookingHours}</p>
+          )}
         </div>
 
         <div>
@@ -120,10 +171,19 @@ export const BookingPoliciesTab: React.FC<BookingPoliciesTabProps> = ({ initialD
             min="0"
             max="60"
             value={form.freeCancellationDaysThreshold}
-            onChange={(e) => setForm({ ...form, freeCancellationDaysThreshold: Number(e.target.value) })}
-            className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#8069BF] bg-slate-50/50 focus:bg-white transition"
-            required
+            onChange={(e) => {
+              setForm({ ...form, freeCancellationDaysThreshold: Number(e.target.value) });
+              clearError('freeCancellationDaysThreshold');
+            }}
+            className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
+              errors.freeCancellationDaysThreshold
+                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
+            }`}
           />
+          {errors.freeCancellationDaysThreshold && (
+            <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.freeCancellationDaysThreshold}</p>
+          )}
         </div>
 
         <div>
@@ -136,10 +196,19 @@ export const BookingPoliciesTab: React.FC<BookingPoliciesTabProps> = ({ initialD
             min="0"
             max="50"
             value={form.taxPercentage}
-            onChange={(e) => setForm({ ...form, taxPercentage: Number(e.target.value) })}
-            className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#8069BF] bg-slate-50/50 focus:bg-white transition"
-            required
+            onChange={(e) => {
+              setForm({ ...form, taxPercentage: Number(e.target.value) });
+              clearError('taxPercentage');
+            }}
+            className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
+              errors.taxPercentage
+                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
+            }`}
           />
+          {errors.taxPercentage && (
+            <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.taxPercentage}</p>
+          )}
         </div>
 
         <div>
@@ -152,10 +221,19 @@ export const BookingPoliciesTab: React.FC<BookingPoliciesTabProps> = ({ initialD
             min="0"
             max="10"
             value={form.tourismLevyPercentage}
-            onChange={(e) => setForm({ ...form, tourismLevyPercentage: Number(e.target.value) })}
-            className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#8069BF] bg-slate-50/50 focus:bg-white transition"
-            required
+            onChange={(e) => {
+              setForm({ ...form, tourismLevyPercentage: Number(e.target.value) });
+              clearError('tourismLevyPercentage');
+            }}
+            className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
+              errors.tourismLevyPercentage
+                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
+            }`}
           />
+          {errors.tourismLevyPercentage && (
+            <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.tourismLevyPercentage}</p>
+          )}
         </div>
 
         {/* Currency Switcher */}
@@ -164,6 +242,9 @@ export const BookingPoliciesTab: React.FC<BookingPoliciesTabProps> = ({ initialD
             <DollarSign className="w-3.5 h-3.5 text-emerald-600" />
             <span>Supported Guest Currencies</span>
           </label>
+          {errors.supportedCurrencies && (
+            <p className="text-[11px] text-rose-500 font-medium mb-2">{errors.supportedCurrencies}</p>
+          )}
           <div className="flex flex-wrap gap-2">
             {allAvailableCurrencies.map((curr) => {
               const isSelected = form.supportedCurrencies.includes(curr);

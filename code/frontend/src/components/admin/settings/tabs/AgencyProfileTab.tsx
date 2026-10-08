@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Save, Building2, Phone, MessageSquare, Mail, MapPin, Globe, Shield, Clock, Loader2 } from 'lucide-react';
 import type { AgencyProfile } from '@/types/settings.types';
 import { useUpdateAgencyProfileMutation } from '@/hooks/queries/useSettingsQuery';
+import { agencyProfileSchema } from '@/validations/settings.schema';
+import { validateInput } from '@/utils/validator';
 
 interface AgencyProfileTabProps {
   initialData?: AgencyProfile;
@@ -22,10 +24,27 @@ export const AgencyProfileTab: React.FC<AgencyProfileTabProps> = ({ initialData 
     tripAdvisorUrl: initialData?.tripAdvisorUrl || '',
   }));
 
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const mutation = useUpdateAgencyProfileMutation();
+
+  const clearError = (field: string) => {
+    if (errors[field]) {
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next[field];
+        return next;
+      });
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const result = validateInput(agencyProfileSchema, form);
+    if (!result.success) {
+      setErrors(result.errors || {});
+      return;
+    }
+    setErrors({});
     mutation.mutate(form);
   };
 
@@ -59,11 +78,20 @@ export const AgencyProfileTab: React.FC<AgencyProfileTabProps> = ({ initialData 
           <input
             type="text"
             value={form.companyName}
-            onChange={(e) => setForm({ ...form, companyName: e.target.value })}
+            onChange={(e) => {
+              setForm({ ...form, companyName: e.target.value });
+              clearError('companyName');
+            }}
             placeholder="e.g. Wayfarer Ceylon Private Ltd"
-            className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#8069BF] bg-slate-50/50 focus:bg-white transition"
-            required
+            className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
+              errors.companyName
+                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
+            }`}
           />
+          {errors.companyName && (
+            <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.companyName}</p>
+          )}
         </div>
 
         <div>
@@ -74,10 +102,20 @@ export const AgencyProfileTab: React.FC<AgencyProfileTabProps> = ({ initialData 
           <input
             type="text"
             value={form.sltdaLicenseNo}
-            onChange={(e) => setForm({ ...form, sltdaLicenseNo: e.target.value })}
+            onChange={(e) => {
+              setForm({ ...form, sltdaLicenseNo: e.target.value });
+              clearError('sltdaLicenseNo');
+            }}
             placeholder="e.g. SLTDA/SQA/PRO/01294"
-            className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#8069BF] bg-slate-50/50 focus:bg-white transition"
+            className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
+              errors.sltdaLicenseNo
+                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
+            }`}
           />
+          {errors.sltdaLicenseNo && (
+            <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.sltdaLicenseNo}</p>
+          )}
         </div>
 
         <div>
@@ -88,11 +126,20 @@ export const AgencyProfileTab: React.FC<AgencyProfileTabProps> = ({ initialData 
           <input
             type="text"
             value={form.primaryPhone}
-            onChange={(e) => setForm({ ...form, primaryPhone: e.target.value })}
+            onChange={(e) => {
+              setForm({ ...form, primaryPhone: e.target.value });
+              clearError('primaryPhone');
+            }}
             placeholder="+94 77 123 4567"
-            className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#8069BF] bg-slate-50/50 focus:bg-white transition"
-            required
+            className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
+              errors.primaryPhone
+                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
+            }`}
           />
+          {errors.primaryPhone && (
+            <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.primaryPhone}</p>
+          )}
         </div>
 
         <div>
@@ -103,11 +150,20 @@ export const AgencyProfileTab: React.FC<AgencyProfileTabProps> = ({ initialData 
           <input
             type="text"
             value={form.whatsappNumber}
-            onChange={(e) => setForm({ ...form, whatsappNumber: e.target.value })}
+            onChange={(e) => {
+              setForm({ ...form, whatsappNumber: e.target.value });
+              clearError('whatsappNumber');
+            }}
             placeholder="+94 77 123 4567"
-            className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#8069BF] bg-slate-50/50 focus:bg-white transition"
-            required
+            className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
+              errors.whatsappNumber
+                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
+            }`}
           />
+          {errors.whatsappNumber && (
+            <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.whatsappNumber}</p>
+          )}
         </div>
 
         <div>
@@ -118,11 +174,20 @@ export const AgencyProfileTab: React.FC<AgencyProfileTabProps> = ({ initialData 
           <input
             type="email"
             value={form.inquiryEmail}
-            onChange={(e) => setForm({ ...form, inquiryEmail: e.target.value })}
+            onChange={(e) => {
+              setForm({ ...form, inquiryEmail: e.target.value });
+              clearError('inquiryEmail');
+            }}
             placeholder="concierge@wayfarer.lk"
-            className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#8069BF] bg-slate-50/50 focus:bg-white transition"
-            required
+            className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
+              errors.inquiryEmail
+                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
+            }`}
           />
+          {errors.inquiryEmail && (
+            <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.inquiryEmail}</p>
+          )}
         </div>
 
         <div>
@@ -133,10 +198,20 @@ export const AgencyProfileTab: React.FC<AgencyProfileTabProps> = ({ initialData 
           <input
             type="email"
             value={form.supportEmail}
-            onChange={(e) => setForm({ ...form, supportEmail: e.target.value })}
+            onChange={(e) => {
+              setForm({ ...form, supportEmail: e.target.value });
+              clearError('supportEmail');
+            }}
             placeholder="support@wayfarer.lk"
-            className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#8069BF] bg-slate-50/50 focus:bg-white transition"
+            className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
+              errors.supportEmail
+                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
+            }`}
           />
+          {errors.supportEmail && (
+            <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.supportEmail}</p>
+          )}
         </div>
 
         <div className="md:col-span-2">
@@ -147,10 +222,20 @@ export const AgencyProfileTab: React.FC<AgencyProfileTabProps> = ({ initialData 
           <input
             type="text"
             value={form.tagline}
-            onChange={(e) => setForm({ ...form, tagline: e.target.value })}
+            onChange={(e) => {
+              setForm({ ...form, tagline: e.target.value });
+              clearError('tagline');
+            }}
             placeholder="Bespoke Sri Lankan Journeys & Chauffeured Travel"
-            className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#8069BF] bg-slate-50/50 focus:bg-white transition"
+            className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
+              errors.tagline
+                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
+            }`}
           />
+          {errors.tagline && (
+            <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.tagline}</p>
+          )}
         </div>
 
         <div className="md:col-span-2">
@@ -161,10 +246,20 @@ export const AgencyProfileTab: React.FC<AgencyProfileTabProps> = ({ initialData 
           <input
             type="text"
             value={form.officeAddress}
-            onChange={(e) => setForm({ ...form, officeAddress: e.target.value })}
+            onChange={(e) => {
+              setForm({ ...form, officeAddress: e.target.value });
+              clearError('officeAddress');
+            }}
             placeholder="Level 14, West Tower, World Trade Center, Colombo 01, Sri Lanka"
-            className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#8069BF] bg-slate-50/50 focus:bg-white transition"
+            className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
+              errors.officeAddress
+                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
+            }`}
           />
+          {errors.officeAddress && (
+            <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.officeAddress}</p>
+          )}
         </div>
 
         <div>
@@ -175,10 +270,20 @@ export const AgencyProfileTab: React.FC<AgencyProfileTabProps> = ({ initialData 
           <input
             type="text"
             value={form.businessHours}
-            onChange={(e) => setForm({ ...form, businessHours: e.target.value })}
+            onChange={(e) => {
+              setForm({ ...form, businessHours: e.target.value });
+              clearError('businessHours');
+            }}
             placeholder="24/7 Operations & Concierge Desk"
-            className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#8069BF] bg-slate-50/50 focus:bg-white transition"
+            className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
+              errors.businessHours
+                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
+            }`}
           />
+          {errors.businessHours && (
+            <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.businessHours}</p>
+          )}
         </div>
 
         <div>
@@ -189,10 +294,20 @@ export const AgencyProfileTab: React.FC<AgencyProfileTabProps> = ({ initialData 
           <input
             type="url"
             value={form.tripAdvisorUrl}
-            onChange={(e) => setForm({ ...form, tripAdvisorUrl: e.target.value })}
+            onChange={(e) => {
+              setForm({ ...form, tripAdvisorUrl: e.target.value });
+              clearError('tripAdvisorUrl');
+            }}
             placeholder="https://tripadvisor.com/wayfarer_ceylon"
-            className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#8069BF] bg-slate-50/50 focus:bg-white transition"
+            className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
+              errors.tripAdvisorUrl
+                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
+            }`}
           />
+          {errors.tripAdvisorUrl && (
+            <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.tripAdvisorUrl}</p>
+          )}
         </div>
       </div>
     </form>

@@ -7,3 +7,4 @@ export * from './vehicleType.schema';
 export * from './guide.schema';
 export * from './partner.schema';
 export * from './booking.schema';
+export * from './settings.schema';

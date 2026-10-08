@@ -10,7 +10,11 @@ import {
   ParseIntPipe,
   HttpCode,
   HttpStatus,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import 'multer';
 import { GuidesService } from './guides.service.js';
 import { Roles } from '../../common/decorators/index.js';
 import {
@@ -25,6 +29,7 @@ import {
   GuideDetailResponseDto,
   PaginatedGuidesResponseDto,
 } from './dto/response/index.js';
+import { UploadImageResponseDto } from '../destinations/dto/response/index.js';
 import { MessageResponseDto } from '../users/dto/response/index.js';
 
 @Roles('ADMIN')
@@ -41,6 +46,15 @@ export class GuidesController {
   @Get('available')
   async getAvailable(@Query() query: AvailableGuideQueryDto): Promise<GuideResponseDto[]> {
     return this.guidesService.findAvailable(query);
+  }
+
+  @Post('upload-avatar')
+  @UseInterceptors(FileInterceptor('avatar'))
+  @HttpCode(HttpStatus.OK)
+  async uploadAvatar(
+    @UploadedFile() file: Express.Multer.File,
+  ): Promise<UploadImageResponseDto> {
+    return this.guidesService.uploadAvatar(file);
   }
 
   @Post()

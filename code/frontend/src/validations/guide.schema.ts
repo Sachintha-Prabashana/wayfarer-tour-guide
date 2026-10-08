@@ -22,11 +22,11 @@ export const createGuideSchema = z.object({
     .array(z.string())
     .min(1, 'Please select at least one spoken language'),
   experienceYears: z
-    .number({ message: 'Experience must be a number' })
-    .int()
+    .number({ message: 'Experience years is required' })
+    .int('Must be a whole number of years')
     .min(0, 'Experience years cannot be negative'),
   rating: z
-    .number({ message: 'Rating must be a number' })
+    .number({ message: 'Star rating is required' })
     .min(1, 'Rating must be between 1.0 and 5.0')
     .max(5, 'Rating must be between 1.0 and 5.0'),
   dailyRateUSD: z

@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Save, Car, Mail, CheckCircle, Clock, Loader2 } from 'lucide-react';
 import type { DispatchRules } from '@/types/settings.types';
 import { useUpdateDispatchRulesMutation } from '@/hooks/queries/useSettingsQuery';
+import { dispatchRulesSchema } from '@/validations/settings.schema';
+import { validateInput } from '@/utils/validator';
 
 interface DispatchSettingsTabProps {
   initialData?: DispatchRules;
@@ -15,10 +17,27 @@ export const DispatchSettingsTab: React.FC<DispatchSettingsTabProps> = ({ initia
     adminNotificationEmail: initialData?.adminNotificationEmail || 'ops@wayfarer.lk',
   }));
 
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const mutation = useUpdateDispatchRulesMutation();
+
+  const clearError = (field: string) => {
+    if (errors[field]) {
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next[field];
+        return next;
+      });
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const result = validateInput(dispatchRulesSchema, form);
+    if (!result.success) {
+      setErrors(result.errors || {});
+      return;
+    }
+    setErrors({});
     mutation.mutate(form);
   };
 
@@ -52,13 +71,23 @@ export const DispatchSettingsTab: React.FC<DispatchSettingsTabProps> = ({ initia
             min="1"
             max="72"
             value={form.vehicleRequestExpiryHours}
-            onChange={(e) => setForm({ ...form, vehicleRequestExpiryHours: Number(e.target.value) })}
-            className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#8069BF] bg-slate-50/50 focus:bg-white transition"
-            required
+            onChange={(e) => {
+              setForm({ ...form, vehicleRequestExpiryHours: Number(e.target.value) });
+              clearError('vehicleRequestExpiryHours');
+            }}
+            className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
+              errors.vehicleRequestExpiryHours
+                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
+            }`}
           />
-          <p className="text-[11px] text-slate-400 mt-1">
-            Time given to a chauffeured vehicle partner to accept or decline a tour assignment request.
-          </p>
+          {errors.vehicleRequestExpiryHours ? (
+            <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.vehicleRequestExpiryHours}</p>
+          ) : (
+            <p className="text-[11px] text-slate-400 mt-1">
+              Time given to a chauffeured vehicle partner to accept or decline a tour assignment request.
+            </p>
+          )}
         </div>
 
         <div>
@@ -69,13 +98,24 @@ export const DispatchSettingsTab: React.FC<DispatchSettingsTabProps> = ({ initia
           <input
             type="email"
             value={form.adminNotificationEmail || ''}
-            onChange={(e) => setForm({ ...form, adminNotificationEmail: e.target.value })}
+            onChange={(e) => {
+              setForm({ ...form, adminNotificationEmail: e.target.value });
+              clearError('adminNotificationEmail');
+            }}
             placeholder="ops@wayfarer.lk"
-            className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#8069BF] bg-slate-50/50 focus:bg-white transition"
+            className={`w-full h-11 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
+              errors.adminNotificationEmail
+                ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                : 'border-slate-200 focus:border-[#8069BF] bg-slate-50/50 focus:bg-white'
+            }`}
           />
-          <p className="text-[11px] text-slate-400 mt-1">
-            Email destination for instant notifications on newly confirmed bookings and driver assignments.
-          </p>
+          {errors.adminNotificationEmail ? (
+            <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.adminNotificationEmail}</p>
+          ) : (
+            <p className="text-[11px] text-slate-400 mt-1">
+              Email destination for instant notifications on newly confirmed bookings and driver assignments.
+            </p>
+          )}
         </div>
 
         {/* Automation Toggles */}

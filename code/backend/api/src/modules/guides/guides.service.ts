@@ -14,11 +14,23 @@ import {
 } from './dto/response/index.js';
 import { MessageResponseDto } from '../users/dto/response/index.js';
 
+import { CloudinaryService } from '../../core/cloudinary/cloudinary.service.js';
+import { UploadImageResponseDto } from '../destinations/dto/response/index.js';
+import 'multer';
+
 @Injectable()
 export class GuidesService {
   private readonly logger = new Logger(GuidesService.name);
 
-  constructor(private readonly guidesRepository: GuidesRepository) {}
+  constructor(
+    private readonly guidesRepository: GuidesRepository,
+    private readonly cloudinaryService: CloudinaryService,
+  ) {}
+
+  async uploadAvatar(file: Express.Multer.File): Promise<UploadImageResponseDto> {
+    const uploadResult = await this.cloudinaryService.uploadImage(file, 'guides/avatars');
+    return new UploadImageResponseDto(uploadResult.url, uploadResult.publicId);
+  }
 
   private mapToResponseDto(item: any): GuideResponseDto {
     return new GuideResponseDto({

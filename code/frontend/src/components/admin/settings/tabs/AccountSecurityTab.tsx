@@ -8,7 +8,6 @@ import {
   MapPin,
   Lock,
   Loader2,
-  AlertTriangle,
 } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import {
@@ -17,6 +16,9 @@ import {
   useLogoutAllSessionsMutation,
   useChangePasswordMutation,
 } from '@/hooks/queries/useSettingsQuery';
+
+import { changePasswordSchema } from '@/validations/auth.schema';
+import { validateInput } from '@/utils/validator';
 
 export const AccountSecurityTab: React.FC = () => {
   const user = useAuthStore((state) => state.user);
@@ -29,22 +31,32 @@ export const AccountSecurityTab: React.FC = () => {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [passwordError, setPasswordError] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const clearError = (field: string) => {
+    if (errors[field]) {
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next[field];
+        return next;
+      });
+    }
+  };
 
   const handlePasswordSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setPasswordError('');
+    const result = validateInput(changePasswordSchema, {
+      currentPassword,
+      newPassword,
+      confirmPassword,
+    });
 
-    if (newPassword.length < 8) {
-      setPasswordError('New password must be at least 8 characters.');
+    if (!result.success) {
+      setErrors(result.errors || {});
       return;
     }
 
-    if (newPassword !== confirmPassword) {
-      setPasswordError('New passwords do not match.');
-      return;
-    }
-
+    setErrors({});
     changePasswordMutation.mutate(
       { currentPassword, newPassword },
       {
@@ -52,6 +64,7 @@ export const AccountSecurityTab: React.FC = () => {
           setCurrentPassword('');
           setNewPassword('');
           setConfirmPassword('');
+          setErrors({});
         },
       },
     );
@@ -89,24 +102,27 @@ export const AccountSecurityTab: React.FC = () => {
           <h4 className="text-xs font-bold text-[#1F1B26] uppercase tracking-wider">Change Password</h4>
         </div>
 
-        {passwordError && (
-          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-600 font-medium flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 shrink-0" />
-            <span>{passwordError}</span>
-          </div>
-        )}
-
         <div>
           <label className="block text-xs font-bold text-slate-700 mb-1">Current Password</label>
           <div className="relative">
             <input
               type="password"
               value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full h-10 px-3.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#8069BF] bg-white"
-              required
+              onChange={(e) => {
+                setCurrentPassword(e.target.value);
+                clearError('currentPassword');
+              }}
+              placeholder="Enter current password"
+              className={`w-full h-10 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
+                errors.currentPassword
+                  ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                  : 'border-slate-200 focus:border-[#8069BF] bg-white'
+              }`}
             />
           </div>
+          {errors.currentPassword && (
+            <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.currentPassword}</p>
+          )}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -115,10 +131,20 @@ export const AccountSecurityTab: React.FC = () => {
             <input
               type="password"
               value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              className="w-full h-10 px-3.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#8069BF] bg-white"
-              required
+              onChange={(e) => {
+                setNewPassword(e.target.value);
+                clearError('newPassword');
+              }}
+              placeholder="Minimum 8 characters"
+              className={`w-full h-10 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
+                errors.newPassword
+                  ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                  : 'border-slate-200 focus:border-[#8069BF] bg-white'
+              }`}
             />
+            {errors.newPassword && (
+              <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.newPassword}</p>
+            )}
           </div>
 
           <div>
@@ -126,10 +152,20 @@ export const AccountSecurityTab: React.FC = () => {
             <input
               type="password"
               value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full h-10 px-3.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#8069BF] bg-white"
-              required
+              onChange={(e) => {
+                setConfirmPassword(e.target.value);
+                clearError('confirmPassword');
+              }}
+              placeholder="Re-enter new password"
+              className={`w-full h-10 px-3.5 rounded-xl border text-xs font-medium focus:outline-none transition ${
+                errors.confirmPassword
+                  ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                  : 'border-slate-200 focus:border-[#8069BF] bg-white'
+              }`}
             />
+            {errors.confirmPassword && (
+              <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.confirmPassword}</p>
+            )}
           </div>
         </div>
 

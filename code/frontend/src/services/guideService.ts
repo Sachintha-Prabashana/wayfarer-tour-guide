@@ -59,6 +59,23 @@ export const guideService = {
   },
 
   /**
+   * Upload guide avatar photo to Cloudinary
+   */
+  async uploadAvatar(file: File): Promise<{ url: string; imageUrl: string; publicId: string }> {
+    const formData = new FormData();
+    formData.append('avatar', file);
+
+    const response = await api.post<ApiResponse<{ url: string; imageUrl: string; publicId: string }>>(
+      '/guides/upload-avatar',
+      formData,
+      {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      }
+    );
+    return response.data.data;
+  },
+
+  /**
    * Delete unassigned guide
    */
   async delete(id: number): Promise<{ message: string }> {
