@@ -56,7 +56,19 @@ export class BookingsService {
       assignedDriverId: item.assignedDriverId,
       assignedDriver: item.assignedDriver,
       assignedGuideId: item.assignedGuideId,
-      assignedGuide: item.assignedGuide,
+      assignedGuide: item.assignedGuide
+        ? {
+            id: item.assignedGuide.id,
+            name: item.assignedGuide.user?.name || item.assignedGuide.name || 'Guide',
+            phone: item.assignedGuide.user?.phone || item.assignedGuide.phone || '',
+            email: item.assignedGuide.user?.email || item.assignedGuide.email,
+            avatar: item.assignedGuide.user?.avatar || item.assignedGuide.avatar,
+            sltdaLicenseNo: item.assignedGuide.sltdaLicenseNo,
+            guideType: item.assignedGuide.guideType,
+            languages: item.assignedGuide.languages,
+            rating: item.assignedGuide.rating ? Number(item.assignedGuide.rating) : undefined,
+          }
+        : null,
       userId: item.userId,
       customerName: item.customerName,
       customerEmail: item.customerEmail,

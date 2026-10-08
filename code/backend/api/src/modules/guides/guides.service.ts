@@ -23,19 +23,20 @@ export class GuidesService {
   private mapToResponseDto(item: any): GuideResponseDto {
     return new GuideResponseDto({
       id: item.id,
-      name: item.name,
-      phone: item.phone,
-      email: item.email,
+      userId: item.userId,
+      name: item.user?.name || item.name || 'Guide',
+      phone: item.user?.phone || item.phone || '',
+      email: item.user?.email || item.email,
+      avatar: item.user?.avatar || item.avatar,
+      bio: item.user?.bio || item.bio,
+      isActive: item.user?.isActive ?? item.isActive ?? true,
       sltdaLicenseNo: item.sltdaLicenseNo,
       guideType: item.guideType,
       languages: item.languages || [],
       experienceYears: item.experienceYears,
       rating: item.rating ? Number(item.rating) : 5.0,
-      avatar: item.avatar,
-      bio: item.bio,
       specialties: item.specialties || [],
       dailyRateUSD: item.dailyRateUSD ? Number(item.dailyRateUSD) : null,
-      isActive: item.isActive,
       bookingsCount: item._count?.bookings ?? 0,
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,
@@ -110,7 +111,9 @@ export class GuidesService {
     }
 
     const created = await this.guidesRepository.create(dto);
-    this.logger.log(`Guide created: ${created.name} (${created.phone})`);
+    const guideName = created.user?.name || created.name;
+    const guidePhone = created.user?.phone || created.phone;
+    this.logger.log(`Guide created with User account: ${guideName} (${guidePhone})`);
     return this.mapToDetailResponseDto(created);
   }
 
@@ -120,22 +123,25 @@ export class GuidesService {
       throw new NotFoundException(`Guide with ID ${id} not found`);
     }
 
-    if (dto.phone && dto.phone !== existing.phone) {
+    const currentPhone = existing.user?.phone || existing.phone;
+    if (dto.phone && dto.phone !== currentPhone) {
       const duplicatePhone = await this.guidesRepository.findByPhone(dto.phone);
-      if (duplicatePhone && duplicatePhone.id !== id) {
+      if (duplicatePhone && duplicatePhone.id !== existing.userId) {
         throw new ConflictException(`Guide with phone '${dto.phone}' already exists`);
       }
     }
 
-    if (dto.email && dto.email !== existing.email) {
+    const currentEmail = existing.user?.email || existing.email;
+    if (dto.email && dto.email !== currentEmail) {
       const duplicateEmail = await this.guidesRepository.findByEmail(dto.email);
-      if (duplicateEmail && duplicateEmail.id !== id) {
+      if (duplicateEmail && duplicateEmail.id !== existing.userId) {
         throw new ConflictException(`Guide with email '${dto.email}' already exists`);
       }
     }
 
     const updated = await this.guidesRepository.update(id, dto);
-    this.logger.log(`Guide updated: ID ${id} (${updated.name})`);
+    const guideName = updated.user?.name || updated.name;
+    this.logger.log(`Guide updated: ID ${id} (${guideName})`);
     return this.mapToDetailResponseDto(updated);
   }
 
@@ -157,14 +163,15 @@ export class GuidesService {
     }
 
     const bookingsCount = existing._count?.bookings ?? 0;
+    const guideName = existing.user?.name || existing.name || 'Guide';
     if (bookingsCount > 0) {
       throw new ConflictException(
-        `Cannot delete guide '${existing.name}'. They are assigned to ${bookingsCount} booking(s). Deactivate the guide instead.`,
+        `Cannot delete guide '${guideName}'. They are assigned to ${bookingsCount} booking(s). Deactivate the guide instead.`,
       );
     }
 
     await this.guidesRepository.delete(id);
-    this.logger.log(`Guide deleted: ID ${id} (${existing.name})`);
-    return new MessageResponseDto(`Guide '${existing.name}' deleted successfully`);
+    this.logger.log(`Guide deleted: ID ${id} (${guideName})`);
+    return new MessageResponseDto(`Guide '${guideName}' deleted successfully`);
   }
 }

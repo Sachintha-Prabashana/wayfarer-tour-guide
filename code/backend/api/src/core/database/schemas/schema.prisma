@@ -29,6 +29,7 @@ model User {
   // Relationships
   sessions        UserSession[]
   bookings        Booking[]
+  guideProfile    GuideProfile?
 
   @@map("users")
 }
@@ -156,30 +157,26 @@ model Driver {
   @@map("drivers")
 }
 
-model Guide {
+model GuideProfile {
   id              Int       @id @default(autoincrement())
-  name            String
-  phone           String    @unique
-  email           String?   @unique
+  userId          Int       @unique @map("user_id")
   sltdaLicenseNo  String?   @map("sltda_license_no") @db.VarChar(50)
   guideType       String    @default("NATIONAL_GUIDE") @map("guide_type") @db.VarChar(50)
   languages       String[]  @default(["English"])
   experienceYears Int       @default(1) @map("experience_years")
   rating          Decimal   @default(5.0) @db.Decimal(2, 1)
-  avatar          String?
-  bio             String?   @db.Text
   specialties     String[]  @default([])
   dailyRateUSD    Decimal?  @map("daily_rate_usd") @db.Decimal(10, 2)
-  isActive        Boolean   @default(true) @map("is_active")
   createdAt       DateTime  @default(now()) @map("created_at")
   updatedAt       DateTime  @updatedAt @map("updated_at")
 
   // Relationships
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   bookings        Booking[]
 
-  @@index([isActive])
+  @@index([userId])
   @@index([guideType])
-  @@map("guides")
+  @@map("guide_profiles")
 }
 
 model Vehicle {
@@ -244,7 +241,7 @@ model Booking {
   vehicleType       VehicleType?     @relation(fields: [vehicleTypeId], references: [id], onDelete: SetNull)
   assignedVehicle   Vehicle?         @relation(fields: [assignedVehicleId], references: [id], onDelete: SetNull)
   assignedDriver    Driver?          @relation(fields: [assignedDriverId], references: [id], onDelete: SetNull)
-  assignedGuide     Guide?           @relation(fields: [assignedGuideId], references: [id], onDelete: SetNull)
+  assignedGuide     GuideProfile?    @relation(fields: [assignedGuideId], references: [id], onDelete: SetNull)
   user              User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   vehicleRequests   VehicleRequest[]

@@ -1,5 +1,6 @@
 export class GuideResponseDto {
   id: number;
+  userId?: number;
   name: string;
   phone: string;
   email: string | null;

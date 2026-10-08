@@ -89,14 +89,19 @@ export class BookingsRepository {
       assignedGuide: {
         select: {
           id: true,
-          name: true,
-          phone: true,
-          email: true,
           sltdaLicenseNo: true,
           guideType: true,
           languages: true,
-          avatar: true,
           rating: true,
+          user: {
+            select: {
+              id: true,
+              name: true,
+              phone: true,
+              email: true,
+              avatar: true,
+            },
+          },
         },
       },
       review: {
