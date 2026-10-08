@@ -18,7 +18,7 @@ export const DestinationsGrid: React.FC = () => {
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-2">
-            <span className="text-xs font-bold tracking-widest text-[#8069bf] uppercase block">
+            <span className="text-xs font-bold tracking-widest text-[#1c3829] uppercase block">
               ISLAND GEOGRAPHY
             </span>
             <h2 className="text-3xl sm:text-5xl font-bold text-slate-900 tracking-tight leading-tight">

@@ -15,8 +15,8 @@ export const VehicleQuickMetrics: React.FC<VehicleQuickMetricsProps> = ({ metric
   return (
     <div className="grid grid-cols-2 md:grid-cols-5 gap-3 pt-4">
       {/* Capacity */}
-      <div className="bg-[#f5f0e6] border border-[#e9e1d2] p-3.5 rounded-xl flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-white/80 border border-[#e6decb] flex items-center justify-center shrink-0">
+      <div className="bg-white border border-[#ede7f6] p-3.5 rounded-2xl flex items-center gap-3 shadow-xs hover:shadow-md transition-shadow">
+        <div className="w-9 h-9 rounded-xl bg-[#faf7fc] border border-[#ede7f6] flex items-center justify-center shrink-0">
           <Users className="w-4 h-4 text-[#ca9e48]" />
         </div>
         <div>
@@ -28,8 +28,8 @@ export const VehicleQuickMetrics: React.FC<VehicleQuickMetricsProps> = ({ metric
       </div>
 
       {/* Luggage */}
-      <div className="bg-[#f5f0e6] border border-[#e9e1d2] p-3.5 rounded-xl flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-white/80 border border-[#e6decb] flex items-center justify-center shrink-0">
+      <div className="bg-white border border-[#ede7f6] p-3.5 rounded-2xl flex items-center gap-3 shadow-xs hover:shadow-md transition-shadow">
+        <div className="w-9 h-9 rounded-xl bg-[#faf7fc] border border-[#ede7f6] flex items-center justify-center shrink-0">
           <Briefcase className="w-4 h-4 text-[#ca9e48]" />
         </div>
         <div>
@@ -41,8 +41,8 @@ export const VehicleQuickMetrics: React.FC<VehicleQuickMetricsProps> = ({ metric
       </div>
 
       {/* Cabin Climate */}
-      <div className="bg-[#f5f0e6] border border-[#e9e1d2] p-3.5 rounded-xl flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-white/80 border border-[#e6decb] flex items-center justify-center shrink-0">
+      <div className="bg-white border border-[#ede7f6] p-3.5 rounded-2xl flex items-center gap-3 shadow-xs hover:shadow-md transition-shadow">
+        <div className="w-9 h-9 rounded-xl bg-[#faf7fc] border border-[#ede7f6] flex items-center justify-center shrink-0">
           <Wind className="w-4 h-4 text-[#ca9e48]" />
         </div>
         <div>
@@ -54,8 +54,8 @@ export const VehicleQuickMetrics: React.FC<VehicleQuickMetricsProps> = ({ metric
       </div>
 
       {/* Capability */}
-      <div className="bg-[#f5f0e6] border border-[#e9e1d2] p-3.5 rounded-xl flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-white/80 border border-[#e6decb] flex items-center justify-center shrink-0">
+      <div className="bg-white border border-[#ede7f6] p-3.5 rounded-2xl flex items-center gap-3 shadow-xs hover:shadow-md transition-shadow">
+        <div className="w-9 h-9 rounded-xl bg-[#faf7fc] border border-[#ede7f6] flex items-center justify-center shrink-0">
           <Compass className="w-4 h-4 text-[#ca9e48]" />
         </div>
         <div>
@@ -67,8 +67,8 @@ export const VehicleQuickMetrics: React.FC<VehicleQuickMetricsProps> = ({ metric
       </div>
 
       {/* Service */}
-      <div className="bg-[#f5f0e6] border border-[#e9e1d2] p-3.5 rounded-xl flex items-center gap-3 col-span-2 md:col-span-1">
-        <div className="w-9 h-9 rounded-lg bg-white/80 border border-[#e6decb] flex items-center justify-center shrink-0">
+      <div className="bg-white border border-[#ede7f6] p-3.5 rounded-2xl flex items-center gap-3 col-span-2 md:col-span-1 shadow-xs hover:shadow-md transition-shadow">
+        <div className="w-9 h-9 rounded-xl bg-[#faf7fc] border border-[#ede7f6] flex items-center justify-center shrink-0">
           <UserCheck className="w-4 h-4 text-[#ca9e48]" />
         </div>
         <div>

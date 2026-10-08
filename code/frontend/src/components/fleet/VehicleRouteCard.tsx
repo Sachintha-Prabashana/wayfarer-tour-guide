@@ -7,7 +7,7 @@ export interface VehicleRouteCardProps {
 
 export const VehicleRouteCard: React.FC<VehicleRouteCardProps> = ({ route }) => {
   return (
-    <div className="bg-white p-5 rounded-2xl border border-[#e8e2d5] space-y-3 shadow-xs">
+    <div className="bg-white p-5 rounded-2xl border border-[#ede7f6] space-y-3 shadow-xs">
       <div className="flex items-center justify-between text-xs font-bold">
         <span className="text-[#7a591e] tracking-wider">{route.routeNumber}</span>
         <span className="text-[#5d586c] font-normal">{route.elevation}</span>

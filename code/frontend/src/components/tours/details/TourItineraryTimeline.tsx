@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Calendar, ChevronDown, ChevronUp, Utensils, Hotel, Car, Check } from 'lucide-react';
+import { Calendar, ChevronDown, Utensils, Hotel, Car, Check } from 'lucide-react';
 import type { ItineraryDay } from '@/types/tour';
 
 interface TourItineraryTimelineProps {
@@ -7,8 +7,8 @@ interface TourItineraryTimelineProps {
 }
 
 export const TourItineraryTimeline: React.FC<TourItineraryTimelineProps> = ({ itinerary }) => {
-  // Track open day accordions (default open day 1 & 2)
-  const [openDays, setOpenDays] = useState<number[]>([1, 2]);
+  // Track open day accordions (default open day 1 for a cleaner initial UX)
+  const [openDays, setOpenDays] = useState<number[]>([1]);
 
   if (!itinerary || itinerary.length === 0) {
     return null;
@@ -29,24 +29,28 @@ export const TourItineraryTimeline: React.FC<TourItineraryTimelineProps> = ({ it
   };
 
   return (
-    <div className="space-y-6 p-6 sm:p-8 rounded-3xl bg-white border border-[#ece6d9] shadow-xs">
+    <div className="space-y-4 p-5 sm:p-6 rounded-2xl bg-white border border-[#ece6d9] shadow-xs">
       {/* Header & Toggle All */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#8069bf]">
-            <Calendar className="w-4 h-4 text-[#8069bf]" />
-            <span>DAY-BY-DAY ITINERARY</span>
+      <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg bg-[#8069bf]/10 text-[#8069bf] flex items-center justify-center shrink-0">
+            <Calendar className="w-4 h-4" />
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold text-[#1F1B26]">
-            Your Complete Travel Timeline
-          </h2>
+          <div>
+            <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#8069bf] block leading-none mb-1">
+              DAY-BY-DAY ITINERARY
+            </span>
+            <h2 className="text-base sm:text-lg font-bold text-[#1F1B26] leading-tight">
+              Tour Timeline & Daily Experience
+            </h2>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0 text-xs">
           <button
             type="button"
             onClick={expandAll}
-            className="text-xs font-semibold text-[#8069bf] hover:underline cursor-pointer"
+            className="font-semibold text-[#8069bf] hover:text-[#6752a5] transition-colors cursor-pointer"
           >
             Expand All
           </button>
@@ -54,7 +58,7 @@ export const TourItineraryTimeline: React.FC<TourItineraryTimelineProps> = ({ it
           <button
             type="button"
             onClick={collapseAll}
-            className="text-xs font-semibold text-slate-500 hover:underline cursor-pointer"
+            className="font-medium text-slate-500 hover:text-slate-700 transition-colors cursor-pointer"
           >
             Collapse All
           </button>
@@ -62,122 +66,136 @@ export const TourItineraryTimeline: React.FC<TourItineraryTimelineProps> = ({ it
       </div>
 
       {/* Days Timeline Accordion List */}
-      <div className="space-y-4">
+      <div className="space-y-2.5">
         {itinerary.map((dayItem) => {
           const isOpen = openDays.includes(dayItem.day);
+          const hasMeta = Boolean(
+            dayItem.driveInfo ||
+            (dayItem.meals && dayItem.meals.length > 0) ||
+            dayItem.accommodation,
+          );
+          const hasActivities = Boolean(dayItem.activities && dayItem.activities.length > 0);
 
           return (
             <div
               key={dayItem.day}
-              className={`rounded-2xl border transition-all duration-300 overflow-hidden ${
+              className={`rounded-xl border transition-all duration-200 overflow-hidden ${
                 isOpen
-                  ? 'border-[#8069bf]/40 shadow-sm bg-white'
-                  : 'border-slate-200/80 bg-[#faf8f5]/60 hover:border-slate-300'
+                  ? 'border-[#8069bf]/40 bg-white shadow-xs border-l-4 border-l-[#8069bf]'
+                  : 'border-slate-200/80 bg-[#faf8f5]/50 hover:bg-[#faf8f5] hover:border-slate-300'
               }`}
             >
               {/* Accordion Header */}
               <button
                 type="button"
                 onClick={() => toggleDay(dayItem.day)}
-                className="w-full p-4 sm:p-5 flex items-center justify-between gap-4 text-left cursor-pointer group"
+                className="w-full px-3.5 py-3 sm:px-4 sm:py-3 flex items-center justify-between gap-3 text-left cursor-pointer group"
+                aria-expanded={isOpen}
               >
-                <div className="flex items-center gap-3.5 min-w-0">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
                   <div
-                    className={`w-10 h-10 rounded-xl font-extrabold text-sm flex items-center justify-center shrink-0 transition-colors ${
+                    className={`w-8 h-8 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 transition-colors ${
                       isOpen
                         ? 'bg-[#8069bf] text-white shadow-xs'
-                        : 'bg-[#8069bf]/15 text-[#6752A5] group-hover:bg-[#8069bf] group-hover:text-white'
+                        : 'bg-[#8069bf]/10 text-[#6752a5] group-hover:bg-[#8069bf] group-hover:text-white'
                     }`}
                   >
                     D{dayItem.day}
                   </div>
 
-                  <div className="min-w-0">
-                    <h3 className="text-base sm:text-lg font-bold text-[#1F1B26] truncate group-hover:text-[#8069bf] transition-colors">
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-xs sm:text-sm font-bold text-[#1F1B26] truncate group-hover:text-[#8069bf] transition-colors">
                       {dayItem.title}
                     </h3>
                     {dayItem.subtitle && (
-                      <p className="text-xs text-slate-500 truncate font-light">
+                      <p className="text-[11px] text-slate-500 truncate font-light mt-0.5">
                         {dayItem.subtitle}
                       </p>
                     )}
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 shrink-0">
-                  {dayItem.driveInfo && (
-                    <span className="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] bg-slate-100 text-slate-600 font-medium">
-                      <Car className="w-3 h-3 text-[#C9A74D]" />
+                <div className="flex items-center gap-2 shrink-0">
+                  {dayItem.driveInfo && !isOpen && (
+                    <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] bg-slate-100 text-slate-600 font-medium">
+                      <Car className="w-2.5 h-2.5 text-[#ca9e48]" />
                       <span>{dayItem.driveInfo.split('·')[0].trim()}</span>
                     </span>
                   )}
-                  {isOpen ? (
-                    <ChevronUp className="w-5 h-5 text-slate-400 group-hover:text-[#8069bf]" />
-                  ) : (
-                    <ChevronDown className="w-5 h-5 text-slate-400 group-hover:text-[#8069bf]" />
-                  )}
+                  <ChevronDown
+                    className={`w-4 h-4 text-slate-400 transition-transform duration-200 group-hover:text-[#8069bf] ${
+                      isOpen ? 'rotate-180 text-[#8069bf]' : ''
+                    }`}
+                  />
                 </div>
               </button>
 
-              {/* Accordion Body */}
+              {/* Dynamic Content Body (sized only to what is available) */}
               {isOpen && (
-                <div className="p-4 sm:p-6 pt-0 border-t border-slate-100 space-y-4 animate-fade-in">
-                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-light pt-3">
-                    {dayItem.description}
-                  </p>
+                <div className="px-3.5 pb-3.5 pt-2 sm:px-4 sm:pb-4 border-t border-slate-100 space-y-3">
+                  {dayItem.description && (
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
+                      {dayItem.description}
+                    </p>
+                  )}
 
-                  {/* Day Activities Checklist */}
-                  {dayItem.activities && dayItem.activities.length > 0 && (
-                    <div className="space-y-2 pt-1">
-                      <span className="text-xs font-semibold text-[#1F1B26] uppercase tracking-wider block">
-                        Included Day Activities:
+                  {/* Day Activities Checklist (Conditional) */}
+                  {hasActivities && (
+                    <div className="space-y-1.5 pt-1">
+                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
+                        Included Activities:
                       </span>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {dayItem.activities.map((act, idx) => (
-                          <div key={idx} className="flex items-center gap-2 text-xs text-slate-600">
-                            <Check className="w-3.5 h-3.5 text-[#C9A74D] shrink-0" />
-                            <span>{act}</span>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                        {dayItem.activities!.map((act, idx) => (
+                          <div
+                            key={idx}
+                            className="flex items-center gap-1.5 text-xs text-slate-700 bg-slate-50/80 px-2.5 py-1 rounded-md border border-slate-100"
+                          >
+                            <Check className="w-3 h-3 text-[#ca9e48] shrink-0" />
+                            <span className="truncate">{act}</span>
                           </div>
                         ))}
                       </div>
                     </div>
                   )}
 
-                  {/* Day Meta Info Footer */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100/80 text-xs">
-                    <div className="flex flex-wrap items-center gap-4">
-                      {dayItem.driveInfo && (
-                        <div className="flex items-center gap-1.5 text-slate-600 font-medium">
-                          <Car className="w-3.5 h-3.5 text-[#8069bf]" />
-                          <span>{dayItem.driveInfo}</span>
-                        </div>
-                      )}
+                  {/* Day Meta Info Footer (Rendered ONLY if meta exists) */}
+                  {hasMeta && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px]">
+                      <div className="flex flex-wrap items-center gap-3">
+                        {dayItem.driveInfo && (
+                          <div className="flex items-center gap-1 text-slate-600 font-medium">
+                            <Car className="w-3 h-3 text-[#8069bf]" />
+                            <span>{dayItem.driveInfo}</span>
+                          </div>
+                        )}
 
-                      {dayItem.meals && dayItem.meals.length > 0 && (
-                        <div className="flex items-center gap-1.5 text-slate-600 font-medium">
-                          <Utensils className="w-3.5 h-3.5 text-[#C9A74D]" />
-                          <span>Meals: {dayItem.meals.join(', ')}</span>
+                        {dayItem.meals && dayItem.meals.length > 0 && (
+                          <div className="flex items-center gap-1 text-slate-600 font-medium">
+                            <Utensils className="w-3 h-3 text-[#ca9e48]" />
+                            <span>Meals: {dayItem.meals.join(', ')}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      {dayItem.accommodation && (
+                        <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1b3829]/10 text-[#1b3829] font-semibold text-[10px]">
+                          <Hotel className="w-3 h-3" />
+                          <span>Stay: {dayItem.accommodation}</span>
                         </div>
                       )}
                     </div>
+                  )}
 
-                    {dayItem.accommodation && (
-                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1b3829]/10 text-[#1b3829] font-semibold">
-                        <Hotel className="w-3.5 h-3.5" />
-                        <span>Stay: {dayItem.accommodation}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Day Context Image if provided */}
+                  {/* Day Context Image (Conditional) */}
                   {dayItem.image && (
-                    <div className="relative h-44 sm:h-52 w-full rounded-2xl overflow-hidden mt-3">
+                    <div className="relative h-36 sm:h-44 w-full rounded-xl overflow-hidden mt-2 border border-slate-100">
                       <img
                         src={dayItem.image}
                         alt={dayItem.title}
                         className="w-full h-full object-cover"
+                        loading="lazy"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-transparent" />
                     </div>
                   )}
                 </div>

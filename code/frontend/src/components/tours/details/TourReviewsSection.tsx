@@ -1,18 +1,16 @@
 import React, { useState } from 'react';
-import { Star, MessageSquareQuote, Plus, ShieldCheck, Sparkles, MessageCircle } from 'lucide-react';
+import { Star, MessageSquareQuote, ShieldCheck, Sparkles, MessageCircle } from 'lucide-react';
 import { usePublicTourReviewsQuery } from '@/hooks/queries/useReviewsQuery';
-import { WriteReviewModal } from '../reviews/WriteReviewModal';
 
 interface TourReviewsSectionProps {
   tourId: number | string;
-  tourTitle: string;
+  tourTitle?: string;
 }
 
 export const TourReviewsSection: React.FC<TourReviewsSectionProps> = ({
   tourId,
   tourTitle,
 }) => {
-  const [modalOpen, setModalOpen] = useState(false);
   const [selectedRating, setSelectedRating] = useState<number | undefined>(undefined);
 
   const { data } = usePublicTourReviewsQuery(tourId, {
@@ -23,12 +21,12 @@ export const TourReviewsSection: React.FC<TourReviewsSectionProps> = ({
   const reviews = data?.items || [];
 
   return (
-    <div className="space-y-6 p-6 sm:p-8 rounded-3xl bg-white border border-[#ece6d9] shadow-xs">
-      {/* Header & Write Review Action */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+    <div className="space-y-6 p-6 sm:p-8 rounded-3xl bg-white border border-[#ede7f6] shadow-xs">
+      {/* Header & Verified Guest Badge */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#ede7f6] pb-5">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#C9A74D]">
-            <MessageSquareQuote className="w-4 h-4 text-[#C9A74D]" />
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#7a591e]">
+            <MessageSquareQuote className="w-4 h-4 text-[#ca9e48]" />
             <span>VERIFIED GUEST REVIEWS</span>
           </div>
           <h2 className="text-xl sm:text-2xl font-bold text-[#1F1B26]">
@@ -36,30 +34,26 @@ export const TourReviewsSection: React.FC<TourReviewsSectionProps> = ({
           </h2>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setModalOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#8069bf] text-white text-xs font-bold hover:bg-[#6752A5] transition shadow-xs cursor-pointer self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Write a Review</span>
-        </button>
+        <div className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#faf6eb] border border-[#f0e6cf] text-xs font-semibold text-[#7a591e] self-start sm:self-auto shadow-xs">
+          <ShieldCheck className="w-4 h-4 text-emerald-600" />
+          <span>Verified Post-Tour Feedback</span>
+        </div>
       </div>
 
       {/* Aggregate Statistics Card */}
       {stats && stats.totalReviews > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-6 rounded-2xl bg-[#faf8f5] border border-slate-200/80 items-center">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-6 rounded-2xl bg-[#faf7fc] border border-[#ede7f6] items-center">
           {/* Overall Rating */}
-          <div className="flex flex-col items-center justify-center text-center space-y-1.5 md:border-r border-slate-200/80">
+          <div className="flex flex-col items-center justify-center text-center space-y-1.5 md:border-r border-[#ede7f6]">
             <span className="text-4xl sm:text-5xl font-extrabold text-[#1F1B26]">
               {stats.averageRating.toFixed(2)}
             </span>
-            <div className="flex items-center gap-1 text-[#C9A74D]">
+            <div className="flex items-center gap-1 text-[#ca9e48]">
               {[1, 2, 3, 4, 5].map((s) => (
                 <Star
                   key={s}
                   className={`w-4 h-4 ${
-                    stats.averageRating >= s ? 'fill-[#C9A74D] text-[#C9A74D]' : 'text-slate-200'
+                    stats.averageRating >= s ? 'fill-[#ca9e48] text-[#ca9e48]' : 'text-slate-200'
                   }`}
                 />
               ))}
@@ -87,13 +81,13 @@ export const TourReviewsSection: React.FC<TourReviewsSectionProps> = ({
                   type="button"
                   onClick={() => setSelectedRating(isSelected ? undefined : starKey)}
                   className={`w-full flex items-center gap-3 text-xs p-1 rounded-lg transition text-left cursor-pointer ${
-                    isSelected ? 'bg-[#8069bf]/10 font-bold' : 'hover:bg-slate-100'
+                    isSelected ? 'bg-[#faf6eb] text-[#7a591e] font-bold' : 'hover:bg-slate-100'
                   }`}
                 >
                   <span className="w-14 text-slate-600 font-semibold">{starKey} Stars</span>
                   <div className="flex-1 h-2.5 rounded-full bg-slate-200 overflow-hidden">
                     <div
-                      className="h-full bg-[#C9A74D] rounded-full transition-all duration-500"
+                      className="h-full bg-[#ca9e48] rounded-full transition-all duration-500"
                       style={{ width: `${percent}%` }}
                     />
                   </div>
@@ -106,21 +100,16 @@ export const TourReviewsSection: React.FC<TourReviewsSectionProps> = ({
           </div>
         </div>
       ) : (
-        <div className="p-8 text-center rounded-2xl bg-[#faf8f5] border border-slate-200 space-y-3">
-          <div className="inline-flex p-3 rounded-full bg-[#8069bf]/10 text-[#6752A5]">
+        <div className="p-8 text-center rounded-2xl bg-[#faf7fc] border border-[#ede7f6] space-y-3">
+          <div className="inline-flex p-3 rounded-full bg-[#faf6eb] text-[#7a591e] border border-[#f0e6cf]">
             <Sparkles className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-bold text-[#1F1B26]">No Reviews Yet for this Curated Tour</h3>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto">
-            Be the very first traveler to experience this journey and share your verified story with the community.
+          <h3 className="text-base font-bold text-[#1F1B26]">
+            {tourTitle ? `No Reviews Yet for "${tourTitle}"` : 'No Reviews Yet for this Curated Tour'}
+          </h3>
+          <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+            Reviews on Ceylon Wayfarer are 100% authentic and submitted exclusively by verified travelers who completed their journey via a dedicated post-tour review invitation link.
           </p>
-          <button
-            type="button"
-            onClick={() => setModalOpen(true)}
-            className="px-4 py-2 rounded-xl bg-[#8069bf] text-white text-xs font-bold hover:bg-[#6752A5] transition shadow-xs cursor-pointer"
-          >
-            Leave First Review
-          </button>
         </div>
       )}
 
@@ -130,7 +119,7 @@ export const TourReviewsSection: React.FC<TourReviewsSectionProps> = ({
           {reviews.map((rev) => (
             <div
               key={rev.id}
-              className="p-5 rounded-2xl bg-[#faf8f5] border border-slate-200/80 space-y-3 flex flex-col justify-between"
+              className="p-5 rounded-2xl bg-[#faf7fc] border border-[#ede7f6] space-y-3 flex flex-col justify-between"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
@@ -139,7 +128,7 @@ export const TourReviewsSection: React.FC<TourReviewsSectionProps> = ({
                       <Star
                         key={i}
                         className={`w-3.5 h-3.5 ${
-                          i < rev.rating ? 'text-[#C9A74D] fill-[#C9A74D]' : 'text-slate-200'
+                          i < rev.rating ? 'text-[#ca9e48] fill-[#ca9e48]' : 'text-slate-200'
                         }`}
                       />
                     ))}
@@ -164,7 +153,7 @@ export const TourReviewsSection: React.FC<TourReviewsSectionProps> = ({
                         key={idx}
                         src={img}
                         alt=""
-                        className="w-14 h-14 rounded-xl object-cover border border-slate-200 shrink-0"
+                        className="w-14 h-14 rounded-xl object-cover border border-[#ede7f6] shrink-0"
                       />
                     ))}
                   </div>
@@ -172,9 +161,9 @@ export const TourReviewsSection: React.FC<TourReviewsSectionProps> = ({
 
                 {/* Official Admin Reply if present */}
                 {rev.adminReply && (
-                  <div className="p-3 rounded-xl bg-white border border-[#8069bf]/20 space-y-1 mt-2">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#8069bf]">
-                      <MessageCircle className="w-3.5 h-3.5" />
+                  <div className="p-3 rounded-xl bg-white border border-[#ede7f6] space-y-1 mt-2">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#7a591e]">
+                      <MessageCircle className="w-3.5 h-3.5 text-[#ca9e48]" />
                       <span>Wayfarer Tour Operator Response</span>
                     </div>
                     <p className="text-xs text-slate-600 italic">"{rev.adminReply}"</p>
@@ -182,9 +171,9 @@ export const TourReviewsSection: React.FC<TourReviewsSectionProps> = ({
                 )}
               </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-slate-200/60 text-xs">
+              <div className="flex items-center justify-between pt-3 border-t border-[#ede7f6] text-xs">
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-full bg-[#8069bf]/20 text-[#6752A5] font-extrabold text-xs flex items-center justify-center">
+                  <div className="w-7 h-7 rounded-full bg-[#faf6eb] text-[#7a591e] border border-[#f0e6cf] font-extrabold text-xs flex items-center justify-center">
                     {rev.authorName.charAt(0)}
                   </div>
                   <div>
@@ -206,14 +195,6 @@ export const TourReviewsSection: React.FC<TourReviewsSectionProps> = ({
           ))}
         </div>
       )}
-
-      {/* Review Modal */}
-      <WriteReviewModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        tourId={tourId}
-        tourTitle={tourTitle}
-      />
     </div>
   );
 };

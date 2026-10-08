@@ -11,19 +11,19 @@ export const TourHeaderStats: React.FC<TourHeaderStatsProps> = ({
   filteredCount,
 }) => {
   return (
-    <section className="relative pt-12 pb-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#f4eff6] via-[#faf8f5] to-[#faf8f5] border-b border-[#e5dfeb]/60 overflow-hidden">
+    <section className="relative pt-12 pb-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#f4eff6] via-[#faf7fc] to-[#faf7fc] border-b border-[#ede7f6] overflow-hidden">
       {/* Decorative background glow */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-32 bg-gradient-to-r from-[#ca9e48]/10 via-[#8069bf]/10 to-transparent blur-3xl pointer-events-none" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-32 bg-gradient-to-r from-[#ca9e48]/10 via-[#ca9e48]/5 to-transparent blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto text-center space-y-5 relative z-10">
         {/* Top Tag & Quick Stats Badge */}
         <div className="inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-white border border-[#ca9e48]/30 shadow-xs">
-          <div className="flex items-center gap-1.5 text-[#1b3829] text-xs font-bold tracking-wider uppercase">
+          <div className="flex items-center gap-1.5 text-[#1c3829] text-xs font-bold tracking-wider uppercase">
             <Compass className="w-3.5 h-3.5 text-[#ca9e48] animate-spin-slow" />
             <span>Curated Expeditions</span>
           </div>
           <span className="w-1 h-1 rounded-full bg-slate-300" />
-          <div className="flex items-center gap-1 text-xs font-semibold text-[#8069bf]">
+          <div className="flex items-center gap-1 text-xs font-semibold text-[#7a591e]">
             <Sparkles className="w-3.5 h-3.5" />
             <span>{totalPublishedCount} Published Tours Available</span>
           </div>

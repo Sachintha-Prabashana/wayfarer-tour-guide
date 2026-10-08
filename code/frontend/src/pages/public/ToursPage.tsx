@@ -188,7 +188,7 @@ export const ToursPage: React.FC = () => {
   }, [filteredTours, currentPage]);
 
   return (
-    <div className="min-h-screen bg-[#faf8f5] text-slate-800 pb-24">
+    <div className="min-h-screen bg-[#faf7fc] text-slate-800 pb-24">
       <SeoHead
         title="Curated Sri Lanka Tour Packages & Private Itineraries"
         description="Browse all handcrafted Sri Lanka multi-day tour packages, cultural heritage trails, wildlife safaris, and luxury private chauffeur experiences."
@@ -214,7 +214,7 @@ export const ToursPage: React.FC = () => {
         {/* Results Counter Header */}
         <div className="flex items-center justify-between mb-6 text-sm font-semibold text-slate-600">
           <div>
-            Showing <span className="text-[#1b3829] font-bold">{filteredTours.length}</span> curated tour package{filteredTours.length === 1 ? '' : 's'}
+            Showing <span className="text-[#1c3829] font-bold">{filteredTours.length}</span> curated tour package{filteredTours.length === 1 ? '' : 's'}
           </div>
 
           {totalPages > 1 && (
@@ -227,7 +227,7 @@ export const ToursPage: React.FC = () => {
         {/* Loading / Empty State vs Tour Cards Grid */}
         {isLoading ? (
           <div className="flex flex-col items-center justify-center p-24 text-slate-500 gap-3">
-            <Loader2 className="w-8 h-8 animate-spin text-[#8069bf]" />
+            <Loader2 className="w-8 h-8 animate-spin text-[#1c3829]" />
             <span className="text-sm font-semibold">Loading curated tour packages...</span>
           </div>
         ) : filteredTours.length === 0 ? (

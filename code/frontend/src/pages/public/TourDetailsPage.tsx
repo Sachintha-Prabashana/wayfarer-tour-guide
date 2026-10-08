@@ -77,8 +77,8 @@ export const TourDetailsPage: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center text-center p-6 bg-[#faf8f5] gap-3">
-        <Loader2 className="w-8 h-8 animate-spin text-[#8069bf]" />
+      <div className="min-h-[70vh] flex flex-col items-center justify-center text-center p-6 bg-[#faf7fc] gap-3">
+        <Loader2 className="w-8 h-8 animate-spin text-[#1c3829]" />
         <p className="text-sm font-semibold text-slate-600">Loading tour package details...</p>
       </div>
     );
@@ -86,7 +86,7 @@ export const TourDetailsPage: React.FC = () => {
 
   if (isError || !tour) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center text-center p-6 bg-[#faf8f5]">
+      <div className="min-h-[70vh] flex flex-col items-center justify-center text-center p-6 bg-[#faf7fc]">
         <span className="text-6xl mb-4">🧭</span>
         <h1 className="text-2xl font-bold text-[#1F1B26]">Tour Package Not Found</h1>
         <p className="text-slate-500 max-w-md mt-2 text-sm">
@@ -94,7 +94,7 @@ export const TourDetailsPage: React.FC = () => {
         </p>
         <Link
           to={PUBLIC_ROUTES.TOURS}
-          className="mt-6 px-5 py-2.5 rounded-xl bg-[#8069bf] text-white text-xs font-bold hover:bg-[#6752A5] transition shadow-xs"
+          className="mt-6 px-5 py-2.5 rounded-xl bg-[#1c3829] text-white text-xs font-bold hover:bg-[#14291e] transition shadow-md"
         >
           Explore All Curated Tours
         </Link>
@@ -103,7 +103,7 @@ export const TourDetailsPage: React.FC = () => {
   }
 
   return (
-    <div className="bg-[#faf8f5] text-[#1F1B26] min-h-screen py-8 px-4 sm:px-6 lg:px-8">
+    <div className="bg-[#faf7fc] text-[#1F1B26] min-h-screen py-8 px-4 sm:px-6 lg:px-8">
       <SeoHead
         title={tour.title}
         description={tour.description || tour.overview || `Experience ${tour.title} with private luxury transport in Sri Lanka.`}

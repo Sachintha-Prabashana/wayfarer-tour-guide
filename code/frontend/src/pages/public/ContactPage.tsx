@@ -85,7 +85,7 @@ export const ContactPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#faf8f5] text-slate-800 pb-24">
+    <div className="min-h-screen bg-[#faf7fc] text-slate-800 pb-24">
       <SeoHead
         title="Contact & 24/7 Trip Inquiries"
         description="Get in touch with Wayfarer Sri Lanka travel specialists for custom tour planning, chauffeur reservations, and instant WhatsApp support."
@@ -94,7 +94,7 @@ export const ContactPage: React.FC = () => {
       />
       
       {/* Page Hero Header */}
-      <section className="relative pt-12 pb-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#f4eff6] via-[#faf8f5] to-[#faf8f5] border-b border-[#e5dfeb]/60">
+      <section className="relative pt-12 pb-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#f4eff6] via-[#faf7fc] to-[#faf7fc] border-b border-[#ede7f6]">
         <div className="max-w-7xl mx-auto text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#ca9e48]/40 text-[#1b3829] text-xs font-semibold tracking-wider uppercase shadow-xs">
             <Sparkles className="w-3.5 h-3.5 text-[#ca9e48]" />
@@ -120,15 +120,15 @@ export const ContactPage: React.FC = () => {
             return (
               <div
                 key={i}
-                className="p-6 rounded-3xl bg-white border border-[#e5dfeb] shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between space-y-4"
+                className="p-6 rounded-3xl bg-white border border-[#e8e2d5] shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between space-y-4"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <div className="p-3 rounded-2xl bg-[#f4eff6] text-[#8069bf]">
+                    <div className="p-3 rounded-2xl bg-[#1c3829]/10 text-[#1c3829]">
                       <Icon className="w-6 h-6" />
                     </div>
                     {card.badge && (
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#ca9e48] text-[#1b3829] uppercase tracking-wider">
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#ca9e48] text-[#1c3829] uppercase tracking-wider">
                         {card.badge}
                       </span>
                     )}

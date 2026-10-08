@@ -12,8 +12,8 @@ export const LocalFootprint: React.FC = () => {
             <div className="lg:col-span-7 space-y-6 flex flex-col justify-between">
               <div className="space-y-4">
                 {/* Subheader Badge */}
-                <div className="text-xs font-bold uppercase tracking-widest text-[#58448c] flex items-center gap-2">
-                  <Compass className="w-4 h-4 text-[#58448c]" />
+                <div className="text-xs font-bold uppercase tracking-widest text-[#1c3829] flex items-center gap-2">
+                  <Compass className="w-4 h-4 text-[#ca9e48]" />
                   <span>Local Footprint</span>
                 </div>
 

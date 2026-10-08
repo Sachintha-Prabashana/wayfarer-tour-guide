@@ -50,7 +50,7 @@ export const TestimonialsSection: React.FC = () => {
         {/* Header Section */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-2">
-            <div className="text-xs font-bold uppercase tracking-widest text-[#58448c]">
+            <div className="text-xs font-bold uppercase tracking-widest text-[#1c3829]">
               Unfiltered Impressions
             </div>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#17151e] tracking-tight">
@@ -74,7 +74,7 @@ export const TestimonialsSection: React.FC = () => {
           {reviews.map((rev) => (
             <div
               key={rev.id}
-              className="bg-white rounded-2xl p-7 sm:p-8 flex flex-col justify-between space-y-6 shadow-sm hover:shadow-md transition-shadow border border-purple-50/50"
+              className="bg-white rounded-2xl p-7 sm:p-8 flex flex-col justify-between space-y-6 shadow-sm hover:shadow-md transition-shadow border border-[#ede7f6]"
             >
               <div className="space-y-5">
                 {/* 5 Star Rating */}

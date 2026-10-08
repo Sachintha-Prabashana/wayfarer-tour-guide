@@ -12,6 +12,7 @@ import { TourDetailsPage } from '@/pages/public/TourDetailsPage';
 import { QuoteRequestPage } from '@/pages/public/QuoteRequestPage';
 import { VehicleDetailsPage } from '@/pages/public/VehicleDetailsPage';
 import { ContactPage } from '@/pages/public/ContactPage';
+import { ReviewSubmissionPage } from '@/pages/public/ReviewSubmissionPage';
 
 // Admin Page Components
 import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage';
@@ -32,7 +33,7 @@ const NotFoundPage: React.FC = () => (
     </p>
     <Link
       to={PUBLIC_ROUTES.HOME}
-      className="px-4 py-2 bg-[#8069BF] text-white rounded-lg hover:bg-[#6752A5] transition text-sm font-semibold"
+      className="px-4 py-2 bg-[#ca9e48] hover:bg-[#b88f3a] text-[#1c1924] rounded-xl transition text-sm font-bold shadow-md"
     >
       Return Home
     </Link>
@@ -54,7 +55,8 @@ export const AppRouter: React.FC = () => {
           <Route path={PUBLIC_ROUTES.CUSTOM_TOUR} element={<QuoteRequestPage />} />
           <Route path={PUBLIC_ROUTES.BOOKING} element={<QuoteRequestPage />} />
           <Route path={PUBLIC_ROUTES.QUOTE_REQUEST} element={<QuoteRequestPage />} />
-          <Route path={PUBLIC_ROUTES.REVIEWS} element={<HomePage />} />
+          <Route path={PUBLIC_ROUTES.REVIEWS} element={<ReviewSubmissionPage />} />
+          <Route path="/review" element={<ReviewSubmissionPage />} />
           <Route path={PUBLIC_ROUTES.ABOUT} element={<HomePage />} />
           <Route path={PUBLIC_ROUTES.CONTACT} element={<ContactPage />} />
           <Route path={PUBLIC_ROUTES.LOGIN} element={<QuoteRequestPage />} />

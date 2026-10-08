@@ -7,8 +7,8 @@ interface TourEmptyStateProps {
 
 export const TourEmptyState: React.FC<TourEmptyStateProps> = ({ onResetFilters }) => {
   return (
-    <div className="py-20 text-center space-y-5 rounded-3xl bg-white border border-[#e5dfeb] p-8 max-w-2xl mx-auto shadow-xs">
-      <div className="w-16 h-16 rounded-full bg-[#f4eff6] text-[#8069bf] flex items-center justify-center mx-auto text-2xl shadow-inner">
+    <div className="py-20 text-center space-y-5 rounded-3xl bg-white border border-[#e8e2d5] p-8 max-w-2xl mx-auto shadow-xs">
+      <div className="w-16 h-16 rounded-full bg-[#faf6eb] text-[#7a591e] flex items-center justify-center mx-auto text-2xl shadow-inner">
         <Compass className="w-8 h-8 text-[#ca9e48] animate-pulse" />
       </div>
 
@@ -24,9 +24,9 @@ export const TourEmptyState: React.FC<TourEmptyStateProps> = ({ onResetFilters }
         <button
           type="button"
           onClick={onResetFilters}
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#ca9e48] hover:bg-[#b88f3a] text-[#1b3829] font-bold text-xs shadow-md transition cursor-pointer"
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#1c3829] hover:bg-[#14291e] text-white font-bold text-xs shadow-md transition cursor-pointer"
         >
-          <RotateCcw className="w-4 h-4" />
+          <RotateCcw className="w-4 h-4 text-[#ca9e48]" />
           <span>Reset All Filters</span>
         </button>
       </div>

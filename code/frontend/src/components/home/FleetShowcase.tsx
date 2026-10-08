@@ -17,7 +17,7 @@ export const FleetShowcase: React.FC = () => {
       <div className="max-w-7xl mx-auto space-y-12">
         {/* Header Section */}
         <div className="text-center space-y-4 max-w-3xl mx-auto">
-          <div className="text-xs font-bold uppercase tracking-widest text-[#58448c]">
+          <div className="text-xs font-bold uppercase tracking-widest text-[#1c3829]">
             Chauffeured Fleet
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#17151e] tracking-tight leading-tight">
@@ -35,7 +35,7 @@ export const FleetShowcase: React.FC = () => {
             {[1, 2, 3].map((idx) => (
               <div
                 key={idx}
-                className="rounded-2xl bg-white/60 border border-[#ede7f6] p-6 space-y-5 animate-pulse"
+                className="rounded-2xl bg-white border border-[#ede7f6] p-6 space-y-5 animate-pulse"
               >
                 <div className="h-52 sm:h-56 rounded-xl bg-slate-200/80" />
                 <div className="space-y-3">
@@ -62,18 +62,20 @@ export const FleetShowcase: React.FC = () => {
             <AlertCircle className="w-8 h-8 text-rose-500 mx-auto" />
             <h3 className="text-base font-bold text-slate-900">Fleet Availability Unavailable</h3>
             <p className="text-xs text-slate-500">
-              Unable to load fleet vehicle tiers at the moment. Please try again or contact our travel desk directly.
+              Unable to load fleet vehicle tiers at the moment. Please try again or contact our
+              travel desk directly.
             </p>
           </div>
         )}
 
         {/* Empty State */}
         {!isLoading && !isError && presentations.length === 0 && (
-          <div className="text-center py-12 bg-white/60 border border-[#ede7f6] rounded-3xl p-8 max-w-lg mx-auto space-y-3">
-            <Car className="w-8 h-8 text-[#8069BF] mx-auto" />
+          <div className="text-center py-12 bg-white border border-[#ede7f6] rounded-3xl p-8 max-w-lg mx-auto space-y-3 shadow-sm">
+            <Car className="w-8 h-8 text-[#1c3829] mx-auto" />
             <h3 className="text-base font-bold text-slate-900">Fleet Tiers Updating</h3>
             <p className="text-xs text-slate-500">
-              Our vehicle tiers and charter options are currently being updated. Please contact support for instant custom quotes.
+              Our vehicle tiers and charter options are currently being updated. Please contact
+              support for instant custom quotes.
             </p>
           </div>
         )}
@@ -85,7 +87,7 @@ export const FleetShowcase: React.FC = () => {
               <Link
                 key={vehicle.id}
                 to={buildFleetDetailPath(vehicle.id)}
-                className="group relative rounded-2xl bg-[#f5f0fa] border border-[#ede7f6] p-6 flex flex-col justify-between space-y-5 transition-all duration-300 hover:shadow-xl hover:shadow-purple-900/10 hover:-translate-y-1.5 cursor-pointer block"
+                className="group relative rounded-2xl bg-white border border-[#ede7f6] p-6 flex flex-col justify-between space-y-5 transition-all duration-300 hover:shadow-xl hover:shadow-slate-900/8 hover:-translate-y-1.5 cursor-pointer block"
               >
                 <div className="space-y-4">
                   {/* Image Container with Floating Pax Badge */}
@@ -119,7 +121,7 @@ export const FleetShowcase: React.FC = () => {
 
                   {/* Title & Description */}
                   <div className="space-y-2">
-                    <h3 className="text-xl font-extrabold text-[#1c1924] group-hover:text-[#58448c] transition-colors flex items-center justify-between">
+                    <h3 className="text-xl font-extrabold text-[#1c1924] group-hover:text-[#1c3829] transition-colors flex items-center justify-between">
                       <span>{vehicle.name}</span>
                       <ArrowRight className="w-4 h-4 text-[#ca9e48] opacity-0 group-hover:opacity-100 transition-opacity" />
                     </h3>
@@ -133,7 +135,7 @@ export const FleetShowcase: React.FC = () => {
                     {vehicle.pills.map((pill, idx) => (
                       <span
                         key={idx}
-                        className="inline-flex items-center px-3 py-1 rounded-md text-[11px] font-medium bg-[#eae3f3] text-[#4a4556]"
+                        className="inline-flex items-center px-3 py-1 rounded-md text-[11px] font-semibold bg-[#faf6eb] text-[#7a591e] border border-[#f0e6cf]"
                       >
                         {pill}
                       </span>
@@ -142,10 +144,11 @@ export const FleetShowcase: React.FC = () => {
                 </div>
 
                 {/* Bottom Meta Information Bar */}
-                <div className="pt-4 border-t border-[#eae3f3] flex items-center justify-between text-xs text-[#746e82] font-medium">
-                  <span className="italic">{vehicle.model}</span>
-                  <span className="text-[11px] text-[#1b3829] font-semibold flex items-center gap-1">
-                    <Luggage className="w-3.5 h-3.5 text-[#ca9e48]" /> {vehicle.luggageCount} bags max
+                <div className="pt-4 border-t border-[#ede7f6] flex items-center justify-between text-xs text-[#746e82] font-medium">
+                  <span className="italic text-slate-600">{vehicle.model}</span>
+                  <span className="text-[11px] text-[#1c3829] font-semibold flex items-center gap-1">
+                    <Luggage className="w-3.5 h-3.5 text-[#ca9e48]" /> {vehicle.luggageCount} bags
+                    max
                   </span>
                 </div>
               </Link>

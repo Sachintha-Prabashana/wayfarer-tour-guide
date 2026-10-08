@@ -4,10 +4,10 @@ import vanImg from '@/assets/images/van.jpg';
 
 export const TourVehicleGuideInfo: React.FC = () => {
   return (
-    <div className="space-y-6 p-6 sm:p-8 rounded-3xl bg-white border border-[#ece6d9] shadow-xs">
+    <div className="space-y-6 p-6 sm:p-8 rounded-3xl bg-white border border-[#ede7f6] shadow-xs">
       <div className="space-y-1">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#1b3829]">
-          <Car className="w-4 h-4 text-[#1b3829]" />
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#7a591e]">
+          <Car className="w-4 h-4 text-[#ca9e48]" />
           <span>CHAUFFEURED PRIVATE FLEET & GUIDE</span>
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-[#1F1B26]">
@@ -17,7 +17,7 @@ export const TourVehicleGuideInfo: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
         {/* Image */}
-        <div className="relative h-56 rounded-2xl overflow-hidden border border-slate-200">
+        <div className="relative h-56 rounded-2xl overflow-hidden border border-[#ede7f6]">
           <img
             src={vanImg}
             alt="Private Chauffeured Luxury KDH Van"
@@ -25,7 +25,7 @@ export const TourVehicleGuideInfo: React.FC = () => {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent" />
           <div className="absolute bottom-3 left-3 right-3 text-white">
-            <span className="text-xs font-bold bg-[#1b3829] px-2.5 py-1 rounded-md">
+            <span className="text-xs font-bold bg-slate-900/90 text-[#e0bd58] px-2.5 py-1 rounded-md border border-slate-700/80">
               Toyota KDH Executive / Prado SUV
             </span>
           </div>
@@ -40,8 +40,8 @@ export const TourVehicleGuideInfo: React.FC = () => {
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-            <div className="flex items-start gap-3 p-3 rounded-xl bg-[#faf8f5] border border-slate-200/60">
-              <UserCheck className="w-5 h-5 text-[#8069bf] shrink-0 mt-0.5" />
+            <div className="flex items-start gap-3 p-3 rounded-xl bg-[#faf7fc] border border-[#ede7f6]">
+              <UserCheck className="w-5 h-5 text-[#ca9e48] shrink-0 mt-0.5" />
               <div>
                 <h4 className="text-xs font-bold text-[#1F1B26]">Licensed Tourist Guide</h4>
                 <p className="text-[11px] text-slate-500">
@@ -50,8 +50,8 @@ export const TourVehicleGuideInfo: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-start gap-3 p-3 rounded-xl bg-[#faf8f5] border border-slate-200/60">
-              <Wifi className="w-5 h-5 text-[#8069bf] shrink-0 mt-0.5" />
+            <div className="flex items-start gap-3 p-3 rounded-xl bg-[#faf7fc] border border-[#ede7f6]">
+              <Wifi className="w-5 h-5 text-[#ca9e48] shrink-0 mt-0.5" />
               <div>
                 <h4 className="text-xs font-bold text-[#1F1B26]">Onboard Wi-Fi & Cool Drinks</h4>
                 <p className="text-[11px] text-slate-500">
@@ -60,8 +60,8 @@ export const TourVehicleGuideInfo: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-start gap-3 p-3 rounded-xl bg-[#faf8f5] border border-slate-200/60">
-              <ShieldCheck className="w-5 h-5 text-[#1b3829] shrink-0 mt-0.5" />
+            <div className="flex items-start gap-3 p-3 rounded-xl bg-[#faf7fc] border border-[#ede7f6]">
+              <ShieldCheck className="w-5 h-5 text-[#ca9e48] shrink-0 mt-0.5" />
               <div>
                 <h4 className="text-xs font-bold text-[#1F1B26]">Full Passenger Insurance</h4>
                 <p className="text-[11px] text-slate-500">
@@ -70,8 +70,8 @@ export const TourVehicleGuideInfo: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-start gap-3 p-3 rounded-xl bg-[#faf8f5] border border-slate-200/60">
-              <Award className="w-5 h-5 text-[#C9A74D] shrink-0 mt-0.5" />
+            <div className="flex items-start gap-3 p-3 rounded-xl bg-[#faf7fc] border border-[#ede7f6]">
+              <Award className="w-5 h-5 text-[#ca9e48] shrink-0 mt-0.5" />
               <div>
                 <h4 className="text-xs font-bold text-[#1F1B26]">Expressway & Fuel Included</h4>
                 <p className="text-[11px] text-slate-500">

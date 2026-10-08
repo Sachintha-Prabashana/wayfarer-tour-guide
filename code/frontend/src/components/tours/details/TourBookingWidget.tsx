@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
   Calendar,
   Users,
@@ -13,18 +12,18 @@ import {
 } from 'lucide-react';
 import type { TourPackage } from '@/types/tour';
 import { useCurrency } from '@/hooks/useCurrency';
-import { PUBLIC_ROUTES } from '@/routes/routePaths';
 import { InquiryModal } from '@/components/inquiry/InquiryModal';
+import { TourDirectBookingDrawer } from './TourDirectBookingDrawer';
 
 interface TourBookingWidgetProps {
   tour: TourPackage;
 }
 
 export const TourBookingWidget: React.FC<TourBookingWidgetProps> = ({ tour }) => {
-  const navigate = useNavigate();
   const { formatPrice } = useCurrency();
 
   const [isInquiryModalOpen, setIsInquiryModalOpen] = useState(false);
+  const [isDirectBookingModalOpen, setIsDirectBookingModalOpen] = useState(false);
 
   // Dynamic booking state
   const [startDate, setStartDate] = useState<string>('2026-10-15');
@@ -55,19 +54,7 @@ export const TourBookingWidget: React.FC<TourBookingWidgetProps> = ({ tour }) =>
     (childrenCount > 0 ? Math.round(totalPricePerPersonUSD * 0.6) * childrenCount : 0);
 
   const handleBookNow = () => {
-    navigate(PUBLIC_ROUTES.QUOTE_REQUEST, {
-      state: {
-        selectedTourId: tour.id,
-        tourTitle: tour.title,
-        startDate,
-        endDate,
-        adultsCount,
-        childrenCount,
-        hotelTier,
-        vehicleChoice,
-        estimatedTotalUSD: grandTotalUSD,
-      },
-    });
+    setIsDirectBookingModalOpen(true);
   };
 
   return (
@@ -96,7 +83,7 @@ export const TourBookingWidget: React.FC<TourBookingWidgetProps> = ({ tour }) =>
           {/* Date Picker Section */}
           <div className="space-y-3">
             <label className="text-xs font-bold text-[#1F1B26] uppercase tracking-wider flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-[#8069bf]" />
+              <Calendar className="w-3.5 h-3.5 text-[#ca9e48]" />
               <span>Select Departure Date</span>
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -106,7 +93,7 @@ export const TourBookingWidget: React.FC<TourBookingWidgetProps> = ({ tour }) =>
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-[#1F1B26] bg-[#faf8f5] focus:outline-none focus:border-[#8069bf]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#e8e2d5] text-xs font-semibold text-[#1F1B26] bg-[#faf8f5] focus:outline-none focus:border-[#1c3829]"
                 />
               </div>
               <div>
@@ -126,7 +113,7 @@ export const TourBookingWidget: React.FC<TourBookingWidgetProps> = ({ tour }) =>
           {/* Party Counter */}
           <div className="space-y-3">
             <label className="text-xs font-bold text-[#1F1B26] uppercase tracking-wider flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5 text-[#8069bf]" />
+              <Users className="w-3.5 h-3.5 text-[#ca9e48]" />
               <span>Travel Party</span>
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -135,7 +122,7 @@ export const TourBookingWidget: React.FC<TourBookingWidgetProps> = ({ tour }) =>
                 <select
                   value={adultsCount}
                   onChange={(e) => setAdultsCount(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-[#1F1B26] bg-[#faf8f5] focus:outline-none focus:border-[#8069bf]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#e8e2d5] text-xs font-semibold text-[#1F1B26] bg-[#faf8f5] focus:outline-none focus:border-[#1c3829]"
                 >
                   {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
                     <option key={num} value={num}>
@@ -149,7 +136,7 @@ export const TourBookingWidget: React.FC<TourBookingWidgetProps> = ({ tour }) =>
                 <select
                   value={childrenCount}
                   onChange={(e) => setChildrenCount(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-[#1F1B26] bg-[#faf8f5] focus:outline-none focus:border-[#8069bf]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#e8e2d5] text-xs font-semibold text-[#1F1B26] bg-[#faf8f5] focus:outline-none focus:border-[#1c3829]"
                 >
                   {[0, 1, 2, 3, 4, 5].map((num) => (
                     <option key={num} value={num}>
@@ -164,7 +151,7 @@ export const TourBookingWidget: React.FC<TourBookingWidgetProps> = ({ tour }) =>
           {/* Hotel Accommodation Tier */}
           <div className="space-y-2">
             <label className="text-xs font-bold text-[#1F1B26] uppercase tracking-wider flex items-center gap-1.5">
-              <Hotel className="w-3.5 h-3.5 text-[#8069bf]" />
+              <Hotel className="w-3.5 h-3.5 text-[#ca9e48]" />
               <span>Accommodation Standard</span>
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -173,8 +160,8 @@ export const TourBookingWidget: React.FC<TourBookingWidgetProps> = ({ tour }) =>
                 onClick={() => setHotelTier('luxury-5star')}
                 className={`p-2.5 rounded-xl border text-xs font-bold text-left transition cursor-pointer ${
                   hotelTier === 'luxury-5star'
-                    ? 'border-[#8069bf] bg-[#8069bf]/10 text-[#6752A5]'
-                    : 'border-slate-200 text-slate-600 hover:border-slate-300'
+                    ? 'border-[#1c1924] bg-[#faf6eb] text-[#7a591e]'
+                    : 'border-[#ede7f6] text-[#5d586c] hover:border-[#ca9e48]'
                 }`}
               >
                 <div>5★ Luxury Boutique</div>
@@ -186,8 +173,8 @@ export const TourBookingWidget: React.FC<TourBookingWidgetProps> = ({ tour }) =>
                 onClick={() => setHotelTier('premium-4star')}
                 className={`p-2.5 rounded-xl border text-xs font-bold text-left transition cursor-pointer ${
                   hotelTier === 'premium-4star'
-                    ? 'border-[#8069bf] bg-[#8069bf]/10 text-[#6752A5]'
-                    : 'border-slate-200 text-slate-600 hover:border-slate-300'
+                    ? 'border-[#1c1924] bg-[#faf6eb] text-[#7a591e]'
+                    : 'border-[#ede7f6] text-[#5d586c] hover:border-[#ca9e48]'
                 }`}
               >
                 <div>4★ Premium Comfort</div>
@@ -199,7 +186,7 @@ export const TourBookingWidget: React.FC<TourBookingWidgetProps> = ({ tour }) =>
           {/* Vehicle Selection */}
           <div className="space-y-2">
             <label className="text-xs font-bold text-[#1F1B26] uppercase tracking-wider flex items-center gap-1.5">
-              <Car className="w-3.5 h-3.5 text-[#8069bf]" />
+              <Car className="w-3.5 h-3.5 text-[#ca9e48]" />
               <span>Private Chauffeured Fleet</span>
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -208,8 +195,8 @@ export const TourBookingWidget: React.FC<TourBookingWidgetProps> = ({ tour }) =>
                 onClick={() => setVehicleChoice('kdh-van')}
                 className={`p-2 rounded-xl border text-xs font-bold text-left transition cursor-pointer ${
                   vehicleChoice === 'kdh-van'
-                    ? 'border-[#1b3829] bg-[#1b3829]/10 text-[#1b3829]'
-                    : 'border-slate-200 text-slate-600 hover:border-slate-300'
+                    ? 'border-[#1c1924] bg-[#faf6eb] text-[#7a591e]'
+                    : 'border-[#ede7f6] text-[#5d586c] hover:border-[#ca9e48]'
                 }`}
               >
                 <div>Toyota KDH Van</div>
@@ -221,8 +208,8 @@ export const TourBookingWidget: React.FC<TourBookingWidgetProps> = ({ tour }) =>
                 onClick={() => setVehicleChoice('prado-suv')}
                 className={`p-2 rounded-xl border text-xs font-bold text-left transition cursor-pointer ${
                   vehicleChoice === 'prado-suv'
-                    ? 'border-[#1b3829] bg-[#1b3829]/10 text-[#1b3829]'
-                    : 'border-slate-200 text-slate-600 hover:border-slate-300'
+                    ? 'border-[#1c1924] bg-[#faf6eb] text-[#7a591e]'
+                    : 'border-[#ede7f6] text-[#5d586c] hover:border-[#ca9e48]'
                 }`}
               >
                 <div>Prado 4x4 SUV</div>
@@ -232,7 +219,7 @@ export const TourBookingWidget: React.FC<TourBookingWidgetProps> = ({ tour }) =>
           </div>
 
           {/* Dynamic Estimated Total Summary */}
-          <div className="pt-4 border-t border-slate-100 space-y-2 bg-[#faf8f5] p-4 rounded-2xl border border-slate-200/80">
+          <div className="pt-4 border-t border-[#ede7f6] space-y-2 bg-[#faf7fc] p-4 rounded-2xl border">
             <div className="flex justify-between text-xs text-slate-600">
               <span>
                 Estimated Package Total ({totalTravelers} guest{totalTravelers > 1 ? 's' : ''}):
@@ -251,18 +238,18 @@ export const TourBookingWidget: React.FC<TourBookingWidgetProps> = ({ tour }) =>
             <button
               type="button"
               onClick={handleBookNow}
-              className="w-full py-4 px-6 rounded-2xl bg-[#C9A74D] hover:bg-[#b88f3a] text-[#1b3829] font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition-all cursor-pointer hover:scale-[1.01]"
+              className="w-full py-3 px-5 rounded-xl bg-[#ca9e48] hover:bg-[#b88f3a] text-[#1c1924] font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all cursor-pointer"
             >
-              <span>Reserve & Request Quote</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>Reserve & Book Tour</span>
+              <ArrowRight className="w-4 h-4 text-[#1c1924]" />
             </button>
 
             <button
               type="button"
               onClick={() => setIsInquiryModalOpen(true)}
-              className="w-full py-3 px-4 rounded-2xl bg-[#8069bf] hover:bg-[#6b46c1] text-white text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer shadow-xs"
+              className="w-full py-2.5 px-4 rounded-xl bg-[#1c1924] hover:bg-black text-white text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer shadow-xs"
             >
-              <MessageCircleQuestion className="w-4 h-4" />
+              <MessageCircleQuestion className="w-3.5 h-3.5 text-[#ca9e48]" />
               <span>Ask a Specialist / Send Inquiry</span>
             </button>
 
@@ -270,26 +257,42 @@ export const TourBookingWidget: React.FC<TourBookingWidgetProps> = ({ tour }) =>
               href="https://wa.me/?text=Hi%20Wayfarer!%20I%20am%20interested%20in%20booking%20this%20curated%20tour."
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-2.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-xl bg-[#faf7fc] hover:bg-white text-[#1c1924] border border-[#ede7f6] text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer"
             >
-              <PhoneCall className="w-3.5 h-3.5 text-[#C9A74D]" />
+              <PhoneCall className="w-3.5 h-3.5 text-[#ca9e48]" />
               <span>Chat with Chauffeur Concierge</span>
             </a>
           </div>
 
           {/* Trust Badges */}
-          <div className="pt-2 border-t border-slate-100 space-y-2 text-xs text-slate-500">
+          <div className="pt-2 border-t border-[#ede7f6] space-y-2 text-xs text-slate-500">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#1b3829] shrink-0" />
+              <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>Free cancellation up to 14 days before departure</span>
             </div>
             <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#8069bf] shrink-0" />
+              <Sparkles className="w-4 h-4 text-[#ca9e48] shrink-0" />
               <span>100% Tailorable to your dates & preferences</span>
             </div>
           </div>
         </div>
       </div>
+
+      {/* Direct Tour Booking Slide-over Drawer */}
+      <TourDirectBookingDrawer
+        isOpen={isDirectBookingModalOpen}
+        onClose={() => setIsDirectBookingModalOpen(false)}
+        tour={tour}
+        bookingConfig={{
+          startDate,
+          endDate,
+          adultsCount,
+          childrenCount,
+          hotelTier,
+          vehicleChoice,
+          estimatedTotalUSD: grandTotalUSD,
+        }}
+      />
 
       {/* Inquiry Modal */}
       <InquiryModal

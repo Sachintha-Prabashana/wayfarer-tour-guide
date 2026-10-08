@@ -32,7 +32,7 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({
 
         {/* Modal Header */}
         <div className="p-6 border-b border-slate-100 flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-purple-100 text-[#8069bf]">
+          <div className="p-2.5 rounded-xl bg-[#1c3829]/10 text-[#1c3829]">
             <MessageCircleQuestion className="w-5 h-5" />
           </div>
           <div>
