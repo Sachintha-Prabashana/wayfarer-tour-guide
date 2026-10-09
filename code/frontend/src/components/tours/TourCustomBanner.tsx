@@ -2,8 +2,12 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Sparkles, ArrowRight, SlidersHorizontal, MessageCircle } from 'lucide-react';
 import { PUBLIC_ROUTES } from '@/routes/routePaths';
+import { usePublicSettingsQuery } from '@/hooks/queries/useSettingsQuery';
+import { buildWhatsAppInquiryUrl } from '@/utils/whatsapp';
 
 export const TourCustomBanner: React.FC = () => {
+  const { data: publicSettings } = usePublicSettingsQuery();
+  const adminPhone = publicSettings?.agencyProfile?.whatsappNumber || '+94 77 123 4567';
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-14">
       <div className="relative rounded-3xl overflow-hidden shadow-2xl shadow-slate-950/15 min-h-[340px] flex items-center">
@@ -47,7 +51,10 @@ export const TourCustomBanner: React.FC = () => {
             </Link>
 
             <a
-              href="https://wa.me/94770000000?text=Hi%20Wayfarer,%20I'd%20like%20to%20speak%20with%20a%20travel%20specialist."
+              href={buildWhatsAppInquiryUrl(adminPhone, {
+                type: 'general',
+                subject: 'Custom Tour Itinerary Consultation',
+              })}
               target="_blank"
               rel="noopener noreferrer"
               className="px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs sm:text-sm backdrop-blur-md border border-white/20 transition flex items-center gap-2 cursor-pointer"

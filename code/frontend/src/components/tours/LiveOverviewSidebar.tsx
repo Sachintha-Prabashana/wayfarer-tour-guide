@@ -1,8 +1,12 @@
 import React from 'react';
 import { Car, Trash2, MessageSquare, ShieldCheck, Award, Headphones } from 'lucide-react';
 import { useItineraryStore, VEHICLE_OPTIONS } from '@/stores/itineraryStore';
+import { usePublicSettingsQuery } from '@/hooks/queries/useSettingsQuery';
+import { buildWhatsAppInquiryUrl } from '@/utils/whatsapp';
 
 export const LiveOverviewSidebar: React.FC = () => {
+  const { data: publicSettings } = usePublicSettingsQuery();
+  const adminPhone = publicSettings?.agencyProfile?.whatsappNumber || '+94 77 123 4567';
   const {
     stops,
     removeStop,
@@ -197,12 +201,17 @@ export const LiveOverviewSidebar: React.FC = () => {
           </div>
 
           <a
-            href="https://wa.me/94112345678"
+            href={buildWhatsAppInquiryUrl(adminPhone, {
+              type: 'custom_tour',
+              destinationsCount: stops.length,
+              routeSummary: stops.map((s) => s.name).join(' ➔ ') || undefined,
+              selectedVehicleTier: displayVehicleTitle,
+            })}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full py-2.5 px-3 rounded-xl bg-white border border-[#7C7296]/30 text-xs font-bold text-[#1F1B26] hover:bg-[#8069BF] hover:text-white hover:border-[#8069BF] transition flex items-center justify-center gap-2 shadow-xs cursor-pointer"
           >
-            <span>WhatsApp Concierge (+94 11 234 5678)</span>
+            <span>WhatsApp Concierge ({adminPhone})</span>
           </a>
         </div>
       </div>

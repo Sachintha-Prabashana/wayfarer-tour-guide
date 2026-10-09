@@ -27,10 +27,14 @@ import {
 } from 'lucide-react';
 
 import { useCalculateQuoteQuery } from '@/hooks/queries/usePricingQuery';
+import { usePublicSettingsQuery } from '@/hooks/queries/useSettingsQuery';
+import { buildWhatsAppInquiryUrl } from '@/utils/whatsapp';
 
 export const VehicleDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const { formatPrice } = useCurrency();
+  const { data: publicSettings } = usePublicSettingsQuery();
+  const adminPhone = publicSettings?.agencyProfile?.whatsappNumber || '+94 77 123 4567';
 
   const { data: vehicleType, isLoading, isError } = usePublicVehicleTypeByIdQuery(id);
   const { data: allTypes } = usePublicVehicleTypesQuery();
@@ -468,13 +472,18 @@ export const VehicleDetailsPage: React.FC = () => {
                 </button>
 
                 <a
-                  href="https://wa.me/94770000000?text=Hi%20Wayfarer,%20I'm%20interested%20in%20reserving%20the%20Prado%20fleet."
+                  href={buildWhatsAppInquiryUrl(adminPhone, {
+                    type: 'vehicle',
+                    vehicleId: vehicleType.id,
+                    modelName: vehicleType.name,
+                    capacity: vehicleType.capacity || 4,
+                  })}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full py-2.5 px-4 rounded-xl bg-[#faf7fc] hover:bg-white text-[#1c1924] border border-[#ede7f6] text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <MessageCircle className="w-4 h-4 text-emerald-600" />
-                  <span>Chat with Tour Concierge on WhatsApp</span>
+                  <span>Inquire on WhatsApp Concierge</span>
                 </a>
               </div>
 

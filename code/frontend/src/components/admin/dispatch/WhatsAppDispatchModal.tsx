@@ -100,14 +100,34 @@ export const WhatsAppDispatchModal: React.FC<WhatsAppDispatchModalProps> = ({
           </div>
 
           {dispatchedUrl && (
-            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-xs text-emerald-800">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span className="font-semibold">Dispatch Token Generated!</span>
+            <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span className="font-bold">Dispatch Token Generated!</span>
+                </div>
+                <AdminButton
+                  size="sm"
+                  variant="outline"
+                  onClick={handleCopyLink}
+                  icon={<Copy className="w-3 h-3" />}
+                  className="h-7 text-[10px] border-emerald-300 text-emerald-700 hover:bg-emerald-100"
+                >
+                  Copy Link
+                </AdminButton>
               </div>
-              <AdminButton size="sm" variant="outline" onClick={handleCopyLink} icon={<Copy className="w-3 h-3" />} className="h-7 text-[10px]">
-                Copy Link
-              </AdminButton>
+
+              <div className="pt-1">
+                <a
+                  href={dispatchedUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-colors"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>Open Chat in WhatsApp</span>
+                </a>
+              </div>
             </div>
           )}
         </div>
@@ -116,15 +136,17 @@ export const WhatsAppDispatchModal: React.FC<WhatsAppDispatchModalProps> = ({
           <AdminButton variant="outline" onClick={onClose} className="rounded-xl text-xs">
             Close
           </AdminButton>
-          <AdminButton
-            onClick={handleDispatch}
-            disabled={dispatchMutation.isPending}
-            isLoading={dispatchMutation.isPending}
-            icon={<ExternalLink className="w-4 h-4" />}
-            className="rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/30"
-          >
-            Send via WhatsApp
-          </AdminButton>
+          {!dispatchedUrl && (
+            <AdminButton
+              onClick={handleDispatch}
+              disabled={dispatchMutation.isPending}
+              isLoading={dispatchMutation.isPending}
+              icon={<ExternalLink className="w-4 h-4" />}
+              className="rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/30"
+            >
+              Send via WhatsApp
+            </AdminButton>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

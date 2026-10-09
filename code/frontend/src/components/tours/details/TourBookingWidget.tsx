@@ -15,6 +15,8 @@ import { useCurrency } from '@/hooks/useCurrency';
 import { useCalculateQuoteQuery } from '@/hooks/queries/usePricingQuery';
 import { InquiryModal } from '@/components/inquiry/InquiryModal';
 import { TourDirectBookingDrawer } from './TourDirectBookingDrawer';
+import { usePublicSettingsQuery } from '@/hooks/queries/useSettingsQuery';
+import { buildWhatsAppInquiryUrl } from '@/utils/whatsapp';
 
 interface TourBookingWidgetProps {
   tour: TourPackage;
@@ -22,6 +24,8 @@ interface TourBookingWidgetProps {
 
 export const TourBookingWidget: React.FC<TourBookingWidgetProps> = ({ tour }) => {
   const { formatPrice } = useCurrency();
+  const { data: publicSettings } = usePublicSettingsQuery();
+  const adminPhone = publicSettings?.agencyProfile?.whatsappNumber || '+94 77 123 4567';
 
   const [isInquiryModalOpen, setIsInquiryModalOpen] = useState(false);
   const [isDirectBookingModalOpen, setIsDirectBookingModalOpen] = useState(false);
@@ -270,13 +274,19 @@ export const TourBookingWidget: React.FC<TourBookingWidgetProps> = ({ tour }) =>
             </button>
 
             <a
-              href="https://wa.me/?text=Hi%20Wayfarer!%20I%20am%20interested%20in%20booking%20this%20curated%20tour."
+              href={buildWhatsAppInquiryUrl(adminPhone, {
+                type: 'tour',
+                tourId: tour.id,
+                tourTitle: tour.title,
+                durationDays: tour.durationDays,
+                basePrice: tour.basePrice || tour.priceUSD,
+              })}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full py-2.5 px-4 rounded-xl bg-[#faf7fc] hover:bg-white text-[#1c1924] border border-[#ede7f6] text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer"
             >
               <PhoneCall className="w-3.5 h-3.5 text-[#ca9e48]" />
-              <span>Chat with Chauffeur Concierge</span>
+              <span>Inquire via WhatsApp Concierge</span>
             </a>
           </div>
 

@@ -23,6 +23,7 @@ import {
   VehicleRequestPublicDetailResponseDto,
   VehicleRequestAdminResponseDto,
 } from './dto/response/index.js';
+import { SettingsService } from '../settings/settings.service.js';
 
 @Injectable()
 export class VehicleRequestsService {
@@ -32,6 +33,7 @@ export class VehicleRequestsService {
     private readonly vehicleRequestsRepository: VehicleRequestsRepository,
     private readonly prisma: PrismaService,
     private readonly configService: ConfigService,
+    private readonly settingsService: SettingsService,
   ) {}
 
   /**
@@ -59,7 +61,7 @@ export class VehicleRequestsService {
   }
 
   /**
-   * Generates a pre-formatted WhatsApp deep-link (`wa.me`)
+   * Generates a pre-formatted universal WhatsApp deep-link
    */
   private generateWhatsAppUrl(params: {
     partnerPhone: string;
@@ -72,28 +74,35 @@ export class VehicleRequestsService {
     adults: number;
     children: number;
     token: string;
+    adminPhone?: string;
   }): string {
     const frontendBaseUrl =
       this.configService.get<string>('app.frontendUrl') || 'http://localhost:5173';
 
-    // Strictly sanitize phone: extract pure digits only (+94 77 123 -> 9477123)
-    const cleanPhone = params.partnerPhone.replace(/\D/g, '');
+    // 1. Sanitize Operations / Concierge Phone from Dynamic Settings
+    const rawAdminPhone = params.adminPhone || '+94 77 123 4567';
+    const cleanAdminPhone = rawAdminPhone.replace(/\D/g, '');
+
+    // 2. Strictly sanitize partner phone: extract pure digits only (+94 77 123 -> 9477123)
+    const cleanPartnerPhone = params.partnerPhone.replace(/\D/g, '');
 
     const dispatchUrl = `${frontendBaseUrl}/partner/dispatch/${params.token}`;
 
     const text =
-      `Hello ${params.partnerName}, 🌿\n\n` +
-      `Greetings from Wayfarer Travels!\n` +
+      `Hello ${params.partnerName},\n\n` +
+      `Greetings from Wayfarer Travels.\n` +
       `We have a vehicle requirement for an upcoming tour:\n\n` +
-      `🚗 Vehicle: ${params.modelName} (${params.licensePlate})\n` +
-      `📅 Dates: ${params.formattedDateRange}\n` +
-      `📍 Route: ${params.routeSummary}\n` +
-      `👥 Guests: ${params.totalGuests} (${params.adults} Adults, ${params.children} Children)\n\n` +
+      `- Vehicle: ${params.modelName} (${params.licensePlate})\n` +
+      `- Dates: ${params.formattedDateRange}\n` +
+      `- Route: ${params.routeSummary}\n` +
+      `- Guests: ${params.totalGuests} (${params.adults} Adults, ${params.children} Children)\n\n` +
       `Please review the trip details and confirm your availability:\n` +
-      `🔗 ${dispatchUrl}\n\n` +
-      `Thank you!`;
+      `${dispatchUrl}\n\n` +
+      `Operations Desk: +${cleanAdminPhone}\n\n` +
+      `Thank you.`;
 
-    return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;
+    // Universal API URL that seamlessly routes to WhatsApp App on Mobile and Web/Desktop on PC
+    return `https://api.whatsapp.com/send?phone=${cleanPartnerPhone}&text=${encodeURIComponent(text)}`;
   }
 
   /**
@@ -182,7 +191,14 @@ export class VehicleRequestsService {
 
     const formattedDateRange = this.buildDateRangeString(booking.startDate, booking.endDate);
 
-    // 8. Generate WhatsApp Link
+    // 8. Fetch Admin / Concierge Phone from System Settings
+    const publicSettings = await this.settingsService.getPublicSettings();
+    const adminPhone =
+      (publicSettings.agencyProfile as any)?.whatsappNumber ||
+      (publicSettings.agencyProfile as any)?.primaryPhone ||
+      '+94 77 123 4567';
+
+    // 9. Generate WhatsApp Link
     const whatsAppUrl = this.generateWhatsAppUrl({
       partnerPhone: vehicle.partner.phone,
       partnerName: vehicle.partner.name,
@@ -194,6 +210,7 @@ export class VehicleRequestsService {
       adults: booking.adultsCount,
       children: booking.childrenCount,
       token: request.token,
+      adminPhone,
     });
 
     return new VehicleRequestAdminResponseDto({
