@@ -82,4 +82,25 @@ export const guideService = {
     const response = await api.delete<ApiResponse<{ message: string }>>(`/guides/${id}`);
     return response.data.data;
   },
+
+  /**
+   * Get public guides directory
+   */
+  async getPublicGuides(params?: {
+    search?: string;
+    language?: string;
+    specialty?: string;
+    page?: number;
+    limit?: number;
+  }): Promise<{ data: import('@/types/guide').PublicGuide[]; total: number; page: number; limit: number; totalPages: number }> {
+    const response = await api.get<ApiResponse<{
+      data: import('@/types/guide').PublicGuide[];
+      total: number;
+      page: number;
+      limit: number;
+      totalPages: number;
+    }>>('/guides/public', { params });
+    return response.data.data;
+  },
 };
+

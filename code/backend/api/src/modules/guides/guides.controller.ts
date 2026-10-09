@@ -16,13 +16,14 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import 'multer';
 import { GuidesService } from './guides.service.js';
-import { Roles } from '../../common/decorators/index.js';
+import { Roles, Public } from '../../common/decorators/index.js';
 import {
   CreateGuideDto,
   UpdateGuideDto,
   UpdateGuideStatusDto,
   GuideQueryDto,
   AvailableGuideQueryDto,
+  PublicGuideQueryDto,
 } from './dto/requests/index.js';
 import {
   GuideResponseDto,
@@ -37,7 +38,13 @@ import { MessageResponseDto } from '../users/dto/response/index.js';
 export class GuidesController {
   constructor(private readonly guidesService: GuidesService) {}
 
-  // 1. Static Routes First
+  // 1. Static & Public Routes First
+  @Public()
+  @Get('public')
+  async getPublicGuides(@Query() query: PublicGuideQueryDto) {
+    return this.guidesService.findPublic(query);
+  }
+
   @Get()
   async getAll(@Query() query: GuideQueryDto): Promise<PaginatedGuidesResponseDto> {
     return this.guidesService.findAll(query);

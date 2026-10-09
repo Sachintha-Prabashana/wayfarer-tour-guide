@@ -13,8 +13,24 @@ import { toast } from 'sonner';
 export const GUIDES_QUERY_KEYS = {
   all: ['guides'] as const,
   list: (params?: GuideQueryParams) => ['guides', 'list', params] as const,
+  public: (params?: { search?: string; language?: string; specialty?: string; page?: number; limit?: number }) =>
+    ['guides', 'public', params] as const,
   available: (params: AvailableGuideQueryParams) => ['guides', 'available', params] as const,
   detail: (id: number) => ['guides', 'detail', id] as const,
+};
+
+export const usePublicGuidesQuery = (params?: {
+  search?: string;
+  language?: string;
+  specialty?: string;
+  page?: number;
+  limit?: number;
+}) => {
+  return useQuery({
+    queryKey: GUIDES_QUERY_KEYS.public(params),
+    queryFn: () => guideService.getPublicGuides(params),
+    placeholderData: (previousData) => previousData,
+  });
 };
 
 export const useGuidesQuery = (params?: GuideQueryParams) => {

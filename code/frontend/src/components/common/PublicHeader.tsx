@@ -108,9 +108,9 @@ export const PublicHeader: React.FC = () => {
                 {/* Staff Dashboard Icon Link */}
                 {isStaff && (
                   <Link
-                    to={user.role === 'ADMIN' ? ADMIN_ROUTES.DASHBOARD : ADMIN_ROUTES.TOURS}
+                    to={user.role === 'ADMIN' ? ADMIN_ROUTES.DASHBOARD : '/guide'}
                     className="group relative flex items-center justify-center h-10 w-10 rounded-full bg-white/80 hover:bg-white border border-stone-300/80 hover:border-stone-400 text-[#1F1B26] shadow-2xs transition-all duration-300 cursor-pointer"
-                    title="Admin Dashboard"
+                    title={user.role === 'ADMIN' ? 'Admin Dashboard' : 'Guide Portal'}
                   >
                     <LayoutDashboard className="w-4 h-4 text-[#1F1B26] group-hover:scale-110 transition-transform duration-300" />
                   </Link>
@@ -219,12 +219,12 @@ export const PublicHeader: React.FC = () => {
                   </div>
                   {isStaff && (
                     <Link
-                      to={user.role === 'ADMIN' ? ADMIN_ROUTES.DASHBOARD : ADMIN_ROUTES.TOURS}
+                      to={user.role === 'ADMIN' ? ADMIN_ROUTES.DASHBOARD : '/guide'}
                       onClick={() => setMobileMenuOpen(false)}
                       className="flex items-center justify-center gap-2 py-3 rounded-xl bg-white border border-stone-300 text-[#1F1B26] text-xs font-bold shadow-xs hover:border-stone-400 transition"
                     >
                       <LayoutDashboard className="w-4 h-4 text-[#1F1B26]" />
-                      <span>Admin Dashboard</span>
+                      <span>{user.role === 'ADMIN' ? 'Admin Dashboard' : 'Guide Portal'}</span>
                     </Link>
                   )}
                 </>

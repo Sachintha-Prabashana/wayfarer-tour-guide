@@ -1,8 +1,9 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
-import { PUBLIC_ROUTES, ADMIN_ROUTES } from './routePaths';
+import { PUBLIC_ROUTES, ADMIN_ROUTES, GUIDE_ROUTES } from './routePaths';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { AdminLayout } from '@/layouts/AdminLayout';
+import { GuidePortalLayout } from '@/layouts/GuidePortalLayout';
 import { ProtectedRoute } from './ProtectedRoute';
 
 // Public Page Components
@@ -13,6 +14,14 @@ import { QuoteRequestPage } from '@/pages/public/QuoteRequestPage';
 import { VehicleDetailsPage } from '@/pages/public/VehicleDetailsPage';
 import { ContactPage } from '@/pages/public/ContactPage';
 import { ReviewSubmissionPage } from '@/pages/public/ReviewSubmissionPage';
+import { GuidesDirectoryPage } from '@/pages/public/GuidesDirectoryPage';
+
+// Guide Portal Page Components
+import { GuideDashboardPage } from '@/pages/guide/GuideDashboardPage';
+import { GuideAssignmentsPage } from '@/pages/guide/GuideAssignmentsPage';
+import { GuideTripDetailPage } from '@/pages/guide/GuideTripDetailPage';
+import { GuideCalendarPage } from '@/pages/guide/GuideCalendarPage';
+import { GuideProfilePage } from '@/pages/guide/GuideProfilePage';
 
 // Admin Page Components
 import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage';
@@ -51,6 +60,7 @@ export const AppRouter: React.FC = () => {
           <Route path={PUBLIC_ROUTES.TOUR_DETAILS} element={<TourDetailsPage />} />
           <Route path={PUBLIC_ROUTES.FLEET} element={<HomePage />} />
           <Route path={PUBLIC_ROUTES.FLEET_DETAILS} element={<VehicleDetailsPage />} />
+          <Route path={PUBLIC_ROUTES.GUIDES} element={<GuidesDirectoryPage />} />
           <Route path={PUBLIC_ROUTES.DESTINATIONS} element={<HomePage />} />
           <Route path={PUBLIC_ROUTES.DESTINATION_DETAILS} element={<HomePage />} />
           <Route path={PUBLIC_ROUTES.CUSTOM_TOUR} element={<QuoteRequestPage />} />
@@ -63,8 +73,20 @@ export const AppRouter: React.FC = () => {
           <Route path={PUBLIC_ROUTES.LOGIN} element={<QuoteRequestPage />} />
         </Route>
 
+        {/* Guide Portal Routes (Protected for GUIDE & ADMIN roles) */}
+        <Route element={<ProtectedRoute allowedRoles={['GUIDE', 'ADMIN']} />}>
+          <Route element={<GuidePortalLayout />}>
+            <Route path={GUIDE_ROUTES.ROOT} element={<GuideDashboardPage />} />
+            <Route path={GUIDE_ROUTES.DASHBOARD} element={<GuideDashboardPage />} />
+            <Route path={GUIDE_ROUTES.ASSIGNMENTS} element={<GuideAssignmentsPage />} />
+            <Route path={GUIDE_ROUTES.ASSIGNMENT_DETAIL} element={<GuideTripDetailPage />} />
+            <Route path={GUIDE_ROUTES.CALENDAR} element={<GuideCalendarPage />} />
+            <Route path={GUIDE_ROUTES.PROFILE} element={<GuideProfilePage />} />
+          </Route>
+        </Route>
+
         {/* Protected Admin Back-Office Management Routes */}
-        <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'GUIDE']} />}>
+        <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
           <Route element={<AdminLayout />}>
             <Route path={ADMIN_ROUTES.ROOT} element={<AdminDashboardPage />} />
             <Route path={ADMIN_ROUTES.DASHBOARD} element={<AdminDashboardPage />} />

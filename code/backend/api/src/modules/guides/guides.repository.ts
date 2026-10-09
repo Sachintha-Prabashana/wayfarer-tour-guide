@@ -165,8 +165,11 @@ export class GuidesRepository {
     });
   }
 
-  async findByUserId(userId: number): Promise<GuideProfile | null> {
-    return this.prisma.guideProfile.findUnique({ where: { userId } });
+  async findByUserId(userId: number): Promise<any | null> {
+    return this.prisma.guideProfile.findUnique({
+      where: { userId },
+      include: { user: true },
+    });
   }
 
   async findByPhone(phone: string): Promise<any | null> {
@@ -281,5 +284,191 @@ export class GuidesRepository {
       await tx.user.delete({ where: { id: guide.userId } });
       return guide;
     });
+  }
+
+  async findAssignedBookings(guideId: number, statusFilter?: string): Promise<any[]> {
+    const where: Prisma.BookingWhereInput = {
+      assignedGuideId: guideId,
+    };
+
+    if (statusFilter && statusFilter !== 'ALL') {
+      if (statusFilter === 'UPCOMING') {
+        where.status = { in: ['CONFIRMED', 'ASSIGNED', 'NEW'] };
+        where.startDate = { gte: new Date() };
+      } else if (statusFilter === 'ACTIVE') {
+        where.status = 'IN_PROGRESS';
+      } else if (statusFilter === 'COMPLETED') {
+        where.status = 'COMPLETED';
+      } else {
+        where.status = statusFilter;
+      }
+    }
+
+    return this.prisma.booking.findMany({
+      where,
+      orderBy: { startDate: 'desc' },
+      include: {
+        tour: {
+          select: {
+            id: true,
+            title: true,
+            slug: true,
+            durationDays: true,
+            durationNights: true,
+            imageUrl: true,
+            itinerary: true,
+          },
+        },
+        vehicleType: {
+          select: {
+            id: true,
+            name: true,
+            capacity: true,
+          },
+        },
+        assignedVehicle: {
+          select: {
+            id: true,
+            modelName: true,
+            licensePlate: true,
+            capacity: true,
+          },
+        },
+        assignedDriver: {
+          select: {
+            id: true,
+            name: true,
+            phone: true,
+            licenseNumber: true,
+          },
+        },
+      },
+    });
+  }
+
+  async findAssignedBookingDetail(guideId: number, bookingId: number): Promise<any | null> {
+    return this.prisma.booking.findFirst({
+      where: {
+        id: bookingId,
+        assignedGuideId: guideId,
+      },
+      include: {
+        tour: true,
+        vehicleType: true,
+        assignedVehicle: true,
+        assignedDriver: true,
+        review: true,
+      },
+    });
+  }
+
+  async updateTripStatusAndNotes(
+    guideId: number,
+    bookingId: number,
+    data: { status?: string; specialNotes?: string },
+  ): Promise<any | null> {
+    const booking = await this.prisma.booking.findFirst({
+      where: {
+        id: bookingId,
+        assignedGuideId: guideId,
+      },
+    });
+
+    if (!booking) return null;
+
+    const updateData: Prisma.BookingUpdateInput = {};
+    if (data.status) {
+      updateData.status = data.status;
+    }
+    if (data.specialNotes !== undefined) {
+      updateData.specialNotes = data.specialNotes;
+    }
+
+    return this.prisma.booking.update({
+      where: { id: bookingId },
+      data: updateData,
+      include: {
+        tour: true,
+        vehicleType: true,
+        assignedVehicle: true,
+        assignedDriver: true,
+      },
+    });
+  }
+
+  async getGuideTripStats(guideId: number): Promise<{ totalTrips: number; activeTrips: number; completedTrips: number }> {
+    const [totalTrips, activeTrips, completedTrips] = await Promise.all([
+      this.prisma.booking.count({ where: { assignedGuideId: guideId } }),
+      this.prisma.booking.count({
+        where: {
+          assignedGuideId: guideId,
+          status: { in: ['IN_PROGRESS', 'CONFIRMED', 'ASSIGNED'] },
+        },
+      }),
+      this.prisma.booking.count({
+        where: {
+          assignedGuideId: guideId,
+          status: 'COMPLETED',
+        },
+      }),
+    ]);
+
+    return { totalTrips, activeTrips, completedTrips };
+  }
+
+  async findPublicGuides(params: {
+    search?: string;
+    language?: string;
+    specialty?: string;
+    limit: number;
+    page: number;
+  }): Promise<{ items: any[]; total: number }> {
+    const { search, language, specialty, limit, page } = params;
+    const skip = (page - 1) * limit;
+
+    const where: Prisma.GuideProfileWhereInput = {
+      user: { isActive: true },
+    };
+
+    if (language) {
+      where.languages = { has: language };
+    }
+
+    if (specialty) {
+      where.specialties = { has: specialty };
+    }
+
+    if (search?.trim()) {
+      const term = search.trim();
+      where.OR = [
+        { user: { name: { contains: term, mode: 'insensitive' } } },
+        { sltdaLicenseNo: { contains: term, mode: 'insensitive' } },
+        { user: { bio: { contains: term, mode: 'insensitive' } } },
+      ];
+    }
+
+    const [items, total] = await Promise.all([
+      this.prisma.guideProfile.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: [{ rating: 'desc' }, { experienceYears: 'desc' }],
+        include: {
+          user: {
+            select: {
+              name: true,
+              avatar: true,
+              bio: true,
+            },
+          },
+          _count: {
+            select: { bookings: true },
+          },
+        },
+      }),
+      this.prisma.guideProfile.count({ where }),
+    ]);
+
+    return { items, total };
   }
 }

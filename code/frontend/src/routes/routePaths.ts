@@ -8,6 +8,7 @@ export const PUBLIC_ROUTES = {
   TOUR_DETAILS: '/tours/:id',
   FLEET: '/fleet',
   FLEET_DETAILS: '/fleet/:id',
+  GUIDES: '/guides',
   DESTINATIONS: '/destinations',
   DESTINATION_DETAILS: '/destinations/:id',
   CUSTOM_TOUR: '/custom-tour',
@@ -18,6 +19,18 @@ export const PUBLIC_ROUTES = {
   CONTACT: '/contact',
   LOGIN: '/login',
 } as const;
+
+export const GUIDE_ROUTES = {
+  ROOT: '/guide',
+  DASHBOARD: '/guide',
+  ASSIGNMENTS: '/guide/assignments',
+  ASSIGNMENT_DETAIL: '/guide/assignments/:bookingId',
+  CALENDAR: '/guide/calendar',
+  PROFILE: '/guide/profile',
+} as const;
+
+export const GUIDE_PORTAL_ROUTES = GUIDE_ROUTES;
+
 
 export const ADMIN_ROUTES = {
   ROOT: '/admin',
@@ -41,6 +54,7 @@ export const ADMIN_ROUTES = {
 
 export const ROUTE_PATHS = {
   public: PUBLIC_ROUTES,
+  guide: GUIDE_ROUTES,
   admin: ADMIN_ROUTES,
 } as const;
 

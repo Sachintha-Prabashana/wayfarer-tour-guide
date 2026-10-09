@@ -68,3 +68,85 @@ export interface PaginatedGuidesResponse {
   limit: number;
   totalPages: number;
 }
+
+export interface GuidePortalProfile extends Guide {
+  userId: number;
+  totalTrips: number;
+  activeTrips: number;
+  completedTrips: number;
+}
+
+export interface GuideAssignment {
+  id: number;
+  bookingReference: string;
+  bookingType: string;
+  status: string;
+  startDate: string;
+  endDate: string | null;
+  adultsCount: number;
+  childrenCount: number;
+  pickupLocation: string | null;
+  dropoffLocation: string | null;
+  destinations: string[];
+  specialNotes: string | null;
+  customerName: string;
+  customerPhone: string;
+  customerEmail: string;
+  tour?: {
+    id: number;
+    title: string;
+    slug: string;
+    durationDays: number;
+    durationNights: number;
+    imageUrl?: string | null;
+    itinerary?: Array<{
+      day: number;
+      title: string;
+      description: string;
+      activities?: string[];
+      accommodation?: string;
+    }>;
+  } | null;
+  vehicleType?: {
+    id: number;
+    name: string;
+    capacity: number;
+  } | null;
+  assignedVehicle?: {
+    id: number;
+    modelName: string;
+    licensePlate: string;
+    capacity: number;
+  } | null;
+  assignedDriver?: {
+    id: number;
+    name: string;
+    phone: string;
+    licenseNumber: string;
+  } | null;
+  createdAt: string;
+}
+
+export interface PublicGuide {
+  id: number;
+  name: string;
+  avatar: string | null;
+  bio: string | null;
+  sltdaLicenseNo: string | null;
+  guideType: string;
+  languages: string[];
+  experienceYears: number;
+  rating: number;
+  specialties: string[];
+  dailyRateUSD: number | null;
+  completedTours: number;
+}
+
+export interface PublicGuidesResponse {
+  data: PublicGuide[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
