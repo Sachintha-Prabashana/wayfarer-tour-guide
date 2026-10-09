@@ -6,7 +6,7 @@ import { ArrowRight, Eye, EyeOff, Loader2 } from 'lucide-react';
 
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/Sheet';
 import { useRegisterMutation, useLoginMutation } from '@/hooks/queries/useAuthQuery';
-import { ADMIN_ROUTES, PUBLIC_ROUTES } from '@/routes/routePaths';
+import { ADMIN_ROUTES, PUBLIC_ROUTES, GUIDE_ROUTES } from '@/routes/routePaths';
 import {
   loginSchema,
   registerUserSchema,
@@ -69,7 +69,7 @@ export const AuthDrawer: React.FC<AuthDrawerProps> = ({
       if (data.user.role === 'ADMIN') {
         navigate(ADMIN_ROUTES.DASHBOARD);
       } else if (data.user.role === 'GUIDE') {
-        navigate(ADMIN_ROUTES.TOURS);
+        navigate(GUIDE_ROUTES.DASHBOARD);
       } else {
         if (window.location.pathname === '/login') {
           navigate(PUBLIC_ROUTES.HOME);
