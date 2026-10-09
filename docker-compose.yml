@@ -1,0 +1,108 @@
+services:
+  # ─── 1. PostgreSQL Database ──────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: wayfarer_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-Sachintha@2003}
+      POSTGRES_DB: ${DB_NAME:-tour-guide}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ${DB_NAME:-tour-guide}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    networks:
+      - wayfarer_network
+
+  # ─── 2. Database Migration & Seeding Service (Runs Once & Exits) ──────────────
+  db-migrate-seed:
+    build:
+      context: ./code/backend/api
+      dockerfile: Dockerfile.seed
+    container_name: wayfarer_seeder
+    restart: "no"
+    environment:
+      DATABASE_URL: postgresql://postgres:${DB_PASSWORD:-Sachintha@2003}@postgres:5432/${DB_NAME:-tour-guide}?schema=public
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-dcblrfg9m}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-871257782914546}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-aqx4DqGBtWbXY2YUdilmTrvCP6s}
+      CLOUDINARY_FOLDER: ${CLOUDINARY_FOLDER:-wayfarer}
+      INITIAL_ADMIN_EMAIL: ${INITIAL_ADMIN_EMAIL:-admin@wayfarer.com}
+      INITIAL_ADMIN_NAME: ${INITIAL_ADMIN_NAME:-Super Admin}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-Admin@123456}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - wayfarer_network
+
+  # ─── 3. Backend NestJS API ───────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./code/backend/api
+      dockerfile: Dockerfile
+    container_name: wayfarer_api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      API_PREFIX: api/v1
+      FRONTEND_URL: http://localhost:5173
+      CORS_ORIGIN: http://localhost:5173,http://localhost:80,http://127.0.0.1:5173
+      CORS_ALLOWED_HEADERS: Content-Type,Authorization,X-Request-Id,X-Device-Type,X-Requested-With,Accept,Origin,X-Client-Version,X-Api-Key
+      DATABASE_URL: postgresql://postgres:${DB_PASSWORD:-Sachintha@2003}@postgres:5432/${DB_NAME:-tour-guide}?schema=public
+      JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret-change-in-production-abc123}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev-jwt-refresh-secret-change-in-production-xyz789}
+      JWT_ACCESS_EXPIRATION: 15m
+      JWT_REFRESH_EXPIRATION: 7d
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-dcblrfg9m}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-871257782914546}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-aqx4DqGBtWbXY2YUdilmTrvCP6s}
+      CLOUDINARY_FOLDER: ${CLOUDINARY_FOLDER:-wayfarer}
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      db-migrate-seed:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:3000/api/v1/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - wayfarer_network
+
+  # ─── 4. Frontend React Client (Nginx) ─────────────────────────────────────────
+  frontend:
+    build:
+      context: ./code/frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_APP_API_BASE_URL: http://localhost:3000/api/v1
+    container_name: wayfarer_frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - wayfarer_network
+
+networks:
+  wayfarer_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
