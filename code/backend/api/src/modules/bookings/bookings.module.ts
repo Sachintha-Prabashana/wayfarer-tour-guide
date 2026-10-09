@@ -8,8 +8,10 @@ import { VehiclesModule } from '../vehicles/vehicles.module.js';
 import { DriversModule } from '../drivers/drivers.module.js';
 import { GuidesModule } from '../guides/guides.module.js';
 
+import { PricingModule } from '../pricing/pricing.module.js';
+
 @Module({
-  imports: [ToursModule, VehicleTypesModule, VehiclesModule, DriversModule, GuidesModule],
+  imports: [ToursModule, VehicleTypesModule, VehiclesModule, DriversModule, GuidesModule, PricingModule],
   controllers: [BookingsController],
   providers: [BookingsService, BookingsRepository],
   exports: [BookingsService, BookingsRepository],

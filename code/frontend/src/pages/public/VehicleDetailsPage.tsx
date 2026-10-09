@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { PUBLIC_ROUTES } from '@/routes/routePaths';
 import { useCurrency } from '@/hooks/useCurrency';
 import { SeoHead } from '@/components/common/SeoHead';
@@ -15,6 +15,7 @@ import { VehiclePortfolio } from '@/components/fleet/VehiclePortfolio';
 import { VehicleSpecCard } from '@/components/fleet/VehicleSpecCard';
 import { VehicleRouteCard } from '@/components/fleet/VehicleRouteCard';
 import { VehicleComparisonCard } from '@/components/fleet/VehicleComparisonCard';
+import { FleetDirectBookingDrawer } from '@/components/fleet/FleetDirectBookingDrawer';
 
 import {
   ArrowLeft,
@@ -25,15 +26,17 @@ import {
   AlertCircle,
 } from 'lucide-react';
 
+import { useCalculateQuoteQuery } from '@/hooks/queries/usePricingQuery';
+
 export const VehicleDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const { formatPrice } = useCurrency();
 
   const { data: vehicleType, isLoading, isError } = usePublicVehicleTypeByIdQuery(id);
   const { data: allTypes } = usePublicVehicleTypesQuery();
 
   // Booking Widget State
+  const [isBookingDrawerOpen, setIsBookingDrawerOpen] = useState<boolean>(false);
   const [charterType, setCharterType] = useState<'multi-day' | 'airport'>('multi-day');
   const [startDate, setStartDate] = useState<string>('2026-03-15');
   const [endDate, setEndDate] = useState<string>('2026-03-22');
@@ -51,6 +54,22 @@ export const VehicleDetailsPage: React.FC = () => {
   };
 
   const daysCount = calculateDays();
+
+  // Server-Authoritative Quote Query
+  const { data: serverQuote } = useCalculateQuoteQuery(
+    vehicleType
+      ? {
+          bookingType: 'VEHICLE_ONLY',
+          vehicleTypeId: vehicleType.id,
+          startDate,
+          endDate,
+          adultsCount: 2,
+          childrenCount: 0,
+          addons: childSeatAddon ? [{ code: 'CHILD_SEAT_ISOFIX', quantity: 1 }] : [],
+        }
+      : null,
+    { enabled: !!vehicleType },
+  );
 
   // Loading State
   if (isLoading) {
@@ -95,25 +114,14 @@ export const VehicleDetailsPage: React.FC = () => {
   }
 
   const vehicle = getVehicleTypePresentation(vehicleType);
-  const totalPriceUSD = vehicle.pricePerDayUSD * daysCount;
+  const totalPriceUSD = serverQuote?.breakdown?.grandTotalUSD ?? (vehicle.pricePerDayUSD * daysCount);
 
   const otherVehicles = (allTypes || [])
     .filter((vt) => String(vt.id) !== String(vehicleType.id))
     .map(getVehicleTypePresentation);
 
   const handleReserveClick = () => {
-    navigate(PUBLIC_ROUTES.QUOTE_REQUEST, {
-      state: {
-        selectedVehicleId: vehicle.id,
-        vehicleName: vehicle.name,
-        charterType,
-        startDate,
-        endDate,
-        daysCount,
-        pickupLocation,
-        estimatedTotal: totalPriceUSD,
-      },
-    });
+    setIsBookingDrawerOpen(true);
   };
 
   return (
@@ -455,7 +463,7 @@ export const VehicleDetailsPage: React.FC = () => {
                   onClick={handleReserveClick}
                   className="w-full py-3.5 px-4 rounded-xl bg-[#ca9e48] hover:bg-[#b88f3a] text-[#1c1924] text-xs sm:text-sm font-extrabold shadow-lg shadow-[#ca9e48]/20 transition flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <span>Request Custom Quote for This Vehicle</span>
+                  <span>Reserve This Vehicle with Chauffeur</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
 
@@ -524,6 +532,22 @@ export const VehicleDetailsPage: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* ─── 5. DEDICATED DIRECT FLEET BOOKING DRAWER ─────────────────────────── */}
+      <FleetDirectBookingDrawer
+        isOpen={isBookingDrawerOpen}
+        onClose={() => setIsBookingDrawerOpen(false)}
+        vehicle={vehicle}
+        bookingConfig={{
+          charterType,
+          startDate,
+          endDate,
+          daysCount,
+          pickupLocation,
+          childSeatAddon,
+          estimatedTotalUSD: totalPriceUSD,
+        }}
+      />
     </div>
   );
 };

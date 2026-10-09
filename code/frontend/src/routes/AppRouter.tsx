@@ -49,6 +49,7 @@ export const AppRouter: React.FC = () => {
           <Route path={PUBLIC_ROUTES.HOME} element={<HomePage />} />
           <Route path={PUBLIC_ROUTES.TOURS} element={<ToursPage />} />
           <Route path={PUBLIC_ROUTES.TOUR_DETAILS} element={<TourDetailsPage />} />
+          <Route path={PUBLIC_ROUTES.FLEET} element={<HomePage />} />
           <Route path={PUBLIC_ROUTES.FLEET_DETAILS} element={<VehicleDetailsPage />} />
           <Route path={PUBLIC_ROUTES.DESTINATIONS} element={<HomePage />} />
           <Route path={PUBLIC_ROUTES.DESTINATION_DETAILS} element={<HomePage />} />

@@ -271,7 +271,7 @@ export const TourDirectBookingDrawer: React.FC<TourDirectBookingDrawerProps> = (
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
                       placeholder="e.g. John Smith"
-                      className="w-full px-3 py-2 rounded-xl border border-[#ede7f6] bg-[#faf7fc] text-xs focus:ring-2 focus:ring-[#ca9e48] outline-none"
+                      className="w-full px-3 py-2.5 rounded-xl border border-[#ede7f6] bg-white text-xs font-semibold text-[#1c1924] placeholder:text-slate-400 focus:ring-2 focus:ring-[#ca9e48] outline-none"
                     />
                   </div>
 
@@ -285,7 +285,7 @@ export const TourDirectBookingDrawer: React.FC<TourDirectBookingDrawerProps> = (
                       value={customerEmail}
                       onChange={(e) => setCustomerEmail(e.target.value)}
                       placeholder="john.smith@example.com"
-                      className="w-full px-3 py-2 rounded-xl border border-[#ede7f6] bg-[#faf7fc] text-xs focus:ring-2 focus:ring-[#ca9e48] outline-none"
+                      className="w-full px-3 py-2.5 rounded-xl border border-[#ede7f6] bg-white text-xs font-semibold text-[#1c1924] placeholder:text-slate-400 focus:ring-2 focus:ring-[#ca9e48] outline-none"
                     />
                   </div>
                 </div>
@@ -301,7 +301,7 @@ export const TourDirectBookingDrawer: React.FC<TourDirectBookingDrawerProps> = (
                       value={customerPhone}
                       onChange={(e) => setCustomerPhone(e.target.value)}
                       placeholder="+44 7123 456789"
-                      className="w-full px-3 py-2 rounded-xl border border-[#ede7f6] bg-[#faf7fc] text-xs focus:ring-2 focus:ring-[#ca9e48] outline-none"
+                      className="w-full px-3 py-2.5 rounded-xl border border-[#ede7f6] bg-white text-xs font-semibold text-[#1c1924] placeholder:text-slate-400 focus:ring-2 focus:ring-[#ca9e48] outline-none"
                     />
                   </div>
 
@@ -314,7 +314,7 @@ export const TourDirectBookingDrawer: React.FC<TourDirectBookingDrawerProps> = (
                       value={customerCountry}
                       onChange={(e) => setCustomerCountry(e.target.value)}
                       placeholder="e.g. United Kingdom"
-                      className="w-full px-3 py-2 rounded-xl border border-[#ede7f6] bg-[#faf7fc] text-xs focus:ring-2 focus:ring-[#ca9e48] outline-none"
+                      className="w-full px-3 py-2.5 rounded-xl border border-[#ede7f6] bg-white text-xs font-semibold text-[#1c1924] placeholder:text-slate-400 focus:ring-2 focus:ring-[#ca9e48] outline-none"
                     />
                   </div>
                 </div>
@@ -335,7 +335,7 @@ export const TourDirectBookingDrawer: React.FC<TourDirectBookingDrawerProps> = (
                     value={pickupLocation}
                     onChange={(e) => setPickupLocation(e.target.value)}
                     placeholder="e.g. BIA Colombo Airport Flight UL504 or Hotel in Colombo"
-                    className="w-full px-3 py-2 rounded-xl border border-[#ede7f6] bg-[#faf7fc] text-xs focus:ring-2 focus:ring-[#ca9e48] outline-none"
+                    className="w-full px-3 py-2.5 rounded-xl border border-[#ede7f6] bg-white text-xs font-semibold text-[#1c1924] placeholder:text-slate-400 focus:ring-2 focus:ring-[#ca9e48] outline-none"
                   />
                 </div>
 
@@ -348,7 +348,7 @@ export const TourDirectBookingDrawer: React.FC<TourDirectBookingDrawerProps> = (
                     value={specialNotes}
                     onChange={(e) => setSpecialNotes(e.target.value)}
                     placeholder="Child seats, vegetarian/halal meals, anniversary requests, etc."
-                    className="w-full px-3 py-2 rounded-xl border border-[#ede7f6] bg-[#faf7fc] text-xs focus:ring-2 focus:ring-[#ca9e48] outline-none resize-none"
+                    className="w-full px-3 py-2.5 rounded-xl border border-[#ede7f6] bg-white text-xs font-medium text-[#1c1924] placeholder:text-slate-400 focus:ring-2 focus:ring-[#ca9e48] outline-none resize-none"
                   />
                 </div>
               </div>

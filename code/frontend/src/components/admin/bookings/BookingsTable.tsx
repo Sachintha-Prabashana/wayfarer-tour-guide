@@ -90,9 +90,9 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
       const matchesType =
         activeTypeTab === 'all' ||
         normType === activeTypeTab ||
-        (activeTypeTab === 'STANDARD_TOUR' && (item.type as string) === 'standard_tour') ||
-        (activeTypeTab === 'CUSTOM_TOUR' && (item.type as string) === 'custom_tour') ||
-        (activeTypeTab === 'VEHICLE_ONLY' && (item.type as string) === 'inquiry');
+        (activeTypeTab === 'STANDARD_TOUR' && (normType === 'STANDARD_TOUR' || (item.type as string) === 'standard_tour')) ||
+        (activeTypeTab === 'CUSTOM_TOUR' && (normType === 'CUSTOM_TOUR' || (item.type as string) === 'custom_tour')) ||
+        (activeTypeTab === 'VEHICLE_ONLY' && (normType === 'VEHICLE_ONLY' || (item.type as string) === 'inquiry' || normType.includes('VEHICLE')));
       const matchesStatus =
         statusFilter === 'all' || normStatus === statusFilter.toUpperCase();
       return matchesType && matchesStatus;
@@ -116,6 +116,10 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
         ),
         cell: ({ row }) => {
           const item = row.original;
+          const isVehicleOnly =
+            (item.type || '').toUpperCase() === 'VEHICLE_ONLY' ||
+            (item.type as string) === 'inquiry';
+
           return (
             <div className="space-y-1">
               <span
@@ -126,9 +130,13 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
               </span>
               <Badge
                 variant="secondary"
-                className="text-[9px] px-1.5 py-0 uppercase font-semibold text-slate-500"
+                className={`text-[9px] px-1.5 py-0 uppercase font-semibold ${
+                  isVehicleOnly
+                    ? 'bg-amber-50 text-amber-800 border-amber-200'
+                    : 'text-slate-500'
+                }`}
               >
-                {item.type.replace('_', ' ')}
+                {isVehicleOnly ? 'Fleet Charter' : item.type.replace('_', ' ')}
               </Badge>
             </div>
           );
@@ -167,17 +175,31 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
       },
       {
         accessorKey: 'tourTitle',
-        header: 'Tour / Itinerary',
+        header: 'Service / Itinerary',
         cell: ({ row }) => {
           const item = row.original;
+          const isVehicleOnly =
+            (item.type || '').toUpperCase() === 'VEHICLE_ONLY' ||
+            (item.type as string) === 'inquiry';
+
           return (
-            <div className="space-y-1 max-w-[220px]">
+            <div className="space-y-1 max-w-[240px]">
               <div
-                className="font-semibold text-xs text-[#1F1B26] line-clamp-1 hover:text-[#8069BF] cursor-pointer"
+                className="font-semibold text-xs text-[#1F1B26] line-clamp-1 hover:text-[#8069BF] cursor-pointer flex items-center gap-1.5"
                 onClick={() => onSelectBooking(item)}
-                title={item.tourTitle}
+                title={isVehicleOnly ? item.requestedVehicleType || item.tourTitle : item.tourTitle}
               >
-                {item.tourTitle}
+                {isVehicleOnly ? (
+                  <span className="inline-flex items-center gap-1 text-[#7a591e] font-bold">
+                    <Car className="w-3.5 h-3.5 text-[#ca9e48] shrink-0" />
+                    <span>{item.requestedVehicleType ? `${item.requestedVehicleType} Charter` : item.tourTitle}</span>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-[#1F1B26]">
+                    <Compass className="w-3.5 h-3.5 text-[#8069BF] shrink-0" />
+                    <span>{item.tourTitle}</span>
+                  </span>
+                )}
               </div>
               <div className="flex items-center gap-2 text-[10px] text-slate-500">
                 <span className="flex items-center gap-0.5">
@@ -187,9 +209,15 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
                 <span>•</span>
                 <span className="flex items-center gap-0.5">
                   <Users className="w-2.5 h-2.5 text-[#8069BF]" />
-                  {item.adultsCount} Ad, {item.childrenCount} Ch
+                  {item.adultsCount} Ad{item.childrenCount > 0 ? `, ${item.childrenCount} Ch` : ''}
                 </span>
               </div>
+              {isVehicleOnly && item.pickupLocation && (
+                <div className="text-[10px] text-slate-400 truncate flex items-center gap-1">
+                  <span>📍</span>
+                  <span className="truncate">{item.pickupLocation}</span>
+                </div>
+              )}
             </div>
           );
         },
@@ -205,10 +233,14 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
           return (
             <div className="space-y-1 text-[11px]">
               <div className="flex items-center gap-1.5">
-                <Car className="w-3 h-3 text-[#8069BF]" />
+                <Car className="w-3 h-3 text-[#ca9e48]" />
                 {hasVehicle ? (
-                  <span className="font-semibold text-slate-800 truncate max-w-[130px]">
+                  <span className="font-semibold text-slate-800 truncate max-w-[135px]" title={`Assigned: ${item.assignedVehicle?.name} (${item.assignedVehicle?.regNumber})`}>
                     {item.assignedVehicle?.name}
+                  </span>
+                ) : item.requestedVehicleType ? (
+                  <span className="text-amber-800 font-semibold truncate max-w-[135px] text-[10.5px]" title={`Customer Selected: ${item.requestedVehicleType}`}>
+                    Req: {item.requestedVehicleType}
                   </span>
                 ) : (
                   <span className="text-slate-400 italic">No vehicle</span>
@@ -217,7 +249,7 @@ export const BookingsTable: React.FC<BookingsTableProps> = ({
               <div className="flex items-center gap-1.5">
                 <UserCheck className="w-3 h-3 text-[#8069BF]" />
                 {hasDriver ? (
-                  <span className="font-semibold text-slate-800 truncate max-w-[130px]">
+                  <span className="font-semibold text-slate-800 truncate max-w-[135px]">
                     {item.assignedDriver?.name}
                   </span>
                 ) : (

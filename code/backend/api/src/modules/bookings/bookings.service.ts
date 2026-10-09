@@ -13,6 +13,7 @@ import { VehicleTypesService } from '../vehicle-types/vehicle-types.service.js';
 import { VehiclesService } from '../vehicles/vehicles.service.js';
 import { DriversService } from '../drivers/drivers.service.js';
 import { GuidesService } from '../guides/guides.service.js';
+import { PricingService } from '../pricing/pricing.service.js';
 import { BookingStatus, BookingType } from '../../common/enums/index.js';
 import {
   CreateBookingDto,
@@ -40,6 +41,7 @@ export class BookingsService {
     private readonly vehiclesService: VehiclesService,
     private readonly driversService: DriversService,
     private readonly guidesService: GuidesService,
+    private readonly pricingService: PricingService,
   ) {}
 
   private mapToResponseDto(item: any): BookingResponseDto {
@@ -210,7 +212,35 @@ export class BookingsService {
       );
     }
 
-    // 5. Persist Booking
+    // 5. Calculate Server-Authoritative Quote (for Standard Tours & Fleet Charters)
+    let autoQuotedAmount: number | null = null;
+    let autoQuoteNotes: string | null = null;
+    let initialStatus = BookingStatus.NEW;
+
+    try {
+      if (dto.bookingType === BookingType.STANDARD_TOUR || dto.bookingType === BookingType.VEHICLE_ONLY) {
+        const quoteResult = await this.pricingService.calculateQuote({
+          bookingType: dto.bookingType,
+          tourId: dto.tourId,
+          vehicleTypeId: dto.vehicleTypeId,
+          startDate: dto.startDate,
+          endDate: dto.endDate,
+          adultsCount: dto.adultsCount,
+          childrenCount: dto.childrenCount,
+          hotelTier: (dto as any).hotelTier,
+          vehicleChoice: (dto as any).vehicleChoice,
+          addons: (dto as any).addons,
+        });
+
+        autoQuotedAmount = quoteResult.breakdown.grandTotalUSD;
+        autoQuoteNotes = quoteResult.notesSummary;
+        initialStatus = BookingStatus.QUOTED;
+      }
+    } catch (err) {
+      this.logger.warn(`Auto-quoting failed during booking creation, falling back to NEW status: ${err}`);
+    }
+
+    // 6. Persist Booking with Authoritative Quote
     const created = await this.bookingsRepository.create({
       bookingReference: reference,
       bookingType: dto.bookingType,
@@ -228,10 +258,14 @@ export class BookingsService {
       dropoffLocation: dto.dropoffLocation,
       destinations: dto.destinations || [],
       specialNotes: dto.specialNotes,
-      status: BookingStatus.NEW,
+      quotedAmount: autoQuotedAmount,
+      quoteNotes: autoQuoteNotes,
+      status: initialStatus,
     });
 
-    this.logger.log(`Booking created: ${created.bookingReference} (${created.customerEmail})`);
+    this.logger.log(
+      `Booking created: ${created.bookingReference} (${created.customerEmail}, Quoted: $${autoQuotedAmount || 'Custom'})`,
+    );
     return this.mapToDetailResponseDto(created);
   }
 

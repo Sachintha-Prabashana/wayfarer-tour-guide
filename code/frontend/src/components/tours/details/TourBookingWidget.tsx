@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { TourPackage } from '@/types/tour';
 import { useCurrency } from '@/hooks/useCurrency';
+import { useCalculateQuoteQuery } from '@/hooks/queries/usePricingQuery';
 import { InquiryModal } from '@/components/inquiry/InquiryModal';
 import { TourDirectBookingDrawer } from './TourDirectBookingDrawer';
 
@@ -42,16 +43,31 @@ export const TourBookingWidget: React.FC<TourBookingWidgetProps> = ({ tour }) =>
 
   const endDate = calculateEndDate(startDate, tour.durationDays || 1);
 
-  // Dynamic Total Calculation
-  const rawPrice = Number(tour.basePrice ?? tour.priceUSD ?? 0);
+  // Server-Authoritative Quote Query
+  const tourNumericId = tour.id ? Number(tour.id) : 1;
+  const { data: serverQuote } = useCalculateQuoteQuery({
+    bookingType: 'STANDARD_TOUR',
+    tourId: tourNumericId,
+    vehicleTypeId: 1,
+    startDate,
+    endDate,
+    adultsCount,
+    childrenCount,
+    hotelTier,
+    vehicleChoice,
+  });
+
+  // Dynamic Calculation fallback / server value
+  const rawPrice = Number(tour.basePrice ?? tour.priceUSD ?? 700);
   const basePricePerPerson =
     hotelTier === 'luxury-5star' ? rawPrice : Math.round(rawPrice * 0.85);
   const vehicleUpgradePerPerson = vehicleChoice === 'prado-suv' ? 85 : 0;
   const totalPricePerPersonUSD = basePricePerPerson + vehicleUpgradePerPerson;
   const totalTravelers = adultsCount + childrenCount;
   const grandTotalUSD =
-    totalPricePerPersonUSD * adultsCount +
-    (childrenCount > 0 ? Math.round(totalPricePerPersonUSD * 0.6) * childrenCount : 0);
+    serverQuote?.breakdown?.grandTotalUSD ??
+    (totalPricePerPersonUSD * adultsCount +
+      (childrenCount > 0 ? Math.round(totalPricePerPersonUSD * 0.6) * childrenCount : 0));
 
   const handleBookNow = () => {
     setIsDirectBookingModalOpen(true);

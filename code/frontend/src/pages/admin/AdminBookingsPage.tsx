@@ -39,7 +39,13 @@ function mapResponseToBookingItem(b: BookingResponse): BookingItem {
     customerPhone: b.customerPhone,
     preferredContact: 'email',
     tourId: b.tourId || undefined,
-    tourTitle: b.tour?.title || (b.bookingType === 'CUSTOM_TOUR' ? 'Custom Curated Itinerary' : 'Chauffeured Transfer'),
+    tourTitle:
+      b.tour?.title ||
+      (b.bookingType === 'VEHICLE_ONLY'
+        ? `${b.vehicleType?.name || 'Private Vehicle'} Charter`
+        : b.bookingType === 'CUSTOM_TOUR'
+          ? 'Custom Curated Itinerary'
+          : 'Chauffeured Transfer'),
     startDate: new Date(b.startDate).toISOString().split('T')[0],
     endDate: b.endDate ? new Date(b.endDate).toISOString().split('T')[0] : new Date(b.startDate).toISOString().split('T')[0],
     durationDays: diffDays,

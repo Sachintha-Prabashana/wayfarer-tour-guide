@@ -58,8 +58,21 @@ export const BookingDetailsDrawer: React.FC<BookingDetailsDrawerProps> = ({
 
   if (!booking) return null;
 
+  const isVehicleOnly =
+    (booking.type || '').toUpperCase() === 'VEHICLE_ONLY' ||
+    (booking.type as string) === 'inquiry';
+
   const handleCopySummary = () => {
-    const summary = `Wayfarer Booking #${booking.referenceId}
+    const summary = isVehicleOnly
+      ? `Wayfarer Fleet Booking #${booking.referenceId}
+Customer: ${booking.customerName} (${booking.customerPhone}, ${booking.customerEmail})
+Vehicle: ${booking.requestedVehicleType || 'Chauffeured Charter'}
+Dates: ${booking.startDate} to ${booking.endDate} (${booking.durationDays} Days)
+Route: Pickup: ${booking.pickupLocation || 'CMB Airport'} → Dropoff: ${booking.dropoffLocation || 'Island'}
+Party: ${booking.adultsCount} Adults, ${booking.childrenCount} Children
+Status: ${booking.status.toUpperCase()}
+Quote: $${booking.quotedPriceUSD} USD`
+      : `Wayfarer Booking #${booking.referenceId}
 Customer: ${booking.customerName} (${booking.customerPhone}, ${booking.customerEmail})
 Tour: ${booking.tourTitle}
 Dates: ${booking.startDate} to ${booking.endDate} (${booking.durationDays} Days)
@@ -98,8 +111,15 @@ Quote: $${booking.quotedPriceUSD} USD`;
                   <span className="font-mono text-xs font-bold text-[#8069BF] bg-[#8069BF]/10 px-2.5 py-0.5 rounded-lg border border-[#8069BF]/20">
                     {booking.referenceId}
                   </span>
-                  <Badge variant="secondary" className="uppercase text-[10px]">
-                    {booking.type.replace('_', ' ')}
+                  <Badge
+                    variant="secondary"
+                    className={`uppercase text-[10px] font-bold ${
+                      isVehicleOnly
+                        ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                        : 'bg-purple-50 text-purple-800 border border-purple-200'
+                    }`}
+                  >
+                    {isVehicleOnly ? 'Fleet Charter' : booking.type.replace('_', ' ')}
                   </Badge>
                 </div>
                 <SheetTitle className="text-xl font-extrabold text-[#1F1B26]">
@@ -111,6 +131,14 @@ Quote: $${booking.quotedPriceUSD} USD`;
                     <>
                       <span>•</span>
                       <span>📍 {booking.customerCountry}</span>
+                    </>
+                  )}
+                  {isVehicleOnly && booking.requestedVehicleType && (
+                    <>
+                      <span>•</span>
+                      <span className="font-semibold text-amber-800">
+                        🚗 {booking.requestedVehicleType}
+                      </span>
                     </>
                   )}
                 </SheetDescription>
@@ -230,19 +258,37 @@ Quote: $${booking.quotedPriceUSD} USD`;
               </div>
             </div>
 
-            {/* 3. Tour & Itinerary Specification Card */}
+            {/* 3. Tour / Fleet Charter Details Card */}
             <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4">
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#1F1B26] flex items-center gap-2 border-b border-slate-100 pb-2">
-                <MapPin className="w-4 h-4 text-[#8069BF]" />
-                <span>Tour & Itinerary Details</span>
+                {isVehicleOnly ? (
+                  <>
+                    <Car className="w-4 h-4 text-[#ca9e48]" />
+                    <span>Private Chauffeur Charter Specification</span>
+                  </>
+                ) : (
+                  <>
+                    <MapPin className="w-4 h-4 text-[#8069BF]" />
+                    <span>Tour & Itinerary Details</span>
+                  </>
+                )}
               </h3>
 
               <div className="space-y-3 text-xs">
                 <div>
                   <span className="text-[10px] text-[#79767D] uppercase font-semibold block">
-                    Tour Title / Package
+                    {isVehicleOnly ? 'Selected Fleet Vehicle Category' : 'Tour Title / Package'}
                   </span>
-                  <span className="font-extrabold text-[#1F1B26] text-sm">{booking.tourTitle}</span>
+                  <span className="font-extrabold text-[#1F1B26] text-sm">
+                    {isVehicleOnly ? (
+                      <span className="text-[#7a591e] flex items-center gap-1.5">
+                        <Car className="w-4 h-4 text-[#ca9e48]" />
+                        <span>{booking.requestedVehicleType || booking.tourTitle}</span>
+                      </span>
+                    ) : (
+                      booking.tourTitle
+                    )}
+                  </span>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#FAF8F5] p-3 rounded-xl border border-slate-200/60">
@@ -274,10 +320,32 @@ Quote: $${booking.quotedPriceUSD} USD`;
                     <span className="text-[10px] text-slate-400 block font-medium">Party Size</span>
                     <span className="font-bold text-[#1F1B26] flex items-center gap-1">
                       <Users className="w-3 h-3 text-[#8069BF]" />
-                      {booking.adultsCount} Ad, {booking.childrenCount} Ch
+                      {booking.adultsCount} Ad{booking.childrenCount > 0 ? `, ${booking.childrenCount} Ch` : ''}
                     </span>
                   </div>
                 </div>
+
+                {/* Pickup & Dropoff Routing Details (Crucial for Fleet Charter) */}
+                {(booking.pickupLocation || booking.dropoffLocation) && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-amber-50/50 rounded-xl border border-amber-200/60 text-xs">
+                    <div>
+                      <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider block mb-0.5">
+                        📍 Pickup Point
+                      </span>
+                      <span className="font-semibold text-[#1F1B26] block">
+                        {booking.pickupLocation || 'Not specified'}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider block mb-0.5">
+                        🏁 Dropoff Point
+                      </span>
+                      <span className="font-semibold text-[#1F1B26] block">
+                        {booking.dropoffLocation || 'Same as pickup / Island tour'}
+                      </span>
+                    </div>
+                  </div>
+                )}
 
                 {booking.destinationsList && booking.destinationsList.length > 0 && (
                   <div>
@@ -332,7 +400,7 @@ Quote: $${booking.quotedPriceUSD} USD`;
                       </span>
                     ) : (
                       <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">
-                        Unassigned
+                        Unassigned Plate
                       </span>
                     )}
                   </div>
@@ -350,10 +418,15 @@ Quote: $${booking.quotedPriceUSD} USD`;
                       </div>
                     </div>
                   ) : (
-                    <div className="text-[11px] text-slate-500">
-                      Requested:{' '}
-                      <span className="font-semibold text-[#1F1B26]">
-                        {booking.requestedVehicleType || 'Toyota KDH VIP Van'}
+                    <div className="space-y-1">
+                      <div className="text-[11px] text-slate-500">
+                        Selected Category:{' '}
+                        <span className="font-bold text-[#7a591e] block">
+                          {booking.requestedVehicleType || 'Toyota KDH VIP Van'}
+                        </span>
+                      </div>
+                      <span className="text-[10px] text-amber-700 font-medium block">
+                        Requires vehicle dispatch assignment
                       </span>
                     </div>
                   )}
@@ -392,7 +465,9 @@ Quote: $${booking.quotedPriceUSD} USD`;
                     </div>
                   ) : (
                     <div className="text-[11px] text-slate-500">
-                      No chauffeur assigned yet. Click modify above to select a driver.
+                      {isVehicleOnly
+                        ? 'English-speaking chauffeur required. Click modify above.'
+                        : 'No chauffeur assigned yet. Click modify above.'}
                     </div>
                   )}
                 </div>
@@ -409,7 +484,7 @@ Quote: $${booking.quotedPriceUSD} USD`;
                       </span>
                     ) : (
                       <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-medium">
-                        Optional / None
+                        {isVehicleOnly ? 'Chauffeur Only' : 'Optional / None'}
                       </span>
                     )}
                   </div>
@@ -433,25 +508,21 @@ Quote: $${booking.quotedPriceUSD} USD`;
                     </div>
                   ) : (
                     <div className="text-[11px] text-slate-500">
-                      No dedicated tour guide assigned for this booking.
+                      {isVehicleOnly
+                        ? 'Standard chauffeur charter (dedicated SLTDA tour guide not requested).'
+                        : 'No dedicated tour guide assigned for this booking.'}
                     </div>
                   )}
                 </div>
               </div>
 
               {/* Logistics note */}
-              {(booking.flightNumber || booking.pickupLocation || booking.dropoffLocation) && (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-xs text-slate-600">
+              {(booking.flightNumber || booking.hotelTier) && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-xs text-slate-600">
                   {booking.flightNumber && (
                     <div className="flex items-center gap-1.5">
                       <Plane className="w-3.5 h-3.5 text-[#8069BF]" />
-                      <span className="font-semibold">{booking.flightNumber}</span>
-                    </div>
-                  )}
-                  {booking.pickupLocation && (
-                    <div className="flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-emerald-600" />
-                      <span className="truncate">Pickup: {booking.pickupLocation}</span>
+                      <span className="font-semibold">Flight: {booking.flightNumber}</span>
                     </div>
                   )}
                   {booking.hotelTier && (
@@ -473,11 +544,24 @@ Quote: $${booking.quotedPriceUSD} USD`;
                 </h3>
 
                 {booking.specialNotes && (
-                  <div className="text-xs text-slate-700 bg-amber-50/70 p-3 rounded-xl border border-amber-200/60 leading-relaxed">
+                  <div className="text-xs text-slate-700 bg-amber-50/70 p-3 rounded-xl border border-amber-200/60 leading-relaxed space-y-2">
                     <strong className="text-amber-900 block text-[11px] mb-0.5">
-                      Special Requests / Notes:
+                      Special Requests & Booking Notes:
                     </strong>
-                    {booking.specialNotes}
+                    {booking.specialNotes.includes(' | ') ? (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {booking.specialNotes.split(' | ').map((noteSegment, idx) => (
+                          <span
+                            key={idx}
+                            className="inline-block px-2.5 py-1 rounded-lg bg-white/90 border border-amber-300/70 text-slate-800 text-[11px] font-medium shadow-2xs"
+                          >
+                            {noteSegment}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p>{booking.specialNotes}</p>
+                    )}
                   </div>
                 )}
 

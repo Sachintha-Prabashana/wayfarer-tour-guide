@@ -116,6 +116,23 @@ const AssignVehicleDriverForm: React.FC<{
       </DialogHeader>
 
       <div className="space-y-6 py-2">
+        {/* Requested Vehicle Banner */}
+        {booking.requestedVehicleType && (
+          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200/80 flex items-center justify-between text-xs">
+            <div className="flex items-center gap-2">
+              <span className="text-amber-800 font-bold uppercase text-[10px] tracking-wider">
+                Customer Requested Tier:
+              </span>
+              <span className="font-extrabold text-[#7a591e]">
+                {booking.requestedVehicleType}
+              </span>
+            </div>
+            <span className="text-[10px] text-amber-700 font-medium">
+              {booking.adultsCount + (booking.childrenCount || 0)} Total Guests ({booking.durationDays}d)
+            </span>
+          </div>
+        )}
+
         {/* Section 1: Choose Fleet Vehicle */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
